@@ -25,16 +25,3 @@
     flex: 1;
     min-width: 0;
 }
-
-.queued-file {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    padding-block: 0.5rem;
-}
-
-.queued-filename {
-    flex: 1;
-    overflow-wrap: anywhere;
-}

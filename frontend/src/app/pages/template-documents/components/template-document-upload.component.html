@@ -3,32 +3,27 @@
   [closable]="!uploadingTemplateDocument()"
   [closeOnEscape]="!uploadingTemplateDocument()"
   [modal]="true"
-  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [style]="{ width: '32rem', maxWidth: '95vw' }"
   [visible]="true"
   header="Upload template"
 >
+  @let missingFile = form.controls.file.touched && form.controls.file.invalid;
   <form
     (ngSubmit)="submitTemplateDocument()"
     [formGroup]="form"
     class="upload-form"
   >
     <fieldset [disabled]="uploadingTemplateDocument()">
-      <label for="template-file">Word document</label>
-      <input
-        #fileInput
-        (change)="selectTemplateDocument(fileInput)"
+      <app-document-file-picker
+        (filesChange)="selectTemplateDocument($event)"
+        [disabled]="uploadingTemplateDocument()"
+        [invalid]="missingFile"
         accept=".doc,.docx"
-        aria-describedby="template-file-hint"
-        id="template-file"
-        type="file"
+        hint="Drop a Word document here. DOC or DOCX, up to 50 MiB."
       />
-      <small id="template-file-hint">DOC or DOCX, up to 50 MiB.</small>
-      @if (
-        fileSelectionError() ||
-        (form.controls.file.touched && form.controls.file.invalid)
-      ) {
+      @if (missingFile) {
         <p-message severity="error" size="small" variant="simple">
-          {{ fileSelectionError() || 'Choose a file to continue.' }}
+          Choose a file to continue.
         </p-message>
       }
 

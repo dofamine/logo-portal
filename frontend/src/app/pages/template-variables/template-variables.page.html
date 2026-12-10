@@ -25,6 +25,17 @@
               <div class="variable-row">
                 <dt>
                   <code>{{ variable.placeholder }}</code>
+                  <button
+                    (cdkCopyToClipboardCopied)="onPlaceholderCopied($event)"
+                    [attr.aria-label]="'Copy ' + variable.placeholder"
+                    [cdkCopyToClipboard]="variable.placeholder"
+                    class="p-button-text p-button-secondary p-button-sm"
+                    pButton
+                    title="Copy placeholder"
+                    type="button"
+                  >
+                    <i aria-hidden="true" class="pi pi-copy"></i>
+                  </button>
                 </dt>
                 <dd>{{ variable.description }}</dd>
               </div>

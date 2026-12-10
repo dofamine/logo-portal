@@ -11,49 +11,18 @@
     }
     @if (state.action === 'upload' || state.action === 'replace') {
       @let missingFiles = form.controls.files.touched && form.controls.files.invalid;
-      <p-fileupload
-        (onClear)="selectFiles([])"
-        (onRemove)="removeFile($event.file)"
-        (onSelect)="selectFiles($event.currentFiles)"
-        [attr.data-invalid-field]="missingFiles || uploadSelectionError() ? '' : null"
+      <app-document-file-picker
+        (filesChange)="selectFiles($event)"
+        (retry)="retryFileUpload($event)"
         [disabled]="savingDocumentChanges()"
-        [maxFileSize]="50 * 1024 * 1024"
+        [hint]="state.action === 'upload'
+          ? 'Drop documents here. PDF, DOC or DOCX, up to 50 MiB each.'
+          : 'Drop a replacement here. PDF, DOC or DOCX, up to 50 MiB.'"
+        [invalid]="missingFiles || !!uploadSelectionError()"
         [multiple]="state.action === 'upload'"
-        [showCancelButton]="!savingDocumentChanges()"
-        [showUploadButton]="false"
+        [uploadStates]="uploadStates()"
         accept=".pdf,.doc,.docx"
-        cancelLabel="Clear files"
-        mode="advanced"
-      >
-        <ng-template #content let-files let-messages="messages" let-remove="removeFileCallback">
-          @for (message of messages; track $index) {
-            <p-message [severity]="message.severity">{{ message.text }}</p-message>
-          }
-          @for (file of files; track file; let index = $index) {
-            @let status = uploadStates().get(file);
-            <div class="queued-file">
-              <span class="queued-filename">{{ file.name }}</span>
-              @if (status === 'uploaded') {
-                <p-badge severity="success" value="Uploaded" />
-              } @else if (status === 'failed') {
-                <p-badge severity="danger" value="Failed" />
-                <p-button (onClick)="retryFileUpload(file)" [ariaLabel]="'Retry ' + file.name"
-                          [disabled]="savingDocumentChanges()"
-                          [text]="true" icon="pi pi-refresh" type="button" />
-              } @else {
-                <p-badge severity="warn" value="Pending" />
-              }
-              @if (!savingDocumentChanges() && status !== 'uploaded') {
-                <p-button (onClick)="remove($event, index)" [ariaLabel]="'Remove ' + file.name" [text]="true"
-                          icon="pi pi-times" type="button" />
-              }
-            </div>
-          } @empty {
-            <p>Drop {{ state.action === 'upload' ? 'documents' : 'a replacement' }} here. PDF, DOC or DOCX, up to 50 MiB
-              each.</p>
-          }
-        </ng-template>
-      </p-fileupload>
+      />
       @if (missingFiles || uploadSelectionError()) {
         <p-message severity="error" size="small" variant="simple">
           {{ missingFiles ? 'Choose a file to continue.' : uploadSelectionError() }}

@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { MenuItem } from 'primeng/api';
 import { TableLoadErrorComponent } from '../../../../../../shared/components/table-load-error/table-load-error.component';
+import type { TFileUploadStatus } from '../../../../../../shared/components/document-file-picker/document-file-picker.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
@@ -26,7 +27,6 @@ import type {
   TDocumentAction,
   TDocumentDialogPayload,
   TDocumentSubmission,
-  TFileUploadStatus,
 } from './documents.model';
 
 @Component({

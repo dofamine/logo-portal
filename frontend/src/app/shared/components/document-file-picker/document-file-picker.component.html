@@ -1,0 +1,43 @@
+<p-fileupload
+  #fileUpload
+  (onClear)="filesChange.emit([])"
+  (onRemove)="removeFile($event.file, fileUpload.files)"
+  (onSelect)="filesChange.emit($event.currentFiles.slice())"
+  [accept]="accept()"
+  [attr.data-invalid-field]="invalid() ? '' : null"
+  [disabled]="disabled()"
+  [maxFileSize]="50 * 1024 * 1024"
+  [multiple]="multiple()"
+  [showCancelButton]="!disabled()"
+  [showUploadButton]="false"
+  cancelLabel="Clear files"
+  mode="advanced"
+>
+  <ng-template #content let-files let-messages="messages" let-remove="removeFileCallback">
+    @for (message of messages; track $index) {
+      <p-message [severity]="message.severity">{{ message.text }}</p-message>
+    }
+    @for (file of files; track file; let index = $index) {
+      @let status = uploadStates()?.get(file);
+      <div class="queued-file">
+        <span class="queued-filename">{{ file.name }}</span>
+        @if (status === 'uploaded') {
+          <p-badge severity="success" value="Uploaded" />
+        } @else if (status === 'failed') {
+          <p-badge severity="danger" value="Failed" />
+          <p-button (onClick)="retry.emit(file)" [ariaLabel]="'Retry ' + file.name"
+                    [disabled]="disabled()"
+                    [text]="true" icon="pi pi-refresh" type="button" />
+        } @else if (uploadStates()) {
+          <p-badge severity="warn" value="Pending" />
+        }
+        @if (!disabled() && status !== 'uploaded') {
+          <p-button (onClick)="remove($event, index)" [ariaLabel]="'Remove ' + file.name" [text]="true"
+                    icon="pi pi-times" type="button" />
+        }
+      </div>
+    } @empty {
+      <p>{{ hint() }}</p>
+    }
+  </ng-template>
+</p-fileupload>

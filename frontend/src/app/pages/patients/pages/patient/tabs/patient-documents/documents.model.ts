@@ -8,5 +8,3 @@ export type TDocumentSubmission =
   | { action: 'replace'; file: File }
   | { action: 'update'; name: string }
   | { action: 'delete' | 'restore' };
-
-export type TFileUploadStatus = 'uploaded' | 'failed';

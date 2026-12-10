@@ -15,10 +15,6 @@
   margin-top: 0.75rem;
 }
 
-.upload-form small {
-  color: var(--portal-muted);
-}
-
 .upload-actions {
   display: flex;
   justify-content: flex-end;

@@ -13,17 +13,18 @@ import {
   Validators,
 } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { FileUploadModule } from 'primeng/fileupload';
 import { MessageModule } from 'primeng/message';
 import { InputTextModule } from 'primeng/inputtext';
+import {
+  DocumentFilePickerComponent,
+  type TFileUploadStatus,
+} from '../../../../../../../shared/components/document-file-picker/document-file-picker.component';
 import { documentDialogTitles } from '../config';
 import type {
   TDocumentDialogPayload,
   TDocumentSubmission,
-  TFileUploadStatus,
 } from '../documents.model';
 
 interface IDocumentForm {
@@ -39,10 +40,9 @@ import { ControlErrorPipe } from '../../../../../../../shared/pipes/control-erro
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     ControlErrorPipe,
-    BadgeModule,
     ButtonModule,
     DialogModule,
-    FileUploadModule,
+    DocumentFilePickerComponent,
     MessageModule,
     InputTextModule,
   ],
@@ -98,15 +98,7 @@ export class DocumentDialogComponent implements OnInit {
 
   selectFiles(files: File[]): void {
     this.uploadSelectionError.set('');
-    this.form.controls.files.setValue([...files]);
-  }
-
-  removeFile(file: File): void {
-    this.selectFiles(
-      this.form.controls.files.value.filter(
-        (queuedFile) => queuedFile !== file,
-      ),
-    );
+    this.form.controls.files.setValue(files);
   }
 
   submitDocumentAction(): void {

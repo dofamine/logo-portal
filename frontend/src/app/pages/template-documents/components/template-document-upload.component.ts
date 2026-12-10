@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -9,6 +9,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
+import { DocumentFilePickerComponent } from '../../../shared/components/document-file-picker/document-file-picker.component';
 import type { ITemplateDocumentUpload } from '../template-document.model';
 
 interface ITemplateDocumentForm {
@@ -21,6 +22,7 @@ interface ITemplateDocumentForm {
   imports: [
     ButtonModule,
     DialogModule,
+    DocumentFilePickerComponent,
     InputTextModule,
     MessageModule,
     ReactiveFormsModule,
@@ -36,14 +38,9 @@ export class TemplateDocumentUploadComponent {
 
   // File and metadata form.
   readonly form = this.createUploadForm();
-  readonly fileSelectionError = signal('');
 
-  selectTemplateDocument(input: HTMLInputElement): void {
-    const file = input.files?.item(0) ?? null;
-    const message = this.getFileSelectionError(file);
-    this.fileSelectionError.set(message);
-    this.form.controls.file.setValue(message ? null : file);
-    if (message) input.value = '';
+  selectTemplateDocument(files: File[]): void {
+    this.form.controls.file.setValue(files[0] ?? null);
   }
 
   submitTemplateDocument(): void {
@@ -54,13 +51,6 @@ export class TemplateDocumentUploadComponent {
     if (this.form.invalid || !file) return;
 
     this.submitted.emit({ file, displayName: displayName.trim() });
-  }
-
-  private getFileSelectionError(file: File | null): string {
-    if (!file) return '';
-    if (!/\.(doc|docx)$/i.test(file.name)) return 'Choose a DOC or DOCX file.';
-    if (file.size > 50 * 1024 * 1024) return 'Choose a file up to 50 MiB.';
-    return '';
   }
 
   private createUploadForm(): FormGroup<ITemplateDocumentForm> {
