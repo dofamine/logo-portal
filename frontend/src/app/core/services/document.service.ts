@@ -19,6 +19,12 @@ export class DocumentService {
     );
   }
 
+  generateDocument(patientId: string, templateId: string): Promise<Blob> {
+    const url =
+      this.getPatientFilesUrl(patientId) + '/generate/' + encodeURIComponent(templateId);
+    return firstValueFrom(this.http.post(url, null, { responseType: 'blob' }));
+  }
+
   replaceDocumentContent(doc: IDocument, file: File): Promise<void> {
     return firstValueFrom(
       this.http.put<void>(doc.resourceUrl + '/content', this.createFileFormData(file)),

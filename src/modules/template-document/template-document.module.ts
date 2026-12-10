@@ -5,5 +5,6 @@ import { TemplateDocumentService } from './template-document.service.js';
 @Module({
   controllers: [TemplateDocumentController],
   providers: [TemplateDocumentService],
+  exports: [TemplateDocumentService],
 })
 export class TemplateDocumentModule {}

@@ -1,0 +1,49 @@
+<p-dialog
+  (visibleChange)="dismissed.emit()"
+  [closable]="!generatingDocument()"
+  [closeOnEscape]="!generatingDocument()"
+  [modal]="true"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [visible]="true"
+  header="Generate document"
+>
+  @if (loadingTemplateDocuments()) {
+    <p role="status">Loading template documents…</p>
+  } @else if (templateDocumentsLoadFailed()) {
+    <app-table-load-error
+      (retry)="loadTemplateDocuments()"
+      message="Template documents could not be loaded."
+    />
+  } @else if (!templateDocuments().length) {
+    <p>No template documents are available.</p>
+  } @else {
+    <label for="generate-document-template">Template document</label>
+    <p-select
+      [fluid]="true"
+      [formControl]="selectedTemplateDocument"
+      [options]="templateDocuments()"
+      appendTo="body"
+      inputId="generate-document-template"
+      optionDisabled="disabled"
+      optionLabel="label"
+      placeholder="Select a template"
+    />
+  }
+  @if (generationError(); as message) {
+    <p role="alert">{{ message }}</p>
+  }
+  <ng-template #footer>
+    <p-button
+      (onClick)="dismissed.emit()"
+      [disabled]="generatingDocument()"
+      [text]="true"
+      label="Cancel"
+    />
+    <p-button
+      (onClick)="generateDocument()"
+      [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
+      [loading]="generatingDocument()"
+      label="Generate"
+    />
+  </ng-template>
+</p-dialog>

@@ -61,6 +61,7 @@ code {
   border-radius: 4px;
   background: var(--portal-background);
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 dd {

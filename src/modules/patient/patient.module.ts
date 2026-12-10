@@ -12,9 +12,11 @@ import { PatientService } from './personal-info/patient.service.js';
 import { S3StorageModule } from '../../core/configs/s3/s3-storage.module.js';
 import { PatientNoteController } from './notes/patient-note.controller.js';
 import { PatientNoteService } from './notes/patient-note.service.js';
+import { TemplateDocumentModule } from '../template-document/template-document.module.js';
+import { PatientTemplateDocumentService } from './files/patient-template-document.service.js';
 
 @Module({
-  imports: [S3StorageModule],
+  imports: [S3StorageModule, TemplateDocumentModule],
   controllers: [
     PatientNoteController,
     PatientFileController,
@@ -26,6 +28,7 @@ import { PatientNoteService } from './notes/patient-note.service.js';
   providers: [
     PatientNoteService,
     PatientFileService,
+    PatientTemplateDocumentService,
     PatientContactService,
     PatientCareService,
     PatientActivityService,

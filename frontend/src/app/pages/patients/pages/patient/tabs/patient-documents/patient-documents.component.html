@@ -13,6 +13,10 @@
               [disabled]="loadingDocuments() || documentsLoadFailed() || savingDocumentChanges()"
               icon="pi pi-upload"
               label="Upload documents" />
+    <p-button (onClick)="generateDocumentDialogVisible.set(true)"
+              [disabled]="savingDocumentChanges()"
+              icon="pi pi-file"
+              label="Generate document" />
   </div>
   <div class="list-scroll">
     <p-table #table [class.table-load-failed]="documentsLoadFailed()" [globalFilterFields]="['originalFileName']"
@@ -87,6 +91,12 @@
                        [dialogPayload]="state"
                        [savingDocumentChanges]="savingDocumentChanges()"
                        [uploadStates]="uploadStates()" />
+}
+@if (generateDocumentDialogVisible()) {
+  <app-generate-document-dialog
+    (dismissed)="generateDocumentDialogVisible.set(false)"
+    [patientId]="patientId"
+  />
 }
 @if (selectedDocument(); as doc) {
   <app-document-versions (dismissed)="selectedDocument.set(null)" [selectedDocument]="doc" />

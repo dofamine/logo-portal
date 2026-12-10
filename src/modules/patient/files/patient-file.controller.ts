@@ -3,17 +3,27 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
+  HttpCode,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Put,
+  Res,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { SessionUser } from '../../../core/decorators/session-user.decorator.js';
 import type { TSessionUser } from '../../../shared/types/session-user.js';
 import { PatientFileService } from './patient-file.service.js';
+import {
+  DOCX_CONTENT_TYPE,
+  PatientTemplateDocumentService,
+} from './patient-template-document.service.js';
 import {
   displayName,
   DocumentUploadInterceptor,
@@ -23,7 +33,10 @@ import {
 
 @Controller('patients/:patientId/files')
 export class PatientFileController {
-  constructor(private readonly fileService: PatientFileService) {}
+  constructor(
+    private readonly fileService: PatientFileService,
+    private readonly patientTemplateDocumentService: PatientTemplateDocumentService,
+  ) {}
 
   @Get()
   list(@Param('patientId') patient: string) {
@@ -59,6 +72,26 @@ export class PatientFileController {
     return withValidatedDocumentUpload(file, (document, name, contentType) =>
       this.fileService.upload(patient, user.id, document, name, contentType),
     );
+  }
+
+  @Post('generate/:templateId')
+  @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async generatePatientDocument(
+    @Param('patientId') patientId: string,
+    @Param('templateId', ParseUUIDPipe) templateId: string,
+    @SessionUser() staff: TSessionUser,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const document =
+      await this.patientTemplateDocumentService.generatePatientDocument(
+        patientId,
+        templateId,
+        staff,
+      );
+    response.attachment(document.fileName);
+    return new StreamableFile(document.content, { type: DOCX_CONTENT_TYPE });
   }
 
   @Put(':id/content')

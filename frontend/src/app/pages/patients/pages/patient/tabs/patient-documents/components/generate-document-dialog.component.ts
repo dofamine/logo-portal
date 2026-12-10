@@ -1,0 +1,111 @@
+import { Component, input, output, signal, type OnInit } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { SelectModule } from 'primeng/select';
+import { DocumentService } from '../../../../../../../core/services/document.service';
+import { errorMessage } from '../../../../../../../core/utils/error-message';
+import { TableLoadErrorComponent } from '../../../../../../../shared/components/table-load-error/table-load-error.component';
+import { startDownload } from '../../../../../../../shared/utils/start-download';
+import type { ITemplateDocument } from '../../../../../../template-documents/template-document.model';
+import { TemplateDocumentService } from '../../../../../../template-documents/template-document.service';
+
+interface ITemplateDocumentOption {
+  document: ITemplateDocument;
+  label: string;
+  disabled: boolean;
+}
+
+@Component({
+  selector: 'app-generate-document-dialog',
+  imports: [
+    ButtonModule,
+    DialogModule,
+    ReactiveFormsModule,
+    SelectModule,
+    TableLoadErrorComponent,
+  ],
+  providers: [TemplateDocumentService],
+  templateUrl: './generate-document-dialog.component.html',
+})
+export class GenerateDocumentDialogComponent implements OnInit {
+  readonly patientId = input.required<string>();
+  readonly dismissed = output<void>();
+
+  // Template selection and loading state.
+  readonly templateDocuments = signal<ITemplateDocumentOption[]>([]);
+  readonly selectedTemplateDocument =
+    new FormControl<ITemplateDocumentOption | null>(null, Validators.required);
+  readonly loadingTemplateDocuments = signal(true);
+  readonly templateDocumentsLoadFailed = signal(false);
+
+  // Generation state.
+  readonly generatingDocument = signal(false);
+  readonly generationError = signal('');
+
+  constructor(
+    private readonly templateDocumentService: TemplateDocumentService,
+    private readonly documentService: DocumentService,
+  ) {}
+
+  ngOnInit(): void {
+    void this.loadTemplateDocuments();
+  }
+
+  async loadTemplateDocuments(): Promise<void> {
+    this.loadingTemplateDocuments.set(true);
+    this.templateDocumentsLoadFailed.set(false);
+    try {
+      const documents =
+        await this.templateDocumentService.getTemplateDocuments();
+      this.templateDocuments.set(
+        documents.map((document) => {
+          const disabled = !document.originalFileName
+            .toLowerCase()
+            .endsWith('.docx');
+          const name = document.displayName ?? document.originalFileName;
+          return {
+            document,
+            disabled,
+            label: disabled ? name + ' (requires DOCX)' : name,
+          };
+        }),
+      );
+    } catch {
+      this.templateDocumentsLoadFailed.set(true);
+    } finally {
+      this.loadingTemplateDocuments.set(false);
+    }
+  }
+
+  async generateDocument(): Promise<void> {
+    const selected = this.selectedTemplateDocument.value;
+    if (!selected || selected.disabled || this.generatingDocument()) return;
+
+    this.generatingDocument.set(true);
+    this.generationError.set('');
+    this.selectedTemplateDocument.disable();
+    try {
+      const file = await this.documentService.generateDocument(
+        this.patientId(),
+        selected.document.id,
+      );
+      this.downloadDocument(file, selected.document.originalFileName);
+      this.dismissed.emit();
+    } catch (error) {
+      this.generationError.set(errorMessage(error));
+    } finally {
+      this.selectedTemplateDocument.enable();
+      this.generatingDocument.set(false);
+    }
+  }
+
+  private downloadDocument(file: Blob, fileName: string): void {
+    const url = URL.createObjectURL(file);
+    try {
+      startDownload(url, fileName);
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }
+}

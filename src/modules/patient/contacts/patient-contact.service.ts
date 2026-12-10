@@ -10,7 +10,7 @@ import {
 } from './create-patient-contact.dto.js';
 import { patientQuery } from '../patient-query.js';
 
-const contactList = {
+export const patientContactListSelection = {
   contacts: {
     orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }],
   },
@@ -38,7 +38,7 @@ export class PatientContactService {
     const patient = await patientQuery(
       this.prisma.patient.findUniqueOrThrow({
         where: { id: patientId },
-        select: contactList,
+        select: patientContactListSelection,
       }),
       'Patient',
     );
@@ -62,7 +62,7 @@ export class PatientContactService {
       this.prisma.patient.update({
         where: { id: patientId },
         data: { contacts: { create: contactData(payload) } },
-        select: contactList,
+        select: patientContactListSelection,
       }),
       'Patient',
     );
@@ -93,7 +93,7 @@ export class PatientContactService {
       this.prisma.patient.update({
         where: { id: patientId },
         data: { contacts: { delete: { id } } },
-        select: contactList,
+        select: patientContactListSelection,
       }),
       'Patient or contact',
     );

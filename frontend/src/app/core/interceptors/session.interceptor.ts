@@ -1,7 +1,10 @@
 import { inject } from '@angular/core';
-import { type HttpInterceptorFn } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  type HttpInterceptorFn,
+} from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError } from 'rxjs';
 import { UserService } from '../services/user.service';
 import { isInvalidSession } from '../utils/is-invalid-session';
 
@@ -11,8 +14,9 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
 
   return next(request).pipe(
-    catchError((error: unknown) => {
-      if (isInvalidSession(error)) {
+    catchError(async (error: unknown) => {
+      const responseError = await getResponseError(error);
+      if (isInvalidSession(responseError)) {
         const wasSignedIn = users.currentUser() !== null;
         users.clearUser();
 
@@ -20,7 +24,29 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
           void router.navigate(['/login'], { queryParams: { expired: '1' } });
         }
       }
-      return throwError(() => error);
+      throw responseError;
     }),
   );
 };
+
+async function getResponseError(error: unknown): Promise<unknown> {
+  if (
+    !(error instanceof HttpErrorResponse) ||
+    !(error.error instanceof Blob) ||
+    !error.error.type.startsWith('application/json')
+  ) {
+    return error;
+  }
+
+  try {
+    return new HttpErrorResponse({
+      error: JSON.parse(await error.error.text()),
+      headers: error.headers,
+      status: error.status,
+      statusText: error.statusText,
+      url: error.url ?? undefined,
+    });
+  } catch {
+    return error;
+  }
+}

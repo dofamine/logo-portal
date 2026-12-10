@@ -16,6 +16,7 @@ import { NotificationService } from '../../../../../../core/services/notificatio
 import { errorMessage } from '../../../../../../core/utils/error-message';
 import { RowActionsMenuComponent } from '../../../../../../shared/components/row-actions-menu/row-actions-menu.component';
 import { DocumentDialogComponent } from './components/document-dialog.component';
+import { GenerateDocumentDialogComponent } from './components/generate-document-dialog.component';
 import { DocumentVersionsComponent } from './components/document-versions/document-versions.component';
 import { startDownload } from '../../../../../../shared/utils/start-download';
 import {
@@ -41,6 +42,7 @@ import type {
     TableModule,
     RowActionsMenuComponent,
     DocumentDialogComponent,
+    GenerateDocumentDialogComponent,
     DocumentVersionsComponent,
   ],
   templateUrl: './patient-documents.component.html',
@@ -51,6 +53,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
   readonly filenameSearch = new FormControl('', { nonNullable: true });
   // Dialog and request state.
   readonly dialogData = signal<TDocumentDialogPayload | null>(null);
+  readonly generateDocumentDialogVisible = signal(false);
   readonly loadingDocuments = signal(false);
   readonly documentsLoadFailed = signal(false);
   readonly savingDocumentChanges = signal(false);
@@ -72,7 +75,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     private readonly notificationService: NotificationService,
   ) {}
 
-  private get patientId(): string {
+  get patientId(): string {
     return this.activatedRoute.parent!.snapshot.paramMap.get('id')!;
   }
 
