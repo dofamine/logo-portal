@@ -60,6 +60,13 @@ export const privateRoutes: Routes = [
             (m) => m.templateDocumentsRoutes,
           ),
       },
+      {
+        path: 'template-variables',
+        loadChildren: () =>
+          import('../pages/template-variables/template-variables.routes').then(
+            (m) => m.templateVariablesRoutes,
+          ),
+      },
     ],
   },
 ];

@@ -1,0 +1,37 @@
+<section class="list-panel" aria-labelledby="template-variables-title">
+  <header class="table-heading">
+    <h1 id="template-variables-title">Template Variables</h1>
+    <p>Copy a placeholder into your Word template, including the braces.</p>
+  </header>
+
+  @if (loadingTemplateVariables()) {
+    <p role="status">Loading template variables…</p>
+  } @else if (templateVariablesLoadFailed()) {
+    <app-table-load-error
+      message="Template variables could not be loaded."
+      (retry)="loadTemplateVariables()"
+    />
+  } @else {
+    <div class="variable-groups">
+      @for (
+        group of templateVariableGroups();
+        track group.entity;
+        let first = $first
+      ) {
+        <details [open]="first">
+          <summary>{{ group.label }}</summary>
+          <dl>
+            @for (variable of group.variables; track variable.placeholder) {
+              <div class="variable-row">
+                <dt>
+                  <code>{{ variable.placeholder }}</code>
+                </dt>
+                <dd>{{ variable.description }}</dd>
+              </div>
+            }
+          </dl>
+        </details>
+      }
+    </div>
+  }
+</section>

@@ -28,6 +28,10 @@ import {
   TemplateDocumentService,
   type TTemplateDocument,
 } from './template-document.service.js';
+import {
+  templateVariableCatalog,
+  type ITemplateVariableGroup,
+} from './template-variable.catalog.js';
 
 @Controller('template-documents')
 export class TemplateDocumentController {
@@ -38,6 +42,11 @@ export class TemplateDocumentController {
   @Get()
   getTemplateDocuments(): Promise<TTemplateDocument[]> {
     return this.templateDocumentService.getTemplateDocuments();
+  }
+
+  @Get('placeholders')
+  getTemplateVariables(): ITemplateVariableGroup[] {
+    return templateVariableCatalog;
   }
 
   @Get(':id/download')

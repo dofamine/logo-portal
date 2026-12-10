@@ -11,3 +11,9 @@ export interface ITemplateDocumentUpload {
   file: File;
   displayName: string;
 }
+
+export interface ITemplateVariableGroup {
+  entity: string;
+  label: string;
+  variables: { placeholder: string; description: string }[];
+}

@@ -44,6 +44,13 @@ import { UserService } from '../../../core/services/user.service';
       >
         <i class="pi pi-file-word" aria-hidden="true"></i> Template Documents
       </a>
+      <a
+        routerLink="/template-variables"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <i class="pi pi-list" aria-hidden="true"></i> Template Variables
+      </a>
     </nav>
   `,
 })

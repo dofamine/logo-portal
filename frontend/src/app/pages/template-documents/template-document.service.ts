@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import type {
   ITemplateDocument,
   ITemplateDocumentUpload,
+  ITemplateVariableGroup,
 } from './template-document.model';
 
 @Injectable()
@@ -15,6 +16,14 @@ export class TemplateDocumentService {
   getTemplateDocuments(): Promise<ITemplateDocument[]> {
     return firstValueFrom(
       this.httpClient.get<ITemplateDocument[]>(this.resourceUrl),
+    );
+  }
+
+  getTemplateVariables(): Promise<ITemplateVariableGroup[]> {
+    return firstValueFrom(
+      this.httpClient.get<ITemplateVariableGroup[]>(
+        this.resourceUrl + '/placeholders',
+      ),
     );
   }
 
