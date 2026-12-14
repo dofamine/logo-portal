@@ -40,6 +40,12 @@
       label="Cancel"
     />
     <p-button
+      (onClick)="previewGeneratedDocument()"
+      [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
+      [outlined]="true"
+      label="Preview"
+    />
+    <p-button
       (onClick)="generateDocument()"
       [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
       [loading]="generatingDocument()"

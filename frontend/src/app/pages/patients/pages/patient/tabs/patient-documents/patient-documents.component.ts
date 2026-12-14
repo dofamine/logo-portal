@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { MenuItem } from 'primeng/api';
 import { TableLoadErrorComponent } from '../../../../../../shared/components/table-load-error/table-load-error.component';
+import { DocumentPreviewService } from '../../../../../../shared/components/document-preview/document-preview.service';
 import type { TFileUploadStatus } from '../../../../../../shared/components/document-file-picker/document-file-picker.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -73,6 +74,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     private readonly documentService: DocumentService,
     private readonly activatedRoute: ActivatedRoute,
     private readonly notificationService: NotificationService,
+    private readonly documentPreviewService: DocumentPreviewService,
   ) {}
 
   get patientId(): string {
@@ -136,6 +138,12 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     } catch (error) {
       this.notificationService.error(errorMessage(error));
     }
+  }
+
+  private previewDocument(doc: IDocument): void {
+    this.documentPreviewService.openDocumentPreview(doc.originalFileName, async () =>
+      (await this.documentService.getDocumentDownloadUrl(doc)).url,
+    );
   }
 
   private async uploadDocuments(
@@ -228,7 +236,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
       command: () => this.dialogData.set({ action, doc }),
     }));
 
-    return [
+    const menuItems: MenuItem[] = [
       {
         label: 'Download',
         icon: 'pi pi-download',
@@ -236,5 +244,13 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
       },
       ...dialogItems,
     ];
+    if (this.documentPreviewService.canPreviewDocument(doc.originalFileName)) {
+      menuItems.unshift({
+        label: 'Preview',
+        icon: 'pi pi-eye',
+        command: () => this.previewDocument(doc),
+      });
+    }
+    return menuItems;
   }
 }

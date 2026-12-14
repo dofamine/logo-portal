@@ -9,7 +9,7 @@
     <ul class="versions">
       @for (entry of changes; track entry.id) {
         <li>
-          <div>
+          <div class="version-details">
             @if (entry.version) {
               <strong>Version {{ entry.version }}</strong> ·
             }
@@ -18,8 +18,12 @@
               · {{ entry.createdAt | date:'medium' }}</small>
           </div>
           @if (entry.version) {
-            <p-button (onClick)="downloadDocumentVersion(entry)" [style]="{minWidth: '140px'}" [text]="true"
-                      icon="pi pi-download" label="Download" />
+            <div class="version-actions">
+              @if (entry.canPreview) {
+                <p-button (onClick)="previewDocumentVersion(entry)" [text]="true" icon="pi pi-eye" label="Preview" />
+              }
+              <p-button (onClick)="downloadDocumentVersion(entry)" [text]="true" icon="pi pi-download" label="Download" />
+            </div>
           }
         </li>
       } @empty {

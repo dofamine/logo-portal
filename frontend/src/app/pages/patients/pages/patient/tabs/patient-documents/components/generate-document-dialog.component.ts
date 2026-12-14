@@ -6,6 +6,7 @@ import { SelectModule } from 'primeng/select';
 import { DocumentService } from '../../../../../../../core/services/document.service';
 import { errorMessage } from '../../../../../../../core/utils/error-message';
 import { TableLoadErrorComponent } from '../../../../../../../shared/components/table-load-error/table-load-error.component';
+import { DocumentPreviewService } from '../../../../../../../shared/components/document-preview/document-preview.service';
 import { startDownload } from '../../../../../../../shared/utils/start-download';
 import type { ITemplateDocument } from '../../../../../../template-documents/template-document.model';
 import { TemplateDocumentService } from '../../../../../../template-documents/template-document.service';
@@ -46,6 +47,7 @@ export class GenerateDocumentDialogComponent implements OnInit {
   constructor(
     private readonly templateDocumentService: TemplateDocumentService,
     private readonly documentService: DocumentService,
+    private readonly documentPreviewService: DocumentPreviewService,
   ) {}
 
   ngOnInit(): void {
@@ -98,6 +100,16 @@ export class GenerateDocumentDialogComponent implements OnInit {
       this.selectedTemplateDocument.enable();
       this.generatingDocument.set(false);
     }
+  }
+
+  previewGeneratedDocument(): void {
+    const selected = this.selectedTemplateDocument.value;
+    if (!selected || selected.disabled || this.generatingDocument()) return;
+
+    const patientId = this.patientId();
+    this.documentPreviewService.openDocumentPreview(selected.document.originalFileName, () =>
+      this.documentService.generateDocument(patientId, selected.document.id),
+    );
   }
 
   private downloadDocument(file: Blob, fileName: string): void {

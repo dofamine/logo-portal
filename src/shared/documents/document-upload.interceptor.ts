@@ -6,7 +6,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { fileTypeFromFile } from 'file-type';
 import { tmpdir } from 'node:os';
 import { extname } from 'node:path';
-import { createReadStream } from 'node:fs';
 import { rm } from 'node:fs/promises';
 
 const DOCUMENT_UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
@@ -38,18 +37,6 @@ export function displayName(value: unknown): string {
   return value.trim();
 }
 
-async function hasWordStream(path: string): Promise<boolean> {
-  // Legacy Office formats share a container signature. Word uses this directory entry.
-  const signature = Buffer.from('WordDocument\0', 'utf16le');
-  let tail = Buffer.alloc(0);
-  for await (const chunk of createReadStream(path)) {
-    const data = Buffer.concat([tail, chunk as Buffer]);
-    if (data.includes(signature)) return true;
-    tail = data.subarray(-(signature.length - 1));
-  }
-  return false;
-}
-
 async function getDocumentType(
   file: IUploadedDocument,
   allowPdf: boolean,
@@ -61,12 +48,8 @@ async function getDocumentType(
     (ext === '.docx' && type?.ext === 'docx')
   )
     return type.mime;
-  if (ext === '.doc' && type?.ext === 'cfb' && (await hasWordStream(file.path)))
-    return 'application/msword';
   throw new UnsupportedMediaTypeException(
-    allowPdf
-      ? 'Expected a PDF, DOC, or DOCX document'
-      : 'Expected a DOC or DOCX document',
+    allowPdf ? 'Expected a PDF or DOCX document' : 'Expected a DOCX document',
   );
 }
 

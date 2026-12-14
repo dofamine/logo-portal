@@ -1,0 +1,16 @@
+@if (loadingDocument()) {
+  <p role="status">Loading preview…</p>
+} @else if (previewError(); as message) {
+  <p role="alert">{{ message }}</p>
+} @else if (pdfUrl(); as url) {
+  <iframe [src]="url" [title]="fileName()"></iframe>
+} @else if (docxHtml(); as html) {
+  <iframe sandbox="" [srcdoc]="html" [title]="fileName()"></iframe>
+}
+
+<div class="preview-actions">
+  @if (downloadUrl(); as url) {
+    <a [href]="url" [download]="fileName()" pButton>Download</a>
+  }
+  <p-button (onClick)="closePreview()" [text]="true" label="Close" />
+</div>

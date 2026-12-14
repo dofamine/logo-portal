@@ -9,6 +9,7 @@ import { EUserRole } from '../../core/models/user.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { UserService } from '../../core/services/user.service';
 import { errorMessage } from '../../core/utils/error-message';
+import { DocumentPreviewService } from '../../shared/components/document-preview/document-preview.service';
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { DocumentSizePipe } from '../../shared/pipes/document-size.pipe';
 import { TemplateDocumentUploadComponent } from './components/template-document-upload.component';
@@ -43,6 +44,7 @@ export class TemplateDocumentsPage implements OnInit {
   readonly templateDocumentRows = computed(() =>
     this.templateDocuments().map((document) => ({
       ...document,
+      canPreview: this.documentPreviewService.canPreviewDocument(document.originalFileName),
       downloadUrl: this.templateDocumentService.getTemplateDocumentDownloadUrl(
         document.id,
       ),
@@ -67,10 +69,17 @@ export class TemplateDocumentsPage implements OnInit {
     private readonly templateDocumentService: TemplateDocumentService,
     private readonly userService: UserService,
     private readonly notificationService: NotificationService,
+    private readonly documentPreviewService: DocumentPreviewService,
   ) {}
 
   ngOnInit(): void {
     void this.loadTemplateDocuments();
+  }
+
+  previewTemplateDocument(document: ITemplateDocument): void {
+    this.documentPreviewService.openDocumentPreview(document.originalFileName, () =>
+      this.templateDocumentService.getTemplateDocumentDownloadUrl(document.id),
+    );
   }
 
   async loadTemplateDocuments(): Promise<void> {

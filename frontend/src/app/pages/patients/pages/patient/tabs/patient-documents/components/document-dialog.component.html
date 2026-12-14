@@ -16,12 +16,12 @@
         (retry)="retryFileUpload($event)"
         [disabled]="savingDocumentChanges()"
         [hint]="state.action === 'upload'
-          ? 'Drop documents here. PDF, DOC or DOCX, up to 50 MiB each.'
-          : 'Drop a replacement here. PDF, DOC or DOCX, up to 50 MiB.'"
+          ? 'Drop documents here. PDF or DOCX, up to 50 MiB each.'
+          : 'Drop a replacement here. PDF or DOCX, up to 50 MiB.'"
         [invalid]="missingFiles || !!uploadSelectionError()"
         [multiple]="state.action === 'upload'"
         [uploadStates]="uploadStates()"
-        accept=".pdf,.doc,.docx"
+        accept=".pdf,.docx"
       />
       @if (missingFiles || uploadSelectionError()) {
         <p-message severity="error" size="small" variant="simple">

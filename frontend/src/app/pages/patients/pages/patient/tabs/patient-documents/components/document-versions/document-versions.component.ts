@@ -17,12 +17,14 @@ import type {
 import { DocumentService } from '../../../../../../../../core/services/document.service';
 import { NotificationService } from '../../../../../../../../core/services/notification.service';
 import { errorMessage } from '../../../../../../../../core/utils/error-message';
+import { DocumentPreviewService } from '../../../../../../../../shared/components/document-preview/document-preview.service';
 import { startDownload } from '../../../../../../../../shared/utils/start-download';
 import { historyLabels } from './config';
 
 interface IVersionRow extends IDocumentVersion {
   label: string;
   version: number | null;
+  canPreview: boolean;
 }
 
 @Component({
@@ -45,6 +47,7 @@ export class DocumentVersionsComponent implements OnInit {
     private readonly documentService: DocumentService,
     private readonly notificationService: NotificationService,
     private readonly destroyRef: DestroyRef,
+    private readonly documentPreviewService: DocumentPreviewService,
   ) {}
 
   ngOnInit(): void {
@@ -80,6 +83,13 @@ export class DocumentVersionsComponent implements OnInit {
     }
   }
 
+  previewDocumentVersion(entry: IDocumentVersion): void {
+    const document = this.selectedDocument();
+    this.documentPreviewService.openDocumentPreview(entry.name, async () =>
+      (await this.documentService.getDocumentDownloadUrl(document, entry.id)).url,
+    );
+  }
+
   private getHistoryRows(): IVersionRow[] | null {
     const entries = this.history();
     if (!entries) return null;
@@ -90,6 +100,7 @@ export class DocumentVersionsComponent implements OnInit {
       .reverse()
       .map((entry) => ({
         ...entry,
+        canPreview: this.documentPreviewService.canPreviewDocument(entry.name),
         label: historyLabels[entry.action],
         version:
           entry.action === 'upload' || entry.action === 'replace'

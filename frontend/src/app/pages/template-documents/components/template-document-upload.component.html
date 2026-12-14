@@ -18,8 +18,8 @@
         (filesChange)="selectTemplateDocument($event)"
         [disabled]="uploadingTemplateDocument()"
         [invalid]="missingFile"
-        accept=".doc,.docx"
-        hint="Drop a Word document here. DOC or DOCX, up to 50 MiB."
+        accept=".docx"
+        hint="Drop a DOCX document here, up to 50 MiB."
       />
       @if (missingFile) {
         <p-message severity="error" size="small" variant="simple">
