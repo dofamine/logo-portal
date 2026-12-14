@@ -32,6 +32,9 @@ jobs:
             package-lock.json
             frontend/package-lock.json
 
+      - name: Use npm 10.9.4
+        run: npm install --global npm@10.9.4
+
       - name: Install frontend dependencies
         run: npm ci --prefix frontend
 
