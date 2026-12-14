@@ -3,7 +3,6 @@ import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { serveFrontend } from './core/frontend.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -15,7 +14,6 @@ async function bootstrap() {
     }),
   );
   app.use(cookieParser());
-  serveFrontend(app);
 
   await app.listen(process.env.PORT ?? 3000);
 }

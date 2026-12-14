@@ -16,7 +16,7 @@ import {
       }),
       // Mail bodies are copied from src/mail/templates to dist/mail/templates.
       templates: new FileTemplateEngine({
-        dir: join(process.cwd(), 'src', 'mail', 'templates'),
+        dir: join(import.meta.dirname, '../../../mail/templates'),
         layout: 'layout',
         // Development reads the files for every mail, so edits show up without a restart
         cache: process.env.NODE_ENV === 'production',

@@ -128,20 +128,17 @@ Set `S3_PATIENT_FILES_PREFIX` to the S3 key prefix for new patient documents.
 It defaults to `patient-files`. Keep the prefix within the application's S3
 permissions. Existing documents continue to use their stored keys.
 
-To serve both apps from Nest:
+Build the API and frontend independently:
 
-```bash
-npm run build:all
-npm run start:prod
-```
+- `npm run build` builds Nest into `dist/`. Start the API with `npm run start:prod`.
+- `npm run build:frontend` builds Angular into `frontend/dist/portal/browser/`.
+- `npm run build:all` runs both build commands.
 
-Open `http://localhost:3000` and set `FRONTEND_URL` to that origin (or the public
-HTTPS origin in production). Deploy both `dist/` and
-`frontend/dist/portal/browser/`, keeping the directory structure. The Nest-only
-`npm run build` command does not rebuild Angular. Restart Nest after building the
-frontend for the first time. If no frontend build exists, Nest runs as an API only.
+Serve the Angular build from a frontend host that serves `index.html` for Angular
+routes and forwards `/api/**` to Nest. Set `FRONTEND_URL` in the API environment to
+the public Angular origin for invitation and password-reset links.
 
-The API uses the `/api` prefix in both modes. Cookies are same-origin, and tokens
+Angular uses relative `/api` URLs to keep session cookies same-origin. Tokens
 stay out of browser storage. The frontend hides admin controls, while the backend
 role guard enforces access. Registration requires an invitation ID from
 `/invite/:invitationId`; password reset uses `/reset-password?token=...`.
@@ -166,6 +163,79 @@ $ npm run start:dev
 # production mode
 $ npm run start:prod
 ```
+
+## Run NestJS and PostgreSQL with Docker Compose
+
+From the repository root, create a local Compose environment file once. The command
+generates a URL-safe database password and preserves any existing `.env.compose` file.
+
+```bash
+(umask 077; set -C; password=$(openssl rand -hex 32) &&
+  printf 'NESTJS_DB_PASSWORD=%s\n' "$password" > .env.compose)
+```
+
+Set `FRONTEND_URL` in `.env.compose` if Angular runs at a different URL from
+`http://localhost:4200`. The current Dockerfile builds the API. Start the frontend
+separately using the Angular setup above. For patient file storage, set `AWS_REGION`,
+`S3_PATIENT_FILES_BUCKET` and AWS credentials in the Compose environment. Set
+`S3_PATIENT_FILES_PREFIX` to override the default object prefix.
+
+To provision an administrator, put `NESTJS_SEED_ADMIN_EMAIL` and
+`NESTJS_SEED_ADMIN_PASSWORD` in the private `.env.compose.seed` file. The password
+must be 16 to 255 characters. This command generates credentials for local use
+and preserves any existing file.
+
+```bash
+(umask 077; set -C; suffix=$(openssl rand -hex 6) &&
+  password=$(openssl rand -hex 32) &&
+  printf 'NESTJS_SEED_ADMIN_EMAIL=local-admin-%s@example.invalid\nNESTJS_SEED_ADMIN_PASSWORD=%s\n' \
+    "$suffix" "$password" > .env.compose.seed)
+```
+
+Start the stack with one command. Run the same command after pulling new changes.
+
+```bash
+docker compose --env-file .env.compose up -d --build
+```
+
+Compose waits for PostgreSQL and applies pending migrations to `db:5432/nestjs`.
+The one-off `seed` service then uses the API image to provision the configured
+administrator. The API starts after both steps succeed. Whenever Compose runs
+the seed service, including in `production`, a new email creates an administrator
+even if the database already contains users. Seed skips the operation if both
+credentials are absent or the email already belongs to a user. An existing
+user keeps their password and role. Inspect the migration and seed status with
+`docker compose --env-file .env.compose logs migrate seed`.
+
+After seed creates the account, sign in on the Angular login page (by default
+`http://localhost:4200/login`) using the credentials in `.env.compose.seed`.
+Seed creates the account directly without an invitation or email. Save the
+credentials in a password manager before removing the optional file. To also
+clear its environment from the finished seed container, run
+`docker compose --env-file .env.compose rm -f seed` after provisioning succeeds.
+
+To run seed manually against the running, migrated Compose database, configure
+`.env.compose.seed` and run the following. Build the image first when the seed code
+has changed. Building the image leaves running services in place.
+
+```bash
+docker compose --env-file .env.compose build app
+docker compose --env-file .env.compose run --rm --no-deps seed
+```
+
+Outside Compose, set the same two administrator variables in the environment,
+configure `POSTGRESS_DB_URL`, apply migrations, and run
+`npx prisma db seed --config prisma7.config.ts`.
+
+Keep the same password when reusing the `postgres-data` volume.
+PostgreSQL stays inside the Compose network. The API listens at
+`http://127.0.0.1:3000` on the host. Set `NESTJS_HOST_PORT` in `.env.compose` if
+that port is occupied. If you also use the Angular dev server, point its
+`frontend/proxy.conf.json` target at the chosen port. Compose defaults to
+development mode for cookies over local HTTP.
+
+To stop the stack and keep the database volume, run
+`docker compose --env-file .env.compose down`.
 
 ## Run tests
 

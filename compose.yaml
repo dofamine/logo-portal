@@ -1,0 +1,78 @@
+name: logo-portal
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: nestjs
+      POSTGRES_USER: nestjs
+      POSTGRES_PASSWORD: ${NESTJS_DB_PASSWORD:?Set NESTJS_DB_PASSWORD in .env.compose}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c 'SELECT 1' > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  migrate:
+    image: &app-image ${COMPOSE_PROJECT_NAME}-app
+    pull_policy: never
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRESS_DB_URL: &database-url postgresql://nestjs:${NESTJS_DB_PASSWORD:?Set NESTJS_DB_PASSWORD in .env.compose}@db:5432/nestjs
+    command: [ "./node_modules/.bin/prisma", "migrate", "deploy", "--config", "prisma7.config.ts" ]
+
+  seed:
+    image: *app-image
+    pull_policy: never
+    restart: "no"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env.compose.seed
+        required: false
+    environment:
+      NODE_ENV: ${NESTJS_NODE_ENV:-development}
+      POSTGRESS_DB_URL: *database-url
+    command: [ "node", "dist/core/configs/prisma/seed.js" ]
+
+  app:
+    image: *app-image
+    build: .
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${NESTJS_HOST_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: ${NESTJS_NODE_ENV:-development}
+      PORT: "3000"
+      POSTGRESS_DB_URL: *database-url
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
+      AWS_REGION:
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+      AWS_SESSION_TOKEN:
+      S3_PATIENT_FILES_BUCKET:
+      S3_PATIENT_FILES_PREFIX:
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('node:net').connect(3000, '127.0.0.1').on('connect', function () { this.end() })"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  postgres-data:

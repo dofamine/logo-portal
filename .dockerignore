@@ -1,0 +1,15 @@
+.git
+.idea
+.vscode
+.DS_Store
+**/.env
+**/.env.*
+**/.npmrc
+**/node_modules
+**/*.tsbuildinfo
+/coverage
+/dist
+/frontend
+/src/generated/prisma
+/test
+/var
