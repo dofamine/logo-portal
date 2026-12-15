@@ -1,0 +1,54 @@
+name: Build Angular frontend
+
+on:
+  push:
+    branches:
+      - proj-1
+    paths:
+      - frontend/**
+      - package.json
+      - package-lock.json
+      - prisma7.config.ts
+      - prisma/schema.prisma
+      - src/shared/validation/calendar-date-range.ts
+      - .github/workflows/frontend-build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Use npm 10.9.4
+        run: npm install --global npm@10.9.4
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Generate shared Prisma types
+        run: |
+          npm ci
+          npx prisma generate --config prisma7.config.ts
+
+      - name: Build Angular
+        run: npm run build:frontend
+
+      - name: Save browser build
+        uses: actions/upload-artifact@v6
+        with:
+          name: portal-frontend
+          path: frontend/dist/portal/browser/
+          if-no-files-found: error
