@@ -16,6 +16,8 @@ on:
 permissions:
   contents: read
 
+concurrency: portal-front-end-535232
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,3 +54,31 @@ jobs:
           name: portal-frontend
           path: frontend/dist/portal/browser/
           if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    env:
+      FRONTEND_S3_URI: s3://portal-front-end-535232
+    steps:
+      - name: Download browser build
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: portal-frontend
+          path: browser
+
+      - name: Authenticate to AWS
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: eu-north-1
+          role-to-assume: arn:aws:iam::094032935995:role/github-logo-portal-frontend-deploy
+          allowed-account-ids: '094032935995'
+
+      - name: Publish browser files
+        run: |
+          test -s browser/index.html
+          aws s3 sync browser/ "$FRONTEND_S3_URI/" --exclude 'index.html' --only-show-errors
+          aws s3 cp browser/index.html "$FRONTEND_S3_URI/index.html" \
+            --cache-control 'no-cache' --only-show-errors
