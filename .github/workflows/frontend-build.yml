@@ -62,6 +62,7 @@ jobs:
       id-token: write
     env:
       FRONTEND_S3_URI: s3://portal-front-end-535232
+      CLOUDFRONT_DISTRIBUTION_ID: E2J5CKYK9N1FAZ
     steps:
       - name: Download browser build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -82,3 +83,12 @@ jobs:
           aws s3 sync browser/ "$FRONTEND_S3_URI/" --exclude 'index.html' --only-show-errors
           aws s3 cp browser/index.html "$FRONTEND_S3_URI/index.html" \
             --cache-control 'no-cache' --only-show-errors
+
+      - name: Invalidate CloudFront HTML
+        run: |
+          invalidation_id=$(aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths / /index.html --query 'Invalidation.Id' --output text)
+          echo "Waiting for CloudFront invalidation $invalidation_id"
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --id "$invalidation_id"
