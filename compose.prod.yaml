@@ -1,0 +1,37 @@
+services:
+  db:
+    restart: unless-stopped
+
+  migrate:
+    image: ghcr.io/dofamine/nest:production
+    pull_policy: always
+
+  app:
+    image: ghcr.io/dofamine/nest:production
+    build: !reset null
+    pull_policy: always
+    restart: unless-stopped
+    ports: !reset [ ]
+    environment:
+      NODE_ENV: production
+      FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN}
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -4,8 +4,8 @@ services:
   db:
     image: postgres:17-bookworm
     environment:
-      POSTGRES_DB: nestjs
-      POSTGRES_USER: nestjs
+      POSTGRES_DB: portal
+      POSTGRES_USER: portal_user
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -26,29 +26,14 @@ services:
       db:
         condition: service_healthy
     environment:
-      POSTGRESS_DB_URL: &database-url postgresql://nestjs:${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}@db:5432/nestjs
+      POSTGRESS_DB_URL: &database-url postgresql://portal_user:${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}@db:5432/portal
     command: [ "./node_modules/.bin/prisma", "migrate", "deploy", "--config", "prisma7.config.ts" ]
-
-  seed:
-    image: *app-image
-    pull_policy: never
-    restart: "no"
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    env_file:
-      - path: .env.compose.seed
-        required: false
-    environment:
-      NODE_ENV: ${NESTJS_NODE_ENV:-development}
-      POSTGRESS_DB_URL: *database-url
-    command: [ "node", "dist/core/configs/prisma/seed.js" ]
 
   app:
     image: *app-image
     build: .
     depends_on:
-      seed:
+      migrate:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${NESTJS_HOST_PORT:-3000}:3000"
