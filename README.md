@@ -121,7 +121,7 @@ Open `http://127.0.0.1:4200`. Angular proxies `/api/**` to Nest at
 `http://127.0.0.1:3000` (edit `frontend/proxy.conf.json` if the backend port changes).
 Set `FRONTEND_URL=http://127.0.0.1:4200` in the backend environment for invitation
 and password-reset links. Use `NODE_ENV=development` locally over HTTP.
-The existing mail transport writes messages to `var/mail` instead of sending email.
+By default, the mail transport writes messages to `var/mail`.
 
 Set `S3_PATIENT_FILES_PREFIX` to the S3 key prefix for new patient documents.
 It defaults to `patient-files`. Keep the prefix within the application's S3
@@ -235,6 +235,45 @@ development mode for cookies over local HTTP.
 
 To stop the stack and keep the database volume, run
 `docker compose --env-file .env.compose down`.
+
+## Outgoing email with Amazon SES
+
+The portal sends invitations and password-reset emails through the configured
+mail transport. Set these variables in the backend environment or in
+`.env.compose` when running with Compose.
+
+```dotenv
+MAIL_TRANSPORT=ses
+MAIL_FROM=no-reply@example.com
+SES_REGION=eu-north-1
+```
+
+- Replace `MAIL_FROM` with your verified sender address. A display name is optional,
+  for example `MAIL_FROM="Portal <no-reply@example.com>"`.
+- `SES_REGION` selects the region where the sender was verified. If omitted, it
+  falls back to `AWS_REGION`. S3 continues to use `AWS_REGION`.
+- `SES_AWS_PROFILE` optionally selects a local AWS profile for SES. For example,
+  set `SES_AWS_PROFILE=default` if that profile has SES access and
+  `npm run start:dev` uses `studio-s3-dev` for S3.
+- Omitting `MAIL_TRANSPORT` or setting it to `file` writes messages to
+  `var/mail` without AWS credentials.
+
+The SES transport calls [SES API v2 SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_SendEmail.html).
+Before enabling it, complete these steps.
+
+1. [Verify the sender address or domain](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html)
+   in the selected region. Verifying one address works without access to domain DNS.
+2. Grant the application's IAM principal [`ses:SendEmail` on the sender identity](https://docs.aws.amazon.com/ses/latest/dg/control-user-access.html).
+   The [AWS SDK credential chain](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/setting-credentials-node.html)
+   supports workload roles, local AWS profiles and temporary environment
+   credentials. For a local IAM Identity Center profile, run
+   `aws sso login --profile <profile>`, then set `SES_AWS_PROFILE` to that profile
+   when it differs from the application's AWS profile. For local Compose, the app service can
+   receive `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`
+   for a temporary session. Keep credentials out of version control.
+3. While the account is in the [SES sandbox](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html),
+   use a verified recipient or the SES mailbox simulator. Request production
+   access in the same region before sending to unverified recipients.
 
 ## Run tests
 

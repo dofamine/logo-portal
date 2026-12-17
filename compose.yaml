@@ -61,6 +61,9 @@ services:
       AWS_ACCESS_KEY_ID:
       AWS_SECRET_ACCESS_KEY:
       AWS_SESSION_TOKEN:
+      MAIL_TRANSPORT:
+      MAIL_FROM:
+      SES_REGION:
       S3_PATIENT_FILES_BUCKET:
       S3_PATIENT_FILES_PREFIX:
     healthcheck:
