@@ -3,11 +3,11 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: ghcr.io/dofamine/nest:production
+    image: ghcr.io/dofamine/logo-portal:production
     pull_policy: always
 
   app:
-    image: ghcr.io/dofamine/nest:production
+    image: ghcr.io/dofamine/logo-portal:production
     build: !reset null
     pull_policy: always
     restart: unless-stopped
