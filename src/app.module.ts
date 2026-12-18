@@ -4,9 +4,10 @@ import { AppService } from './app.service.js';
 import { CoreModule } from './core/core.module.js';
 import { RequestLoggerMiddleware } from './core/middleware/request-logger/request-logger.middleware.js';
 import { ApiModule } from './modules/api-module.js';
+import { HealthModule } from './modules/health/health.module.js';
 
 @Module({
-  imports: [CoreModule, ApiModule],
+  imports: [CoreModule, ApiModule, HealthModule],
   controllers: [AppController],
   providers: [AppService],
 })
