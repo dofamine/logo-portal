@@ -46,7 +46,7 @@
     @if (state.action === 'delete') {
       <p>{{ (state.doc.scheduledDeletionAt ? 'ui.permanentlyDeleteThisDocument' : 'ui.scheduleThisDocumentForDeletionIn30Days') | transloco }}</p>
     }
-    <div class="document-buttons">
+    <div class="dialog-actions">
       <p-button (onClick)="dismissed.emit()"
                 [disabled]="savingDocumentChanges()"
                 [label]="(hasUploadAttempts() ? 'ui.close' : 'ui.cancel') | transloco"

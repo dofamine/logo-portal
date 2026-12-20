@@ -1,8 +1,8 @@
-<section [attr.aria-label]="'ui.userManagement' | transloco" class="users-panel">
+<section [attr.aria-label]="'ui.userManagement' | transloco" class="surface-panel list-panel">
   <header class="table-heading">
     <h1>{{ 'ui.users' | transloco }}</h1>
   </header>
-  <div [formGroup]="filtersForm" class="users-toolbar">
+  <div [formGroup]="filtersForm" class="list-toolbar">
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
       <input
@@ -19,7 +19,7 @@
       icon="pi pi-filter-slash"
       [label]="'ui.clearFilters' | transloco"
     />
-    <app-invite-user
+    <app-invite-user class="list-primary-action"
       (invited)="onInviteUser($event)"
       [disabled]="isDataLoading()"
       [loading]="inviting()"
@@ -120,7 +120,7 @@
     <ng-template #body let-user>
       <tr>
         <td>
-          <div class="table-user">
+          <div class="table-identity">
             <span aria-hidden="true" class="avatar invited-avatar">
               {{ (user.name || user.email).slice(0, 2).toUpperCase() }}
             </span>

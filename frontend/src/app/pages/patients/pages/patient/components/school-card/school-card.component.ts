@@ -10,6 +10,7 @@ import { TelHrefPipe } from '../../../../../../shared/pipes/tel-href-pipe';
   imports: [TranslocoPipe, ButtonModule, LocalizedDatePipe, TelHrefPipe],
   templateUrl: './school-card.component.html',
   styleUrls: [
+    '../../../../../../shared/styles/detail-card.css',
     './school-card.component.css',
     '../../../../../../shared/styles/school-name.css',
   ],

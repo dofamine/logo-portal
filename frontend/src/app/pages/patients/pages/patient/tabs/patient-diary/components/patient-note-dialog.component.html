@@ -12,7 +12,7 @@
   @let dialog = state();
   @if (dialog.mode === 'delete') {
     <p>{{ 'ui.deleteName2' | transloco: { name: dialog.note.header } }}</p>
-    <div class="actions">
+    <div class="dialog-actions">
       <p-button (onClick)="closed.emit()" [disabled]="saving()" label="No" [text]="true" />
       <p-button (onClick)="confirmed.emit()" [disabled]="saving()" [loading]="saving()" [label]="'ui.yes' | transloco" severity="danger" />
     </div>
@@ -48,7 +48,7 @@
           }
         </div>
       </fieldset>
-      <div class="actions">
+      <div class="dialog-actions">
         <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.cancel' | transloco" [text]="true" type="button" />
         <p-button [disabled]="saving()" [loading]="saving()"
                   [label]="(dialog.mode === 'create' ? 'ui.create' : 'ui.saveChanges') | transloco" type="submit" />

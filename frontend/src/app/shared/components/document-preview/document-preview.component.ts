@@ -20,7 +20,7 @@ export type TDocumentPreviewSource = () => string | Promise<string | Blob>;
     ':host { display: flex; flex: 1; flex-direction: column; min-height: 0; }',
     'iframe { border: 0; width: 100%; height: 72dvh; display: block; }',
     ':host-context(.p-dialog-maximized) iframe { flex: 1; min-height: 0; }',
-    '.preview-actions { display: flex; flex-shrink: 0; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }',
+    '.dialog-actions { flex-shrink: 0; --dialog-action-gap: 0.5rem; --dialog-action-margin: 1rem; }',
   ],
 })
 export class DocumentPreviewComponent implements OnInit {

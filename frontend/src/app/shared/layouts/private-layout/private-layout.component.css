@@ -60,6 +60,7 @@
     padding: 4px 8px max(4px, env(safe-area-inset-bottom));
     border: 0;
     border-top: 1px solid var(--portal-border);
+    margin-bottom: 5px;
 }
 
 :host(.mobile-workspace) app-main-nav {

@@ -29,6 +29,7 @@ import { ContactComponent } from '../../shared/components/contact/contact.compon
   ],
   templateUrl: './schools.page.html',
   styleUrls: [
+    '../../shared/styles/list-page.css',
     '../../shared/styles/directory-table.css',
     '../../shared/styles/school-name.css',
   ],

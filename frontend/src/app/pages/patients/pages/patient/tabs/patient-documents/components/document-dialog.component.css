@@ -8,11 +8,9 @@
     overflow-wrap: anywhere;
 }
 
-.document-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: 1rem;
+.dialog-actions {
+    --dialog-action-gap: 0.5rem;
+    --dialog-action-margin: 1rem;
 }
 
 .filename-input {

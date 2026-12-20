@@ -31,9 +31,6 @@ textarea {
 .full-width {
   grid-column: 1 / -1;
 }
-.field-error {
-  color: var(--portal-accent);
-}
 @media (max-width: 650px) {
   .patient-fields {
     grid-template-columns: 1fr;

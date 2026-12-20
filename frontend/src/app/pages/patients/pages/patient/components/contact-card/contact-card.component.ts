@@ -10,7 +10,10 @@ import { WhatsappNumberPipe } from '../../../../../../shared/pipes/whatsapp-numb
   selector: 'app-contact-card',
   imports: [TranslocoPipe, LocalizedDatePipe, ButtonModule, TelHrefPipe, WhatsappNumberPipe],
   templateUrl: './contact-card.component.html',
-  styleUrl: './contact-card.component.css',
+  styleUrls: [
+    '../../../../../../shared/styles/detail-card.css',
+    './contact-card.component.css',
+  ],
 })
 export class ContactCardComponent {
   readonly contact = input.required<IPatientContact>();

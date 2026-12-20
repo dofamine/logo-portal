@@ -8,7 +8,7 @@
   <iframe sandbox="" [srcdoc]="html" [title]="fileName()"></iframe>
 }
 
-<div class="preview-actions">
+<div class="dialog-actions">
   @if (downloadUrl(); as url) {
     <a [href]="url" [download]="fileName()" pButton>{{ 'ui.download' | transloco }}</a>
   }

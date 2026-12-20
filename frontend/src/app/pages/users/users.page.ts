@@ -56,7 +56,11 @@ import { UserByIdPipe } from './pipes/user-by-id-pipe';
     UserByIdPipe,
   ],
   templateUrl: './users.page.html',
-  styleUrl: './users.page.css',
+  styleUrls: [
+    '../../shared/styles/list-page.css',
+    '../../shared/styles/directory-table.css',
+    './users.page.css',
+  ],
 })
 export class UsersPage implements OnInit {
   readonly currentUser;

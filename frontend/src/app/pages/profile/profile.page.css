@@ -2,10 +2,7 @@
     display: block;
 }
 
-.profile-panel {
-    background: var(--portal-surface);
-    border: 1px solid var(--portal-border);
-    border-radius: 12px;
+.surface-panel {
     padding: 30px;
 }
 
@@ -89,20 +86,8 @@ textarea {
     margin-top: 32px;
 }
 
-.field-error {
-    color: var(--portal-accent);
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
-
 @media (max-width: 700px) {
-    .profile-panel {
+    .surface-panel {
         padding: 20px;
     }
 

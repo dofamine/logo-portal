@@ -1,8 +1,8 @@
-<section [attr.aria-label]="'ui.schoolsManagement' | transloco" class="schools-panel table-panel">
+<section [attr.aria-label]="'ui.schoolsManagement' | transloco" class="surface-panel list-panel">
   <header class="table-heading">
     <h1>{{ 'ui.schools' | transloco }}</h1>
   </header>
-  <div [formGroup]="filtersForm" class="table-toolbar">
+  <div [formGroup]="filtersForm" class="list-toolbar">
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
       <input
@@ -22,7 +22,7 @@
     <p-button
       (onClick)="openSchoolDialog(null)"
       [disabled]="loading() || removing()"
-      class="add-school"
+      class="list-primary-action"
       icon="pi pi-plus"
       [label]="'ui.addSchool' | transloco"
       type="button"

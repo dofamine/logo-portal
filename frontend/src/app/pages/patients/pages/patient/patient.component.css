@@ -3,12 +3,9 @@
     height: 100%;
 }
 
-.patient-panel {
+.surface-panel {
     min-height: 100%;
     padding: 30px;
-    background: var(--portal-surface);
-    border: 1px solid var(--portal-border);
-    border-radius: 12px;
 }
 
 .back-link {
@@ -36,7 +33,7 @@ p-tabs {
 }
 
 @media (max-width: 700px) {
-    .patient-panel {
+    .surface-panel {
         padding: 20px;
     }
 }

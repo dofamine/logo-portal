@@ -24,12 +24,3 @@ h3 {
   padding-top: 1rem;
   margin-bottom: 0;
 }
-.field-error {
-  color: var(--portal-accent);
-}
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
