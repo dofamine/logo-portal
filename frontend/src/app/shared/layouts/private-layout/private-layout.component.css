@@ -1,74 +1,74 @@
 :host {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  height: 100%;
-  padding-inline-end: var(--workspace-rail-width);
+    position: relative;
+    isolation: isolate;
+    display: block;
+    height: 100%;
+    padding-inline-end: var(--workspace-rail-width);
 }
 
 .page-content {
-  isolation: isolate;
-  height: 100%;
-  overflow: auto;
-  padding: 16px;
+    isolation: isolate;
+    height: 100%;
+    overflow: auto;
+    padding: 16px;
 }
 
 .sidebar-backdrop {
-  position: absolute;
-  z-index: 1;
-  inset: 0 var(--workspace-rail-width) 0 0;
-  background: rgb(0 0 0 / 45%);
+    position: absolute;
+    z-index: 1;
+    inset: 0 var(--workspace-rail-width) 0 0;
+    background: rgb(0 0 0 / 45%);
 }
 
 .workspace-nav {
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 0 auto;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  width: var(--workspace-rail-width);
-  padding: 6px;
-  border-inline-start: 1px solid var(--portal-border);
-  background: var(--portal-surface);
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 0 auto;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    width: var(--workspace-rail-width);
+    padding: 6px;
+    border-inline-start: 1px solid var(--portal-border);
+    background: var(--portal-surface);
 }
 
 .workspace-nav.expanded {
-  width: max(15rem, var(--workspace-rail-width));
+    width: max(15rem, var(--workspace-rail-width));
 }
 
 .workspace-nav app-main-nav {
-  overflow: auto;
-  padding-block: 8px;
+    overflow: auto;
+    padding-block: 8px;
 }
 
 :host(.mobile-workspace) {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  padding-inline-end: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-inline-end: 0;
 }
 
 :host(.mobile-workspace) .page-content {
-  padding: 12px;
+    padding: 5px;
 }
 
 :host(.mobile-workspace) .workspace-nav {
-  position: relative;
-  inset: auto;
-  grid-template: auto / minmax(0, 1fr);
-  align-items: center;
-  width: auto;
-  padding: 4px 8px max(4px, env(safe-area-inset-bottom));
-  border: 0;
-  border-top: 1px solid var(--portal-border);
+    position: relative;
+    inset: auto;
+    grid-template: auto / minmax(0, 1fr);
+    align-items: center;
+    width: auto;
+    padding: 4px 8px max(4px, env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--portal-border);
 }
 
 :host(.mobile-workspace) app-main-nav {
-  overflow: visible;
-  padding: 0;
+    overflow: visible;
+    padding: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :host(:not(.mobile-workspace)) .workspace-nav {
-    transition: width 150ms ease-out;
-  }
+    :host(:not(.mobile-workspace)) .workspace-nav {
+        transition: width 150ms ease-out;
+    }
 }
