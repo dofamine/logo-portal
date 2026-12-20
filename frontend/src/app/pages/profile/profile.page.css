@@ -74,33 +74,7 @@ fieldset {
     font-weight: 600;
 }
 
-.field-value {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.pi-pencil {
-    margin-left: 12px;
-    color: var(--portal-muted);
-}
-
-.field-editor {
-    display: flex;
-    width: 60%;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.field-editor:has(app-phone-input) {
-    width: 72%;
-}
-
-.field-editor input,
-.field-editor textarea,
-.field-editor app-phone-input,
-.field-editor app-date-input {
-    flex: 1;
+.profile-field > :is(input, textarea, app-phone-input, app-date-input) {
     min-width: 0;
     width: 100%;
 }
@@ -111,7 +85,7 @@ textarea {
 
 .profile-actions {
     display: flex;
-    justify-content: flex-start;
+    justify-content: flex-end;
     margin-top: 32px;
 }
 

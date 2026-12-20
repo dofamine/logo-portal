@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormGroup,
   NonNullableFormBuilder,
@@ -8,7 +9,6 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { InplaceModule } from 'primeng/inplace';
 import { InputTextModule } from 'primeng/inputtext';
 import { DateInputComponent } from '../../shared/forms/date-input/date-input.component';
 import { TextareaModule } from 'primeng/textarea';
@@ -42,7 +42,6 @@ import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-inva
     ScrollToInvalidDirective,
     ButtonModule,
     UnsavedChangesDirective,
-    InplaceModule,
     InputTextModule,
     DateInputComponent,
     TextareaModule,
@@ -65,17 +64,27 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     private readonly notifications: NotificationService,
     private readonly formBuilder: NonNullableFormBuilder,
     private readonly route: ActivatedRoute,
+    private readonly destroyRef: DestroyRef,
     private readonly unsavedChanges: UnsavedChangesService,
   ) {
     this.form = this.initializeProfileForm();
   }
 
   ngOnInit(): void {
-    this.setProfile(this.route.snapshot.data['profile'] as IUserProfile);
+    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
+      this.setProfile(data['profile'] as IUserProfile);
+    });
+  }
+
+  get hasUnsavedChanges(): boolean {
+    return this.fields.some(({ key }) => {
+      const control = this.form.controls[key];
+      return control.value !== control.defaultValue;
+    });
   }
 
   async saveChanges(): Promise<void> {
-    if (this.saving()) return;
+    if (this.saving() || !this.hasUnsavedChanges) return;
 
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
@@ -101,29 +110,24 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     }
   }
 
-  resetField(field: keyof IProfileForm): void {
-    if (this.saving()) return;
-    const value = this.profile()?.[field] ?? '';
-    this.form.controls[field].reset(
-      field === 'birthday' ? value.slice(0, 10) : value,
-    );
-  }
-
   canLeave(): boolean | Promise<boolean> {
-    return this.unsavedChanges.canLeave(this.form.dirty, this.saving());
+    return this.unsavedChanges.canLeave(this.hasUnsavedChanges, this.saving());
   }
 
   private setProfile(profile: IUserProfile): void {
     this.profile.set(profile);
-    this.form.reset({
-      name: profile.name ?? '',
-      surname: profile.surname ?? '',
-      phoneNumber: profile.phoneNumber ?? '',
-      whatsappNumber: profile.whatsappNumber ?? '',
-      birthday: profile.birthday?.slice(0, 10) ?? '',
-      profession: profile.profession ?? '',
-      aboutMe: profile.aboutMe ?? '',
-    });
+    this.form.reset(
+      {
+        name: profile.name ?? '',
+        surname: profile.surname ?? '',
+        phoneNumber: profile.phoneNumber ?? '',
+        whatsappNumber: profile.whatsappNumber ?? '',
+        birthday: profile.birthday?.slice(0, 10) ?? '',
+        profession: profile.profession ?? '',
+        aboutMe: profile.aboutMe ?? '',
+      },
+      { overwriteDefaultValue: true },
+    );
   }
 
   private initializeProfileForm(): FormGroup<IProfileForm> {

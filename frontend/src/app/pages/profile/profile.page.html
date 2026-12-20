@@ -1,7 +1,6 @@
-<section [appUnsavedChanges]="form.dirty || saving()" aria-labelledby="profile-title" class="profile-panel">
+<section [appUnsavedChanges]="hasUnsavedChanges || saving()" aria-labelledby="profile-title" class="profile-panel">
   <header>
     <h1 id="profile-title">Profile<span class="accent">.</span></h1>
-    <p class="muted">Select a field to edit it, then save your changes.</p>
   </header>
   @if (profile(); as userProfile) {
     <dl aria-label="Account information" class="profile-info">
@@ -51,87 +50,48 @@
           @for (field of fields; track field.key) {
             @let control = form.controls[field.key];
             @let validationError = control.errors | fieldError: field : (control.dirty || control.touched || !!control.value);
-            <div
-              [class.full-width]="field.type === 'textarea'"
-              class="profile-field"
-            >
-          <span [id]="'label-' + field.key" class="field-label"
-          >{{ field.label }}</span
-          >
-              <p-inplace
-                [attr.data-invalid-field]="validationError ? '' : null"
-                [autofocus]="true"
-                [disabled]="saving()"
-                [pt]="{ display: { 'aria-labelledby': 'label-' + field.key } }"
-              >
-                <ng-template #display>
-              <span class="field-value"
-              >{{ form.controls[field.key].value || 'Click to add' }}</span
-              >
-                  <i aria-hidden="true" class="pi pi-pencil"></i>
-                </ng-template>
-                <ng-template #content let-close="closeCallback">
-                  <div class="field-editor">
-                    @if (field.type === 'textarea') {
-                      <textarea
-                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
-                        [attr.aria-invalid]="validationError ? 'true' : null"
-                        [attr.aria-labelledby]="'label-' + field.key"
-                        [formControlName]="field.key"
-                        [invalid]="!!validationError"
-                        [maxlength]="field.maxLength"
-                        autofocus
-                        pTextarea
-                        rows="5"
-                      ></textarea>
-                    } @else if (field.type === 'tel') {
-                      <app-phone-input
-                        [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
-                        [ariaLabelledBy]="'label-' + field.key"
-                        [formControlName]="field.key"
-                        [invalid]="!!validationError"
-                      />
-                    } @else if (field.type === 'birthday') {
-                      <app-date-input
-                        [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
-                        [ariaLabelledBy]="'label-' + field.key"
-                        [formControlName]="field.key"
-                        [invalid]="!!validationError"
-                        autocomplete="bday"
-                      />
-                    } @else {
-                      <input
-                        [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
-                        [attr.aria-invalid]="validationError ? 'true' : null"
-                        [attr.aria-labelledby]="'label-' + field.key"
-                        [formControlName]="field.key"
-                        [invalid]="!!validationError"
-                        [maxlength]="field.maxLength"
-                        [type]="field.type"
-                        pInputText
-                      />
-                    }
-                    <p-button
-                      (onClick)="close($event)"
-                      [ariaLabel]="'Accept changes to ' + field.label"
-                      [disabled]="saving() || form.controls[field.key].invalid"
-                      [outlined]="true"
-                      icon="pi pi-check"
-                      severity="success"
-                      type="button"
-                    />
-                    <p-button
-                      (onClick)="resetField(field.key); close($event)"
-                      [ariaLabel]="'Revert changes to ' + field.label"
-                      [disabled]="saving()"
-                      [outlined]="true"
-                      icon="pi pi-times"
-                      severity="danger"
-                      type="button"
-                    />
-                  </div>
-                </ng-template>
-              </p-inplace>
+            <div [class.full-width]="field.type === 'textarea'" class="profile-field">
+              <label [for]="'profile-' + field.key" class="field-label">{{ field.label }}</label>
+              @if (field.type === 'textarea') {
+                <textarea
+                  [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
+                  [attr.aria-invalid]="validationError ? 'true' : null"
+                  [formControlName]="field.key"
+                  [id]="'profile-' + field.key"
+                  [invalid]="!!validationError"
+                  [maxlength]="field.maxLength"
+                  pTextarea
+                  rows="5"
+                ></textarea>
+              } @else if (field.type === 'tel') {
+                <app-phone-input
+                  [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
+                  [ariaLabel]="field.label"
+                  [formControlName]="field.key"
+                  [inputId]="'profile-' + field.key"
+                  [invalid]="!!validationError"
+                />
+              } @else if (field.type === 'birthday') {
+                <app-date-input
+                  [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
+                  [ariaLabel]="field.label"
+                  [formControlName]="field.key"
+                  [inputId]="'profile-' + field.key"
+                  [invalid]="!!validationError"
+                  autocomplete="bday"
+                />
+              } @else {
+                <input
+                  [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
+                  [attr.aria-invalid]="validationError ? 'true' : null"
+                  [formControlName]="field.key"
+                  [id]="'profile-' + field.key"
+                  [invalid]="!!validationError"
+                  [maxlength]="field.maxLength"
+                  [type]="field.type"
+                  pInputText
+                />
+              }
               @if (validationError) {
                 <small [id]="'error-' + field.key" class="field-error" role="alert">{{ validationError }}</small>
               }
@@ -141,7 +101,7 @@
       </fieldset>
       <div class="profile-actions">
         <p-button
-          [disabled]="saving()"
+          [disabled]="!hasUnsavedChanges || saving()"
           [loading]="saving()"
           icon="pi pi-save"
           label="Save changes"
