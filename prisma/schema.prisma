@@ -184,13 +184,19 @@ model PatientCare {
   @@map("patient_care")
 }
 
+enum EPatientFileType {
+  personal
+  medical
+}
+
 model PatientFile {
   id String @id @default(cuid())
 
-  objectKey        String  @unique @map("object_key")
-  originalFileName String  @map("original_file_name")
-  contentType      String  @map("content_type")
-  sizeBytes        BigInt  @map("size_bytes")
+  objectKey        String           @unique @map("object_key")
+  originalFileName String           @map("original_file_name")
+  contentType      String           @map("content_type")
+  sizeBytes        BigInt           @map("size_bytes")
+  type             EPatientFileType @default(personal)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")

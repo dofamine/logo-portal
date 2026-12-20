@@ -1,3 +1,4 @@
+import type { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../../../core/models/document.model';
 import { DocumentService } from '../../../core/services/document.service';
 import { inject } from '@angular/core';
@@ -66,7 +67,12 @@ export const contactsResolver: ResolveFn<IPatientContact[]> = (route) =>
   resolveTab(inject(PatientContactsService).get(patientId(route)));
 
 export const documentsResolver: ResolveFn<IDocument[] | null> = (route) =>
-  inject(DocumentService).getDocuments(patientId(route)).catch(() => null);
+  inject(DocumentService)
+    .getDocuments(
+      patientId(route),
+      route.data['documentType'] as EPatientFileType,
+    )
+    .catch(() => null);
 
 export const notesResolver: ResolveFn<IPatientNotePage | null> = (route) =>
   inject(PatientNoteService).getNotes(patientId(route)).catch(() => null);

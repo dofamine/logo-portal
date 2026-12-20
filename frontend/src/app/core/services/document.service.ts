@@ -1,27 +1,43 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import type { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../models/document.model';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
   constructor(private readonly http: HttpClient) {}
 
-  getDocuments(patientId: string): Promise<IDocument[]> {
+  getDocuments(
+    patientId: string,
+    type: EPatientFileType,
+  ): Promise<IDocument[]> {
     return firstValueFrom(
-      this.http.get<IDocument[]>(this.getPatientFilesUrl(patientId)),
+      this.http.get<IDocument[]>(this.getPatientFilesUrl(patientId), {
+        params: { type },
+      }),
     );
   }
 
-  uploadDocument(patientId: string, file: File): Promise<void> {
+  uploadDocument(
+    patientId: string,
+    file: File,
+    type: EPatientFileType,
+  ): Promise<void> {
     return firstValueFrom(
-      this.http.post<void>(this.getPatientFilesUrl(patientId), this.createFileFormData(file)),
+      this.http.post<void>(
+        this.getPatientFilesUrl(patientId),
+        this.createFileFormData(file),
+        { params: { type } },
+      ),
     );
   }
 
   generateDocument(patientId: string, templateId: string): Promise<Blob> {
     const url =
-      this.getPatientFilesUrl(patientId) + '/generate/' + encodeURIComponent(templateId);
+      this.getPatientFilesUrl(patientId) +
+      '/generate/' +
+      encodeURIComponent(templateId);
     return firstValueFrom(this.http.post(url, null, { responseType: 'blob' }));
   }
 

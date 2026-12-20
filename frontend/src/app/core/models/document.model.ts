@@ -1,4 +1,7 @@
+import type { EPatientFileType } from '@prisma-shared/enums';
+
 export interface IDocument {
+  type: EPatientFileType;
   resourceUrl: string;
   createdBy: string | null;
   creatorEmail: string | null;

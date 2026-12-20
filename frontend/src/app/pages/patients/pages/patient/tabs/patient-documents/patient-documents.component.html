@@ -13,10 +13,12 @@
               [disabled]="loadingDocuments() || documentsLoadFailed() || savingDocumentChanges()"
               icon="pi pi-upload"
               label="Upload documents" />
-    <p-button (onClick)="generateDocumentDialogVisible.set(true)"
-              [disabled]="savingDocumentChanges()"
-              icon="pi pi-file"
-              label="Generate document" />
+    @if (canGenerateDocument) {
+      <p-button (onClick)="generateDocumentDialogVisible.set(true)"
+                [disabled]="savingDocumentChanges()"
+                icon="pi pi-file"
+                label="Generate document" />
+    }
   </div>
   <div class="list-scroll">
     <p-table #table [class.table-load-failed]="documentsLoadFailed()" [globalFilterFields]="['originalFileName']"
@@ -113,7 +115,7 @@
                        [savingDocumentChanges]="savingDocumentChanges()"
                        [uploadStates]="uploadStates()" />
 }
-@if (generateDocumentDialogVisible()) {
+@if (canGenerateDocument && generateDocumentDialogVisible()) {
   <app-generate-document-dialog
     (dismissed)="generateDocumentDialogVisible.set(false)"
     [patientId]="patientId"

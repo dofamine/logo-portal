@@ -1,4 +1,4 @@
-<article [class.full-height-panel]="activeTab() === 'documents' || activeTab() === 'contacts'" class="patient-panel">
+<article [class.full-height-panel]="fullHeightPanel()" class="patient-panel">
   <header>
     <h1 id="patient-title">{{ title() }}</h1>
   </header>
@@ -31,9 +31,13 @@
         value="contacts"
       >Contacts
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Documents' : ''"
-             tooltipPosition="top" value="documents">
-        Documents
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Personal documents' : ''"
+             tooltipPosition="top" value="personal-documents">
+        Personal documents
+      </p-tab>
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Medical documents' : ''"
+             tooltipPosition="top" value="medical-documents">
+        Medical documents
       </p-tab>
       <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Diario Clinico' : ''"
              tooltipPosition="top" value="diary">

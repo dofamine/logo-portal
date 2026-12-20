@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
+import { EPatientFileType } from '@prisma-shared/enums';
 import { patientResolver } from '../../core/resolvers/patient.resolver';
 import {
   activityResolver,
@@ -17,6 +18,11 @@ const loadPatient = () =>
 const loadPersonal = () =>
   import('./pages/patient/tabs/patient-personal/patient-personal.component').then(
     (m) => m.PatientPersonalComponent,
+  );
+
+const loadDocuments = () =>
+  import('./pages/patient/tabs/patient-documents/patient-documents.component').then(
+    (m) => m.PatientDocumentsComponent,
   );
 
 const patientChanged: NonNullable<Routes[number]['runGuardsAndResolvers']> = (
@@ -83,10 +89,21 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'documents',
-        loadComponent: () =>
-          import('./pages/patient/tabs/patient-documents/patient-documents.component').then(
-            (m) => m.PatientDocumentsComponent,
-          ),
+        pathMatch: 'full',
+        redirectTo: 'personal-documents',
+      },
+      {
+        path: 'personal-documents',
+        loadComponent: loadDocuments,
+        data: { documentType: EPatientFileType.personal },
+        resolve: { documents: documentsResolver },
+        canDeactivate: [unsavedChangesGuard],
+        runGuardsAndResolvers: patientChanged,
+      },
+      {
+        path: 'medical-documents',
+        loadComponent: loadDocuments,
+        data: { documentType: EPatientFileType.medical },
         resolve: { documents: documentsResolver },
         canDeactivate: [unsavedChangesGuard],
         runGuardsAndResolvers: patientChanged,

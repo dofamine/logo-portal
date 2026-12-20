@@ -1,6 +1,15 @@
+:host,
+section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .diary-actions,
 .load-more {
   display: flex;
+  flex-shrink: 0;
   justify-content: flex-end;
   margin-bottom: 1rem;
 }
@@ -16,7 +25,9 @@
 }
 
 .diary-viewport {
-  max-height: min(65dvh, 42rem);
+  flex: 1;
+  min-height: 0;
+  contain: size;
   overflow: auto;
   scrollbar-gutter: stable;
 }

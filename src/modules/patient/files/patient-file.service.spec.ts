@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import type { S3StorageService } from '../../../core/configs/s3/s3-storage.service.js';
 import type { PatientFile } from '../../../generated/prisma/client.js';
+import { EPatientFileType } from '../../../generated/prisma/enums.js';
 import { PatientFileService } from './patient-file.service.js';
 
 const document = {
@@ -18,6 +19,7 @@ const original: PatientFile = {
   objectKey: 'patient-files/patient/file',
   originalFileName: 'notes.pdf',
   contentType,
+  type: EPatientFileType.personal,
   sizeBytes: 20n,
   createdAt: new Date(0),
   updatedAt: new Date(0),
@@ -91,8 +93,15 @@ function setup(file = original) {
     service,
     current: () => current,
     inTransaction: () => inTransaction,
-    upload: () =>
-      service.upload('patient', 'author', document, 'notes.pdf', contentType),
+    upload: (type?: EPatientFileType) =>
+      service.upload(
+        'patient',
+        'author',
+        document,
+        'notes.pdf',
+        contentType,
+        type,
+      ),
     replace: () =>
       service.replace(
         'patient',
@@ -106,26 +115,57 @@ function setup(file = original) {
 }
 
 describe('PatientFileService uploads', () => {
-  it('creates metadata and history after uploading without a version ID', async () => {
-    const { db, storage, upload } = setup();
-    storage.putFromDisk.mockImplementationOnce(async () => {
-      expect(db.patientFile.create).not.toHaveBeenCalled();
-    });
+  it.each([
+    [undefined, EPatientFileType.personal],
+    [EPatientFileType.medical, EPatientFileType.medical],
+  ])(
+    'creates upload metadata and history for type %s',
+    async (type, expectedType) => {
+      const { db, storage, upload } = setup();
+      storage.putFromDisk.mockImplementationOnce(async () => {
+        expect(db.patientFile.create).not.toHaveBeenCalled();
+      });
 
-    await expect(upload()).resolves.toMatchObject({
-      originalFileName: 'notes.pdf',
-    });
-    const [objectKey] = storage.putFromDisk.mock.calls[0];
-    expect(db.$transaction).not.toHaveBeenCalled();
-    expect(db.patientFile.create).toHaveBeenCalledExactlyOnceWith({
-      data: expect.objectContaining({
-        patientId: 'patient',
-        objectKey,
-        modifications: {
-          create: { action: 'upload', actorId: 'author', name: 'notes.pdf' },
+      await expect(upload(type)).resolves.toMatchObject({
+        originalFileName: 'notes.pdf',
+        type: expectedType,
+      });
+      const [objectKey] = storage.putFromDisk.mock.calls[0];
+      expect(db.$transaction).not.toHaveBeenCalled();
+      expect(db.patientFile.create).toHaveBeenCalledExactlyOnceWith({
+        data: expect.objectContaining({
+          patientId: 'patient',
+          type: expectedType,
+          objectKey,
+          modifications: {
+            create: { action: 'upload', actorId: 'author', name: 'notes.pdf' },
+          },
+        }),
+      });
+    },
+  );
+
+  it('filters a patient file list by type when requested', async () => {
+    const { db, service } = setup();
+    await service.list('patient', EPatientFileType.medical);
+    await service.list('patient');
+
+    expect(db.patientFile.findMany).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        where: {
+          patientId: 'patient',
+          purging: false,
+          type: EPatientFileType.medical,
         },
       }),
-    });
+    );
+    expect(db.patientFile.findMany).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        where: { patientId: 'patient', purging: false },
+      }),
+    );
   });
 
   it('switches the current object before deleting the previous object', async () => {

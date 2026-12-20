@@ -1,6 +1,7 @@
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { DatePipe } from '@angular/common';
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DocumentSizePipe } from '../../../../../../shared/pipes/document-size.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import type { TFileUploadStatus } from '../../../../../../shared/components/docu
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
+import { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../../../../../../core/models/document.model';
 import { DocumentService } from '../../../../../../core/services/document.service';
 import { NotificationService } from '../../../../../../core/services/notification.service';
@@ -45,6 +47,9 @@ import type {
   styleUrl: './patient-documents.component.css',
 })
 export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
+  // Tab configuration and search.
+  readonly canGenerateDocument: boolean;
+  private readonly documentType: EPatientFileType;
   readonly documentColumns = documentColumns;
   readonly filenameSearch = new FormControl('', { nonNullable: true });
   // Dialog and request state.
@@ -77,17 +82,29 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     private readonly activatedRoute: ActivatedRoute,
     private readonly notificationService: NotificationService,
     private readonly documentPreviewService: DocumentPreviewService,
-  ) {}
+    private readonly destroyRef: DestroyRef,
+  ) {
+    this.documentType = activatedRoute.snapshot.data[
+      'documentType'
+    ] as EPatientFileType;
+    this.canGenerateDocument = this.documentType === EPatientFileType.personal;
+  }
 
   get patientId(): string {
     return this.activatedRoute.parent!.snapshot.paramMap.get('id')!;
   }
 
   ngOnInit(): void {
-    const documents = this.activatedRoute.snapshot.data['documents'] as
-      IDocument[] | null;
-    this.documents.set(documents ?? []);
-    this.documentsLoadFailed.set(documents === null);
+    this.activatedRoute.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        const documents = data['documents'] as IDocument[] | null;
+        this.documents.set(documents ?? []);
+        this.documentsLoadFailed.set(documents === null);
+        this.loadingDocuments.set(false);
+        this.closeDocumentDialog();
+        this.generateDocumentDialogVisible.set(false);
+      });
   }
 
   canLeave(): boolean {
@@ -100,13 +117,17 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     this.documentsLoadFailed.set(false);
 
     try {
-      const documents = await this.documentService.getDocuments(patientId);
+      const documents = await this.documentService.getDocuments(
+        patientId,
+        this.documentType,
+      );
       if (patientId === this.patientId) this.documents.set(documents);
     } catch (error) {
+      if (patientId !== this.patientId) return;
       this.documentsLoadFailed.set(true);
       this.notificationService.error(errorMessage(error));
     } finally {
-      this.loadingDocuments.set(false);
+      if (patientId === this.patientId) this.loadingDocuments.set(false);
     }
   }
 
@@ -173,9 +194,16 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     }
   }
 
-  private async uploadDocumentFile(patientId: string, file: File): Promise<boolean> {
+  private async uploadDocumentFile(
+    patientId: string,
+    file: File,
+  ): Promise<boolean> {
     try {
-      await this.documentService.uploadDocument(patientId, file);
+      await this.documentService.uploadDocument(
+        patientId,
+        file,
+        this.documentType,
+      );
       this.setFileUploadStatus(file, 'uploaded');
       return true;
     } catch (error) {

@@ -16,6 +16,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { unsavedChangesGuard } from '../src/app/core/guards/unsaved-changes.guard';
+import { EPatientFileType } from '../../src/generated/prisma/enums';
 import { PatientModel } from '../src/app/core/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
 import { PatientCareService } from '../src/app/core/services/patient-care.service';
@@ -57,10 +58,25 @@ describe('patient routing', () => {
       'personal',
       'care',
       'activity',
-      'documents',
+      'personal-documents',
+      'medical-documents',
       'contacts',
       'diary',
     ]);
+    expect(
+      tabs.find((tab) => tab.path === 'personal-documents')?.data?.[
+        'documentType'
+      ],
+    ).toBe(EPatientFileType.personal);
+    expect(
+      tabs.find((tab) => tab.path === 'medical-documents')?.data?.[
+        'documentType'
+      ],
+    ).toBe(EPatientFileType.medical);
+    expect(
+      details?.children?.find((route) => route.path === 'documents')
+        ?.redirectTo,
+    ).toBe('personal-documents');
     for (const tab of tabs) {
       expect(tab.resolve).toBeDefined();
       expect(tab.canDeactivate).toContain(unsavedChangesGuard);

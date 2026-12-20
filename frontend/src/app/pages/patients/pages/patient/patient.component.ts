@@ -23,6 +23,11 @@ export class PatientComponent implements OnInit {
   readonly patient;
   readonly isNewPatient;
   readonly title = computed(() => this.getTitle());
+  readonly fullHeightPanel = computed(() =>
+    ['contacts', 'personal-documents', 'medical-documents', 'diary'].includes(
+      this.activeTab(),
+    ),
+  );
 
   constructor(
     private readonly route: ActivatedRoute,

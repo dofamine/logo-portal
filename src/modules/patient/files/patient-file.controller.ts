@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -10,6 +11,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Res,
   StreamableFile,
   UploadedFile,
@@ -17,8 +19,13 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { SessionUser } from '../../../core/decorators/session-user.decorator.js';
+import { EPatientFileType } from '../../../generated/prisma/enums.js';
 import type { TSessionUser } from '../../../shared/types/session-user.js';
-import { PatientFileService } from './patient-file.service.js';
+import {
+  PatientFileService,
+  type PatientFileListItem,
+  type PatientFileMetadata,
+} from './patient-file.service.js';
 import {
   DOCX_CONTENT_TYPE,
   PatientTemplateDocumentService,
@@ -38,8 +45,11 @@ export class PatientFileController {
   ) {}
 
   @Get()
-  list(@Param('patientId') patient: string) {
-    return this.fileService.list(patient);
+  list(
+    @Param('patientId') patient: string,
+    @Query('type') type?: unknown,
+  ): Promise<PatientFileListItem[]> {
+    return this.fileService.list(patient, this.getFileType(type));
   }
 
   @Get(':id/download')
@@ -58,9 +68,17 @@ export class PatientFileController {
     @Param('patientId') patient: string,
     @SessionUser() user: TSessionUser,
     @UploadedFile() file?: IUploadedDocument,
-  ) {
+    @Query('type') type?: unknown,
+  ): Promise<PatientFileMetadata> {
     return withValidatedDocumentUpload(file, (document, name, contentType) =>
-      this.fileService.upload(patient, user.id, document, name, contentType),
+      this.fileService.upload(
+        patient,
+        user.id,
+        document,
+        name,
+        contentType,
+        this.getFileType(type),
+      ),
     );
   }
 
@@ -130,5 +148,19 @@ export class PatientFileController {
     @SessionUser() user: TSessionUser,
   ) {
     return this.fileService.restore(patient, id, user.id);
+  }
+
+  private getFileType(type: unknown): EPatientFileType | undefined {
+    if (
+      type === undefined ||
+      type === EPatientFileType.personal ||
+      type === EPatientFileType.medical
+    ) {
+      return type;
+    }
+
+    throw new BadRequestException(
+      'Expected a file type of personal or medical',
+    );
   }
 }

@@ -11,6 +11,7 @@ import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import { S3StorageService } from '../../../core/configs/s3/s3-storage.service.js';
+import { EPatientFileType } from '../../../generated/prisma/enums.js';
 import type {
   PatientFile,
   PatientFileModification,
@@ -54,6 +55,7 @@ type UploadTarget = {
   id: string;
   patientId: string;
   action: 'upload' | 'replace';
+  type?: EPatientFileType;
 };
 type UploadData = Pick<
   Prisma.PatientFileUncheckedCreateInput,
@@ -81,10 +83,13 @@ export class PatientFileService {
         .replace(/^\/+|\/+$/g, '') || 'patient-files';
   }
 
-  async list(patientId: string): Promise<PatientFileListItem[]> {
+  async list(
+    patientId: string,
+    type?: EPatientFileType,
+  ): Promise<PatientFileListItem[]> {
     await this.requirePatient(patientId);
     const files = await this.db.patientFile.findMany({
-      where: { patientId, purging: false },
+      where: { patientId, purging: false, ...(type && { type }) },
       include: {
         uploadedBy: { select: { name: true, surname: true, email: true } },
       },
@@ -147,10 +152,11 @@ export class PatientFileService {
     file: IUploadedDocument,
     name: string,
     contentType: string,
+    type: EPatientFileType = EPatientFileType.personal,
   ): Promise<PatientFileMetadata> {
     await this.requirePatient(patientId);
     return this.saveUpload(
-      { id: randomUUID(), patientId, action: 'upload' },
+      { id: randomUUID(), patientId, action: 'upload', type },
       actorId,
       file,
       name,
@@ -319,7 +325,7 @@ export class PatientFileService {
   }
 
   private async saveUpload(
-    { id, patientId, action }: UploadTarget,
+    { id, patientId, action, type }: UploadTarget,
     actorId: string,
     file: IUploadedDocument,
     name: string,
@@ -345,7 +351,7 @@ export class PatientFileService {
       saved = existing
         ? await this.saveReplacement(existing, data)
         : await this.db.patientFile.create({
-            data: { ...data, id, patientId, uploadedById: actorId },
+            data: { ...data, id, patientId, uploadedById: actorId, type },
           });
     } catch (error) {
       await this.reconcileUpload(objectKey);
