@@ -13,14 +13,19 @@ on:
       - src/shared/validation/calendar-date-range.ts
       - .github/workflows/frontend-build.yml
 
+  workflow_dispatch:
+
 permissions:
   contents: read
 
-concurrency: portal-front-end-535232
+concurrency:
+  group: frontend-production
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -55,40 +60,43 @@ jobs:
           path: frontend/dist/portal/browser/
           if-no-files-found: error
 
-  deploy:
+  publish:
     needs: build
     runs-on: ubuntu-latest
+
     permissions:
-      id-token: write
-    env:
-      FRONTEND_S3_URI: s3://portal-front-end-535232
-      CLOUDFRONT_DISTRIBUTION_ID: E2J5CKYK9N1FAZ
+      contents: read
+      packages: write
+
     steps:
       - name: Download browser build
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: portal-frontend
           path: browser
 
-      - name: Authenticate to AWS
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - name: Login to GHCR
+        uses: docker/login-action@v3
         with:
-          aws-region: eu-north-1
-          role-to-assume: arn:aws:iam::094032935995:role/github-logo-portal-frontend-deploy
-          allowed-account-ids: '094032935995'
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish browser files
+      - name: Build frontend image
         run: |
           test -s browser/index.html
-          aws s3 sync browser/ "$FRONTEND_S3_URI/" --exclude 'index.html' --only-show-errors
-          aws s3 cp browser/index.html "$FRONTEND_S3_URI/index.html" \
-            --cache-control 'no-cache' --only-show-errors
 
-      - name: Invalidate CloudFront HTML
+          docker build \
+            --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --tag "ghcr.io/dofamine/logo-portal-frontend:production" \
+            --tag "ghcr.io/dofamine/logo-portal-frontend:${GITHUB_SHA}" \
+            --file - browser <<'DOCKERFILE'
+          FROM caddy:2-alpine
+          COPY . /srv/frontend/
+          DOCKERFILE
+
+      - name: Push frontend image
         run: |
-          invalidation_id=$(aws cloudfront create-invalidation \
-            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
-            --paths / /index.html --query 'Invalidation.Id' --output text)
-          echo "Waiting for CloudFront invalidation $invalidation_id"
-          aws cloudfront wait invalidation-completed \
-            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --id "$invalidation_id"
+          docker push ghcr.io/dofamine/logo-portal-frontend:production
+          docker push "ghcr.io/dofamine/logo-portal-frontend:${GITHUB_SHA}"
