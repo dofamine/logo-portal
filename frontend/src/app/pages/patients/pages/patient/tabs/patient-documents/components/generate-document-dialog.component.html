@@ -5,19 +5,19 @@
   [modal]="true"
   [style]="{ width: '28rem', maxWidth: '95vw' }"
   [visible]="true"
-  header="Generate document"
+  [header]="'ui.generateDocument' | transloco"
 >
   @if (loadingTemplateDocuments()) {
-    <p role="status">Loading template documents…</p>
+    <p role="status">{{ 'ui.loadingTemplateDocuments' | transloco }}</p>
   } @else if (templateDocumentsLoadFailed()) {
     <app-table-load-error
       (retry)="loadTemplateDocuments()"
-      message="Template documents could not be loaded."
+      [message]="'ui.templateDocumentsCouldNotBeLoaded'"
     />
   } @else if (!templateDocuments().length) {
-    <p>No template documents are available.</p>
+    <p>{{ 'ui.noTemplateDocumentsAreAvailable' | transloco }}</p>
   } @else {
-    <label for="generate-document-template">Template document</label>
+    <label for="generate-document-template">{{ 'ui.templateDocument' | transloco }}</label>
     <p-select
       [fluid]="true"
       [formControl]="selectedTemplateDocument"
@@ -26,30 +26,30 @@
       inputId="generate-document-template"
       optionDisabled="disabled"
       optionLabel="label"
-      placeholder="Select a template"
+      [placeholder]="'ui.selectATemplate' | transloco"
     />
   }
   @if (generationError(); as message) {
-    <p role="alert">{{ message }}</p>
+    <p role="alert">{{ message | localizedMessage }}</p>
   }
   <ng-template #footer>
     <p-button
       (onClick)="dismissed.emit()"
       [disabled]="generatingDocument()"
       [text]="true"
-      label="Cancel"
+      [label]="'ui.cancel' | transloco"
     />
     <p-button
       (onClick)="previewGeneratedDocument()"
       [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
       [outlined]="true"
-      label="Preview"
+      [label]="'ui.preview' | transloco"
     />
     <p-button
       (onClick)="generateDocument()"
       [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
       [loading]="generatingDocument()"
-      label="Generate"
+      [label]="'ui.generate' | transloco"
     />
   </ng-template>
 </p-dialog>

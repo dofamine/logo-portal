@@ -1,5 +1,7 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
-import { DatePipe } from '@angular/common';
+import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
+import { LanguageService } from '../../../../../../core/i18n/language.service';
 import { Component, computed, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DocumentSizePipe } from '../../../../../../shared/pipes/document-size.pipe';
@@ -33,7 +35,8 @@ import type {
 @Component({
   selector: 'app-patient-documents',
   imports: [
-    DatePipe,
+    TranslocoPipe,
+    LocalizedDatePipe,
     DocumentSizePipe,
     ReactiveFormsModule,
     ButtonModule,
@@ -81,6 +84,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     private readonly documentService: DocumentService,
     private readonly activatedRoute: ActivatedRoute,
     private readonly notificationService: NotificationService,
+    private readonly languageService: LanguageService,
     private readonly documentPreviewService: DocumentPreviewService,
     private readonly destroyRef: DestroyRef,
   ) {
@@ -183,9 +187,10 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     }
 
     if (uploaded) {
-      this.notificationService.success(
-        `Uploaded ${uploaded} of ${files.length} documents.`,
-      );
+      this.notificationService.success('ui.uploadedUploadedOfTotalDocuments', {
+        uploaded,
+        total: files.length,
+      });
       if (queue.every((file) => this.uploadStates().get(file) === 'uploaded')) {
         this.closeDocumentDialog();
       }
@@ -208,9 +213,10 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
       return true;
     } catch (error) {
       this.setFileUploadStatus(file, 'failed');
-      this.notificationService.error(
-        `Could not upload "${file.name}". ${errorMessage(error)}`,
-      );
+      this.notificationService.error('ui.couldNotUploadFilenameError', {
+        filename: file.name,
+        error: this.languageService.translate(errorMessage(error)),
+      });
       return false;
     }
   }

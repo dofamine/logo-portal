@@ -1,3 +1,5 @@
+import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   input,
@@ -37,6 +39,8 @@ import { ScrollToInvalidDirective } from '../../directives/scroll-to-invalid.dir
 @Component({
   selector: 'app-school-form',
   imports: [
+    LocalizedMessagePipe,
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     ButtonModule,
@@ -60,7 +64,7 @@ export class SchoolFormComponent implements OnChanges {
   // Form controls and field presentation.
   readonly fields = SCHOOL_FIELDS;
   readonly submitLabel = computed(() =>
-    this.school() ? 'Save changes' : 'Create school',
+    this.school() ? 'ui.saveChanges' : 'ui.createSchool',
   );
   readonly form: FormGroup<ISchoolForm>;
 

@@ -2,7 +2,7 @@
   (onClick)="openInvite()"
   [disabled]="disabled() || loading()"
   [loading]="loading()"
-  label="Invite user"
+  [label]="'ui.inviteUser' | transloco"
   styleClass="invite-button"
 />
 <p-dialog
@@ -12,15 +12,14 @@
   [modal]="true"
   [style]="{ width: '440px', maxWidth: '95vw' }"
   [visible]="visible()"
-  header="Invite user"
+  [header]="'ui.inviteUser' | transloco"
 >
   <p class="dialog-description">
-    Invite a colleague to join as a therapist. The invitation link is valid for
-    seven days.
+    {{ 'ui.inviteAColleagueToJoinAsATherapist' | transloco }}
   </p>
   <form appScrollToInvalid (ngSubmit)="submit()" [formGroup]="form">
     <div class="form-field">
-      <label for="invite-email">Email address</label
+      <label for="invite-email">{{ 'ui.emailAddress' | transloco }}</label
       ><input
       [fluid]="true"
       [invalid]="form.controls.email.invalid && (form.controls.email.touched || form.controls.email.dirty)"
@@ -34,21 +33,21 @@
     </div>
     @if (form.invalid && (form.touched || form.dirty)) {
       <p-message severity="error" size="small" variant="simple"
-      >Enter a valid email address.
+      >{{ 'ui.enterAValidEmailAddress' | transloco }}
       </p-message>
     }
     <div class="dialog-actions">
       <p-button
         (onClick)="visible.set(false)"
         [text]="true"
-        label="Cancel"
+        [label]="'ui.cancel' | transloco"
         severity="secondary"
       />
       <p-button
         [disabled]="disabled() || loading()"
         [loading]="loading()"
         icon="pi pi-send"
-        label="Send"
+        [label]="'ui.send' | transloco"
         type="submit"
       />
     </div>

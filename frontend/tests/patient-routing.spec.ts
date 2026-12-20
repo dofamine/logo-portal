@@ -16,6 +16,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { unsavedChangesGuard } from '../src/app/core/guards/unsaved-changes.guard';
+import { LanguageService } from '../src/app/core/i18n/language.service';
 import { EPatientFileType } from '../../src/generated/prisma/enums';
 import { PatientModel } from '../src/app/core/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
@@ -157,7 +158,11 @@ describe('patient navigation protection', () => {
       destroy: () => onDestroy.next(),
     }));
     const injector = createEnvironmentInjector(
-      [UnsavedChangesService, { provide: DialogService, useValue: { open } }],
+      [
+        UnsavedChangesService,
+        { provide: DialogService, useValue: { open } },
+        { provide: LanguageService, useValue: { translate: (key: string) => key } },
+      ],
       null as unknown as EnvironmentInjector,
     );
 

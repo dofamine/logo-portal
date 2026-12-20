@@ -1,3 +1,5 @@
+import { LocalizedMessagePipe } from '../../../../../../core/i18n/localized-message.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   computed,
@@ -19,6 +21,8 @@ import { SchoolDialogComponent } from '../../../../../../shared/components/schoo
 @Component({
   selector: 'app-patient-school',
   imports: [
+    LocalizedMessagePipe,
+    TranslocoPipe,
     ButtonModule,
     MessageModule,
     ReactiveFormsModule,

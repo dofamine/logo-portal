@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, OnInit, output } from '@angular/core';
 import {
   FormGroup,
@@ -28,6 +29,7 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
 @Component({
   selector: 'app-contact-dialog',
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     DialogModule,

@@ -4,7 +4,7 @@
       (onClick)="contactDialog.set({})"
       [disabled]="saving()"
       icon="pi pi-plus"
-      label="Add contact"
+      [label]="'ui.addContact' | transloco"
       type="button"
     />
   </div>
@@ -26,7 +26,7 @@
         [removable]="true"
       />
     } @empty {
-      <p class="muted">No contacts for this patient.</p>
+      <p class="muted">{{ 'ui.noContactsForThisPatient' | transloco }}</p>
     }
   </div>
 </fieldset>

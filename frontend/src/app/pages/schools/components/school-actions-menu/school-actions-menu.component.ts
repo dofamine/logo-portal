@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, output, signal } from '@angular/core';
 import type { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -6,7 +7,7 @@ import { RowActionsMenuComponent } from '../../../../shared/components/row-actio
 
 @Component({
   selector: 'app-school-actions-menu',
-  imports: [RowActionsMenuComponent, ButtonModule, DialogModule],
+  imports: [TranslocoPipe, RowActionsMenuComponent, ButtonModule, DialogModule],
   templateUrl: './school-actions-menu.component.html',
   styleUrl: '../../../../shared/styles/user-dialog.css',
 })
@@ -20,7 +21,7 @@ export class SchoolActionsMenuComponent {
   readonly confirming = signal(false);
   readonly items: MenuItem[] = [
     {
-      label: 'Remove school',
+      label: 'ui.removeSchool',
       icon: 'pi pi-trash',
       styleClass: 'danger-menu-item',
       command: () => this.confirming.set(true),

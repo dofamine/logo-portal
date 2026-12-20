@@ -1,7 +1,7 @@
 export const SCHOOL_TEXT_FIELDS = {
   name: {
     key: 'name',
-    label: 'School name',
+    label: 'ui.schoolName',
     required: true,
     type: 'text',
     autocomplete: 'organization',
@@ -9,7 +9,7 @@ export const SCHOOL_TEXT_FIELDS = {
   },
   plesso: {
     key: 'plesso',
-    label: 'Plesso',
+    label: 'ui.plesso',
     required: true,
     type: 'text',
     autocomplete: 'off',
@@ -17,7 +17,7 @@ export const SCHOOL_TEXT_FIELDS = {
   },
   address: {
     key: 'address',
-    label: 'Address',
+    label: 'ui.address',
     required: true,
     type: 'text',
     autocomplete: 'street-address',
@@ -25,7 +25,7 @@ export const SCHOOL_TEXT_FIELDS = {
   },
   email: {
     key: 'email',
-    label: 'Email',
+    label: 'ui.email',
     required: false,
     type: 'email',
     autocomplete: 'email',
@@ -34,8 +34,8 @@ export const SCHOOL_TEXT_FIELDS = {
 } as const;
 
 export const SCHOOL_FIELDS = [
-  { key: 'number', label: 'School number', required: true, type: 'number' },
+  { key: 'number', label: 'ui.schoolNumber', required: true, type: 'number' },
   ...Object.values(SCHOOL_TEXT_FIELDS),
-  { key: 'phoneNumber', label: 'Phone number', required: false, type: 'tel' },
-  { key: 'notes', label: 'Notes', required: false, type: 'textarea' },
+  { key: 'phoneNumber', label: 'ui.phoneNumber', required: false, type: 'tel' },
+  { key: 'notes', label: 'ui.notes', required: false, type: 'textarea' },
 ] as const;

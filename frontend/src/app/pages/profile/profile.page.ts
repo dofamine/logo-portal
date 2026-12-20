@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { Component, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -36,7 +37,8 @@ import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-inva
   selector: 'app-profile-page',
   providers: [UnsavedChangesService],
   imports: [
-    DatePipe,
+    TranslocoPipe,
+    LocalizedDatePipe,
     FieldErrorPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
@@ -101,7 +103,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
         whatsappNumber: values.whatsappNumber || values.phoneNumber,
       });
       this.setProfile(updated);
-      this.notifications.success('Profile data has been saved!');
+      this.notifications.success('ui.profileDataHasBeenSaved');
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {

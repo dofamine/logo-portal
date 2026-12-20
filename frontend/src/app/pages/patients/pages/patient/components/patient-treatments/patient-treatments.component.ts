@@ -1,3 +1,5 @@
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
 import { Component, input, output } from '@angular/core';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -10,6 +12,8 @@ import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care
 @Component({
   selector: 'app-patient-treatments',
   imports: [
+    TranslocoPipe,
+    LocalizedLabelsPipe,
     ReactiveFormsModule,
     ButtonModule,
     InputTextModule,

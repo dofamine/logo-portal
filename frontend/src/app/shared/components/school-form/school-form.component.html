@@ -1,12 +1,12 @@
 <form appScrollToInvalid (ngSubmit)="submit()" [formGroup]="form">
-  <p class="muted">Fields marked * are required.</p>
+  <p class="muted">{{ 'ui.fieldsMarkedAreRequired' | transloco }}</p>
   <div>
     @for (field of fields; track field.key) {
       @let control = form.controls[field.key];
       @let invalid = control.invalid && (control.touched || control.dirty);
       <div class="form-field">
         <label [for]="'school-' + field.key"
-          >{{ field.label }}{{ field.required ? ' *' : '' }}</label
+          >{{ field.label | transloco }}{{ field.required ? ' *' : '' }}</label
         >
         @switch (field.type) {
           @case ('number') {
@@ -54,25 +54,21 @@
         }
         @if (invalid) {
           <small class="field-error" role="alert">
-            {{
-              field.key === 'number'
-                ? 'Enter a whole number between 1 and 2147483647.'
-                : (control.errors | controlError)
-            }}
+            {{ field.key === 'number' ? ('ui.invalidSchoolNumber' | transloco) : (control.errors | controlError) }}
           </small>
         }
       </div>
     }
   </div>
   @if (error()) {
-    <p-message severity="error">{{ error() }}</p-message>
+    <p-message severity="error">{{ error() | localizedMessage }}</p-message>
   }
   <div class="dialog-actions">
     <p-button
       (onClick)="cancelled.emit()"
       [disabled]="saving()"
       [text]="true"
-      label="Cancel"
+      [label]="'ui.cancel' | transloco"
       severity="secondary"
       type="button"
     />
@@ -80,7 +76,7 @@
       [disabled]="saving()"
       [loading]="saving()"
       [icon]="school() ? 'pi pi-save' : 'pi pi-check'"
-      [label]="submitLabel()"
+      [label]="submitLabel() | transloco"
       type="submit"
     />
   </div>

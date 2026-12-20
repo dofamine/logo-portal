@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
 import { Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { ISchool } from '../../../../../../core/models/school.model';
@@ -6,7 +7,7 @@ import { TelHrefPipe } from '../../../../../../shared/pipes/tel-href-pipe';
 
 @Component({
   selector: 'app-school-card',
-  imports: [ButtonModule, DatePipe, TelHrefPipe],
+  imports: [TranslocoPipe, ButtonModule, LocalizedDatePipe, TelHrefPipe],
   templateUrl: './school-card.component.html',
   styleUrls: [
     './school-card.component.css',

@@ -1,30 +1,30 @@
-<section aria-label="Schools management" class="schools-panel table-panel">
+<section [attr.aria-label]="'ui.schoolsManagement' | transloco" class="schools-panel table-panel">
   <header class="table-heading">
-    <h1>Schools</h1>
+    <h1>{{ 'ui.schools' | transloco }}</h1>
   </header>
   <div [formGroup]="filtersForm" class="table-toolbar">
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
       <input
         (input)="directoryTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
-        aria-label="Search schools"
+        [attr.aria-label]="'ui.searchSchools' | transloco"
         formControlName="search"
         pInputText
-        placeholder="Search schools"
+        [placeholder]="'ui.searchSchools' | transloco"
       />
     </div>
     <p-button
       (onClick)="clearFilters(directoryTable)"
       [outlined]="true"
       icon="pi pi-filter-slash"
-      label="Clear filters"
+      [label]="'ui.clearFilters' | transloco"
     />
     <p-button
       (onClick)="openSchoolDialog(null)"
       [disabled]="loading() || removing()"
       class="add-school"
       icon="pi pi-plus"
-      label="Add school"
+      [label]="'ui.addSchool' | transloco"
       type="button"
     />
   </div>
@@ -45,23 +45,23 @@
     <ng-template #header>
       <tr>
         <th pSortableColumn="name" scope="col">
-          School
+          {{ 'ui.school' | transloco }}
           <p-sortIcon field="name" />
         </th>
         <th pSortableColumn="number" scope="col">
-          Number
+          {{ 'ui.number' | transloco }}
           <p-sortIcon field="number" />
         </th>
-        <th scope="col">Contacts</th>
+        <th scope="col">{{ 'ui.contacts' | transloco }}</th>
         <th pSortableColumn="plesso" scope="col">
-          Plesso
+          {{ 'ui.plesso' | transloco }}
           <p-sortIcon field="plesso" />
         </th>
         <th pSortableColumn="createdAt" scope="col">
-          Created
+          {{ 'ui.created' | transloco }}
           <p-sortIcon field="createdAt" />
         </th>
-        <th scope="col"><span class="sr-only">Actions</span></th>
+        <th scope="col"><span class="sr-only">{{ 'ui.actions' | transloco }}</span></th>
       </tr>
     </ng-template>
     <ng-template #body let-school>
@@ -87,7 +87,7 @@
         </td>
         <td class="notes">{{ school.plesso || '—' }}</td>
         <td class="date-cell">
-          {{ (school.createdAt | date: 'MMM d, y') || '—' }}
+          {{ (school.createdAt | localizedDate: 'mediumDate') || '—' }}
         </td>
         <td>
           <app-school-actions-menu (removeSchool)="removeSchool(school.id)" [disabled]="removing() || loading()"
@@ -99,11 +99,11 @@
       <tr>
         <td class="empty-state" colspan="6">
           @if (loading()) {
-            Loading schools…
+            {{ 'ui.loadingSchools' | transloco }}
           } @else if (error()) {
             <app-table-load-error (retry)="getSchools()" [message]="error()" />
           } @else {
-            There are no schools found
+            {{ 'ui.thereAreNoSchoolsFound' | transloco }}
           }
         </td>
       </tr>

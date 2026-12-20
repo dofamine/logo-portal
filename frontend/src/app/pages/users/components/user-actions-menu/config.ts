@@ -4,33 +4,33 @@ export type TUserAction =
   'changeRole' | 'deleteUser' | 'deactivate' | 'activate' | 'deleteInvitation';
 
 export const USER_ROLE_OPTIONS = [
-  { label: 'Admin', value: EUserRole.admin },
-  { label: 'Therapist', value: EUserRole.therapist },
-  { label: 'None', value: EUserRole.none },
+  { label: 'ui.admin', value: EUserRole.admin },
+  { label: 'ui.therapist', value: EUserRole.therapist },
+  { label: 'ui.none', value: EUserRole.none },
 ] satisfies { label: string; value: IUser['role'] }[];
 
 export const USER_ACTION_TITLES = {
-  changeRole: 'Edit role',
-  deleteUser: 'Delete user',
-  deleteInvitation: 'Delete invitation',
-  deactivate: 'Deactivate user',
-  activate: 'Reactivate user',
+  changeRole: 'ui.editRole',
+  deleteUser: 'ui.deleteUser',
+  deleteInvitation: 'ui.deleteInvitation',
+  deactivate: 'ui.deactivateUser',
+  activate: 'ui.reactivateUser',
 } satisfies Record<TUserAction, string>;
 
 export const USER_ACTION_LABELS = {
-  changeRole: 'Save',
-  deleteInvitation: 'Delete Invitation',
-  deleteUser: 'Delete User',
-  deactivate: 'Deactivate',
-  activate: 'Reactivate',
+  changeRole: 'ui.save',
+  deleteInvitation: 'ui.deleteInvitation',
+  deleteUser: 'ui.deleteUser',
+  deactivate: 'ui.deactivate',
+  activate: 'ui.reactivate',
 } satisfies Record<TUserAction, string>;
 
 export const USER_ACTION_MESSAGES = {
   changeRole: '',
   deleteUser:
-    'Permanently delete this user and their sessions? This cannot be undone.',
-  deleteInvitation: 'Delete this invitation? Its link will stop working.',
+    'ui.confirmUserDeletion',
+  deleteInvitation: 'ui.deleteThisInvitationItsLinkWillStopWorking',
   deactivate:
-    'Deactivate this user? They will be signed out and unable to sign in.',
-  activate: 'Allow this user to sign in again?',
+    'ui.deactivateThisUserTheyWillBeSignedOut',
+  activate: 'ui.allowThisUserToSignInAgain',
 } satisfies Record<TUserAction, string>;

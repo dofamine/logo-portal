@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { Component, input, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
@@ -9,7 +10,7 @@ import { errorMessage } from '../../../../core/utils/error-message';
 
 @Component({
   selector: 'app-invitation-link',
-  imports: [ButtonModule, DialogModule, InputTextModule],
+  imports: [TranslocoPipe, ButtonModule, DialogModule, InputTextModule],
   templateUrl: './invitation-link.component.html',
   styleUrl: '../../../../shared/styles/user-dialog.css',
 })
@@ -41,10 +42,10 @@ export class InvitationLinkComponent {
     try {
       await navigator.clipboard.writeText(this.link());
       this.copied.set(true);
-      this.notifications.success('Invitation link copied.');
+      this.notifications.success('ui.invitationLinkCopied');
     } catch {
       this.notifications.info(
-        'Select and copy the invitation link from the field.',
+        'ui.selectAndCopyTheInvitationLinkFromThe',
       );
     }
   }

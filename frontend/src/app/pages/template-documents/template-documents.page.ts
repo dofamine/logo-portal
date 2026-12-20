@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { Component, computed, type OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -21,8 +22,9 @@ import { TemplateDocumentService } from './template-document.service';
 
 @Component({
   imports: [
+    TranslocoPipe,
     ButtonModule,
-    DatePipe,
+    LocalizedDatePipe,
     DialogModule,
     DocumentSizePipe,
     InputTextModule,
@@ -106,7 +108,7 @@ export class TemplateDocumentsPage implements OnInit {
     try {
       await this.templateDocumentService.uploadTemplateDocument(upload);
       this.uploadDialogVisible.set(false);
-      this.notificationService.success('Template document uploaded.');
+      this.notificationService.success('ui.templateDocumentUploaded');
       await this.loadTemplateDocuments();
     } catch (error) {
       this.notificationService.error(errorMessage(error));
@@ -129,7 +131,7 @@ export class TemplateDocumentsPage implements OnInit {
     try {
       await this.templateDocumentService.deleteTemplateDocument(document.id);
       this.selectedTemplateDocument.set(null);
-      this.notificationService.success('Template document deleted.');
+      this.notificationService.success('ui.templateDocumentDeleted');
       await this.loadTemplateDocuments();
     } catch (error) {
       this.notificationService.error(errorMessage(error));

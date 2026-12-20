@@ -4,20 +4,20 @@
       <i class="pi pi-search"></i>
       <input (input)="table.filterGlobal(filenameSearch.value.trim(), 'contains')" [formControl]="filenameSearch"
              pInputText
-             placeholder="Search by filename"
+             [placeholder]="'ui.searchByFilename' | transloco"
              type="search" />
     </label>
     <p-button (onClick)="filenameSearch.reset(); table.clear()" [outlined]="true" icon="pi pi-filter-slash"
-              label="Clear filters" />
+              [label]="'ui.clearFilters' | transloco" />
     <p-button (onClick)="dialogData.set({action:'upload'})"
               [disabled]="loadingDocuments() || documentsLoadFailed() || savingDocumentChanges()"
               icon="pi pi-upload"
-              label="Upload documents" />
+              [label]="'ui.uploadDocuments' | transloco" />
     @if (canGenerateDocument) {
       <p-button (onClick)="generateDocumentDialogVisible.set(true)"
                 [disabled]="savingDocumentChanges()"
                 icon="pi pi-file"
-                label="Generate document" />
+                [label]="'ui.generateDocument' | transloco" />
     }
   </div>
   <div class="list-scroll">
@@ -29,11 +29,11 @@
       <ng-template #header>
         <tr>
           @for (col of documentColumns; track col[0]) {
-            <th [pSortableColumn]="col[0]" scope="col">{{ col[1] }}
+            <th [pSortableColumn]="col[0]" scope="col">{{ col[1] | transloco }}
               <p-sortIcon [field]="col[0]" />
             </th>
           }
-          <th scope="col">Actions</th>
+          <th scope="col">{{ 'ui.actions' | transloco }}</th>
         </tr>
       </ng-template>
       <ng-template #body let-doc>
@@ -51,8 +51,9 @@
                   }
                   <small class="size-badge">{{ doc.sizeBytes | documentSize }}</small>
                   @if (doc.scheduledDeletionAt) {
-                    <small class="secondary-line">will be removed
-                      at: {{ doc.scheduledDeletionAt | date:'dd/MMMM' }}</small>
+                    <small class="secondary-line">
+                      {{ 'ui.scheduledForDeletionOnDate' | transloco: { date: (doc.scheduledDeletionAt | localizedDate: 'mediumDate') ?? '' } }}
+                    </small>
                   }
                 }
                 @case ('createdBy') {
@@ -62,10 +63,10 @@
                   }
                 }
                 @case ('createdAt') {
-                  {{ doc.createdAt | date:'medium' }}
+                  {{ doc.createdAt | localizedDate: 'medium' }}
                 }
                 @case ('updatedAt') {
-                  {{ doc.updatedAt | date:'medium' }}
+                  {{ doc.updatedAt | localizedDate: 'medium' }}
                 }
               }
             </td>
@@ -74,20 +75,20 @@
             <div class="document-actions">
               <p-button
                 (onClick)="downloadDocument(doc)"
-                [ariaLabel]="'Download ' + doc.originalFileName"
+                [ariaLabel]="'ui.downloadName' | transloco: { name: doc.originalFileName }"
                 [disabled]="documentActionsDisabled()"
                 [text]="true"
-                icon="pi pi-download" title="Download"
+                icon="pi pi-download" [title]="'ui.download' | transloco"
               />
               @for (item of doc.actions; track item.action) {
                 <p-button
                   (onClick)="dialogData.set({ action: item.action, doc })"
-                  [ariaLabel]="item.title + ' ' + doc.originalFileName"
+                  [ariaLabel]="(item.title | transloco) + ' ' + doc.originalFileName"
                   [disabled]="documentActionsDisabled()"
                   [icon]="item.icon"
                   [severity]="item.action === 'delete' ? 'danger' : undefined"
                   [text]="true"
-                  [title]="item.title"
+                  [title]="item.title | transloco"
                 />
               }
             </div>
@@ -98,9 +99,9 @@
         <tr>
           <td [attr.colspan]="documentColumns.length + 1" class="empty-state">
             @if (documentsLoadFailed()) {
-              <app-table-load-error (retry)="loadDocuments()" [message]="'Documents could not be loaded.'" />
+              <app-table-load-error (retry)="loadDocuments()" [message]="'ui.documentsCouldNotBeLoaded'" />
             } @else {
-              {{ loadingDocuments() ? 'Loading documents…' : 'No documents found.' }}
+              {{ (loadingDocuments() ? 'ui.loadingDocuments' : 'ui.noDocumentsFound') | transloco }}
             }
           </td>
         </tr>

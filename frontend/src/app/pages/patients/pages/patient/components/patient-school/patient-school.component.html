@@ -1,16 +1,16 @@
 <section aria-labelledby="patient-school-title">
   <header>
-    <h2 class="patient-school-title">School *</h2>
+    <h2 class="patient-school-title">{{ 'ui.school2' | transloco }}</h2>
     @if (invalid()) {
-      <p-message severity="error" size="small" variant="simple">Select or add a school.</p-message>
+      <p-message severity="error" size="small" variant="simple">{{ 'ui.selectOrAddASchool' | transloco }}</p-message>
     } @else {
-      <p class="muted">Select or add a school to save the student.</p>
+      <p class="muted">{{ 'ui.selectOrAddASchoolToSaveThe' | transloco }}</p>
     }
   </header>
   @if (error()) {
-    <p-message severity="error">{{ error() }}</p-message>
+    <p-message severity="error">{{ error() | localizedMessage }}</p-message>
     <button (click)="loadSchools()" type="button">
-      Retry loading schools
+      {{ 'ui.retryLoadingSchools' | transloco }}
     </button>
   }
   <div class="school-row">
@@ -23,29 +23,29 @@
       />
     } @else {
       @if (options(); as schoolOptions) {
-        <label class="sr-only" for="patient-school-select">School</label>
+        <label class="sr-only" for="patient-school-select">{{ 'ui.school' | transloco }}</label>
         <p-select
           (onChange)="selectSchool($event.value)"
           [filter]="true"
           [invalid]="invalid()"
           [options]="schoolOptions"
           appendTo="body"
-          emptyFilterMessage="No schools found."
-          emptyMessage="No schools found."
+          [emptyFilterMessage]="'ui.noSchoolsFound' | transloco"
+          [emptyMessage]="'ui.noSchoolsFound' | transloco"
           filterBy="displayName"
-          filterPlaceholder="Name, number, email or phone"
+          [filterPlaceholder]="'ui.nameNumberEmailOrPhone' | transloco"
           inputId="patient-school-select"
           optionLabel="displayName"
           optionValue="id"
-          placeholder="Select a school"
+          [placeholder]="'ui.selectASchool' | transloco"
         />
       } @else if (!error()) {
-        <p>Loading schools…</p>
+        <p>{{ 'ui.loadingSchools' | transloco }}</p>
       }
       <p-button
         (onClick)="openSchoolDialog(null)"
         icon="pi pi-plus"
-        label="Add school"
+        [label]="'ui.addSchool' | transloco"
         type="button"
       />
     }

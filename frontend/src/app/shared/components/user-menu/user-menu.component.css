@@ -1,13 +1,11 @@
 :host {
   display: block;
-  min-width: 0;
 }
 
 .account-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
+  display: grid;
+  place-items: center;
+  min-width: 40px;
   min-height: 40px;
   padding: 4px;
   border: 0;
@@ -15,8 +13,6 @@
   background: transparent;
   color: var(--portal-text);
   font: inherit;
-  font-size: 0.875rem;
-  text-align: start;
   cursor: pointer;
 }
 
@@ -30,14 +26,10 @@
   outline-offset: -2px;
 }
 
-.account-trigger.collapsed {
-  justify-content: center;
-}
-
 .account-avatar {
   display: grid;
   place-items: center;
-  flex: 0 0 32px;
+  width: 32px;
   height: 32px;
   border-radius: 50%;
   background: var(--portal-surface-raised);
@@ -46,18 +38,6 @@
   font-weight: 650;
 }
 
-.account-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-trigger .pi {
-  color: var(--portal-muted);
-  font-size: 0.75em;
-}
-
-.account-trigger:is(:hover, [aria-expanded='true']) :is(.account-avatar, .pi) {
+.account-trigger:is(:hover, [aria-expanded='true']) .account-avatar {
   color: inherit;
 }

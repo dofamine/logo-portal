@@ -7,7 +7,7 @@
   [modal]="true"
   [style]="{ width: '580px', maxWidth: '95vw' }"
   appendTo="body"
-  [header]="title()"
+  [header]="title() | transloco"
 >
   <app-school-form
     [school]="school()"

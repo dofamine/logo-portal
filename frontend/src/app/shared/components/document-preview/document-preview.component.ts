@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, input, OnInit, signal } from '@angular/core';
 import {
@@ -13,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export type TDocumentPreviewSource = () => string | Promise<string | Blob>;
 
 @Component({
-  imports: [ButtonModule],
+  imports: [TranslocoPipe, ButtonModule],
   templateUrl: './document-preview.component.html',
   styles: [
     ':host { display: flex; flex: 1; flex-direction: column; min-height: 0; }',
@@ -75,7 +76,7 @@ export class DocumentPreviewComponent implements OnInit {
       }
     } catch {
       if (!this.destroyRef.destroyed) {
-        this.previewError.set('Preview could not be opened.');
+        this.previewError.set('ui.previewCouldNotBeOpened');
       }
     } finally {
       if (!this.destroyRef.destroyed) this.loadingDocument.set(false);
@@ -98,7 +99,7 @@ export class DocumentPreviewComponent implements OnInit {
   private setPdfPreview(url: string): void {
     if (navigator.pdfViewerEnabled === false) {
       this.previewError.set(
-        'This browser does not support embedded PDF previews.',
+        'ui.embeddedPdfUnsupported',
       );
       return;
     }

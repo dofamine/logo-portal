@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import {
   Component,
@@ -26,6 +27,7 @@ import { patientId } from '../../../../resolvers/patient-tab.resolvers';
   selector: 'app-patient-contacts',
   providers: [UnsavedChangesService],
   imports: [
+    TranslocoPipe,
     ButtonModule,
     ContactCardComponent,
     ContactDialogComponent,
@@ -75,7 +77,7 @@ export class PatientContactsComponent implements OnInit, IUnsavedChangesPage {
         contactId
           ? this.updateContact(id, contactId, payload)
           : this.patientContactsService.create(id, payload),
-      contactId ? 'Contact updated.' : 'Contact added.',
+      contactId ? 'ui.contactUpdated' : 'ui.contactAdded',
     );
     if (saved) this.contactDialog.set(null);
   }
@@ -84,7 +86,7 @@ export class PatientContactsComponent implements OnInit, IUnsavedChangesPage {
     const id = patientId(this.route.snapshot);
     await this.saveContacts(
       () => this.patientContactsService.remove(id, contactId),
-      'Contact removed.',
+      'ui.contactRemoved',
     );
   }
 

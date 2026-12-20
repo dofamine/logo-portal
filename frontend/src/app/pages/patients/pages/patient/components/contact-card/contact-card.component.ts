@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
 import { Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { IPatientContact } from '../../../../../../core/models/contact.model';
@@ -7,7 +8,7 @@ import { WhatsappNumberPipe } from '../../../../../../shared/pipes/whatsapp-numb
 
 @Component({
   selector: 'app-contact-card',
-  imports: [DatePipe, ButtonModule, TelHrefPipe, WhatsappNumberPipe],
+  imports: [TranslocoPipe, LocalizedDatePipe, ButtonModule, TelHrefPipe, WhatsappNumberPipe],
   templateUrl: './contact-card.component.html',
   styleUrl: './contact-card.component.css',
 })

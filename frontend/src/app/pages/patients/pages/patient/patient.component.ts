@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -13,7 +14,7 @@ import { PatientModel } from '../../../../core/models/patient.model';
 
 @Component({
   selector: 'app-patient',
-  imports: [RouterOutlet, TabsModule, TooltipModule],
+  imports: [TranslocoPipe, RouterOutlet, TabsModule, TooltipModule],
   templateUrl: './patient.component.html',
   styleUrl: './patient.component.css',
 })
@@ -77,6 +78,6 @@ export class PatientComponent implements OnInit {
     const patient = this.patient();
     return patient
       ? `${patient.name} ${patient.surname}`
-      : 'Create new patient';
+      : '';
   }
 }

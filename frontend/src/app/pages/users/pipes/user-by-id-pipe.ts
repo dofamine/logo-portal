@@ -1,13 +1,20 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { inject, Pipe, PipeTransform } from '@angular/core';
 import { IUser } from '../../../core/models/user.model';
+import { LanguageService } from '../../../core/i18n/language.service';
 
 @Pipe({
   name: 'invitedByUser',
+  pure: false,
 })
 export class UserByIdPipe implements PipeTransform {
-  transform(users: Partial<IUser>[], id?: string): string | null {
-    const user = id ? (users.find((user) => user?.id === id) ?? null) : null;
+  private readonly languageService = inject(LanguageService);
 
-    return user ? `Invited by ${user.name || user.email}` : null;
+  transform(users: Partial<IUser>[], id?: string): string | null {
+    const user = id ? users.find((user) => user?.id === id) : undefined;
+    const name = user?.name || user?.email;
+
+    return name
+      ? this.languageService.translate('ui.invitedByName', { name })
+      : null;
   }
 }

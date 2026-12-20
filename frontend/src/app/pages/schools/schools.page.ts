@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
@@ -15,7 +16,8 @@ import { ContactComponent } from '../../shared/components/contact/contact.compon
 @Component({
   selector: 'app-schools-page',
   imports: [
-    DatePipe,
+    TranslocoPipe,
+    LocalizedDatePipe,
     ReactiveFormsModule,
     TableModule,
     ButtonModule,

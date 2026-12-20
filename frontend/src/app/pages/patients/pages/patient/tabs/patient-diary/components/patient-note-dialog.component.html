@@ -3,7 +3,7 @@
   [closable]="!saving()"
   [closeOnEscape]="!saving()"
   [draggable]="false"
-  [header]="title()"
+  [header]="title() | transloco"
   [modal]="true"
   [style]="{ width: '38rem', maxWidth: '95vw' }"
   [visible]="true"
@@ -11,10 +11,10 @@
 >
   @let dialog = state();
   @if (dialog.mode === 'delete') {
-    <p>Delete “{{ dialog.note.header }}”?</p>
+    <p>{{ 'ui.deleteName2' | transloco: { name: dialog.note.header } }}</p>
     <div class="actions">
       <p-button (onClick)="closed.emit()" [disabled]="saving()" label="No" [text]="true" />
-      <p-button (onClick)="confirmed.emit()" [disabled]="saving()" [loading]="saving()" label="Yes" severity="danger" />
+      <p-button (onClick)="confirmed.emit()" [disabled]="saving()" [loading]="saving()" [label]="'ui.yes' | transloco" severity="danger" />
     </div>
   } @else {
     <form appScrollToInvalid (ngSubmit)="submitNote()" [formGroup]="form">
@@ -22,7 +22,7 @@
         @let controls = form.controls;
         <div class="field">
           @let headerError = (controls.header.dirty || controls.header.touched) ? (controls.header.errors | controlError) : '';
-          <label for="note-header">Header</label>
+          <label for="note-header">{{ 'ui.header' | transloco }}</label>
           <input pInputText id="note-header" formControlName="header" maxlength="200"
                  [attr.aria-describedby]="headerError ? 'note-header-error' : null" [invalid]="!!headerError" />
           @if (headerError) {
@@ -31,8 +31,8 @@
         </div>
         <div class="field">
           @let therapyDateError = (controls.therapyDate.dirty || controls.therapyDate.touched) ? (controls.therapyDate.errors | controlError) : '';
-          <label for="note-therapy-date">Therapy date</label>
-          <app-date-input inputId="note-therapy-date" ariaLabel="Therapy date" formControlName="therapyDate"
+          <label for="note-therapy-date">{{ 'ui.therapyDate' | transloco }}</label>
+          <app-date-input inputId="note-therapy-date" [ariaLabel]="'ui.therapyDate' | transloco" formControlName="therapyDate"
                           [ariaDescribedBy]="therapyDateError ? 'note-therapy-date-error' : null" [invalid]="!!therapyDateError" />
           @if (therapyDateError) {
             <small class="field-error" id="note-therapy-date-error" role="alert">{{ therapyDateError }}</small>
@@ -40,7 +40,7 @@
         </div>
         <div class="field">
           @let contentError = (controls.content.dirty || controls.content.touched) ? (controls.content.errors | controlError) : '';
-          <label for="note-content">Content</label>
+          <label for="note-content">{{ 'ui.content' | transloco }}</label>
           <textarea pTextarea id="note-content" formControlName="content" rows="7" maxlength="20000"
                     [attr.aria-describedby]="contentError ? 'note-content-error' : null" [invalid]="!!contentError"></textarea>
           @if (contentError) {
@@ -49,9 +49,9 @@
         </div>
       </fieldset>
       <div class="actions">
-        <p-button (onClick)="closed.emit()" [disabled]="saving()" label="Cancel" [text]="true" type="button" />
+        <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.cancel' | transloco" [text]="true" type="button" />
         <p-button [disabled]="saving()" [loading]="saving()"
-                  [label]="dialog.mode === 'create' ? 'Create' : 'Save changes'" type="submit" />
+                  [label]="(dialog.mode === 'create' ? 'ui.create' : 'ui.saveChanges') | transloco" type="submit" />
       </div>
     </form>
   }

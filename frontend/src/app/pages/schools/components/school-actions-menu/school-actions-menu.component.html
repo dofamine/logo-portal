@@ -1,12 +1,12 @@
-<app-row-actions-menu [label]="'Actions for ' + name()" [items]="items" [disabled]="disabled()" />
+<app-row-actions-menu [label]="'ui.actionsForName' | transloco: { name: name() }" [items]="items" [disabled]="disabled()" />
 @if (confirming()) {
-  <p-dialog [(visible)]="confirming" [modal]="true" header="Remove school"
+  <p-dialog [(visible)]="confirming" [modal]="true" [header]="'ui.removeSchool' | transloco"
     [style]="{ width: '440px', maxWidth: '95vw' }" appendTo="body">
     <p class="dialog-description">{{ name() }}</p>
-    <p>Permanently remove this school and its patient assignments?</p>
+    <p>{{ 'ui.confirmSchoolRemoval' | transloco }}</p>
     <div class="dialog-actions">
-      <p-button (onClick)="confirming.set(false)" [text]="true" label="Cancel" severity="secondary" />
-      <p-button (onClick)="confirmRemoval()" [disabled]="disabled()" label="Remove school" severity="danger" />
+      <p-button (onClick)="confirming.set(false)" [text]="true" [label]="'ui.cancel' | transloco" severity="secondary" />
+      <p-button (onClick)="confirmRemoval()" [disabled]="disabled()" [label]="'ui.removeSchool' | transloco" severity="danger" />
     </div>
   </p-dialog>
 }

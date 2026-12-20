@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { EPatientStatus } from '@prisma-shared/enums';
 import type { MenuItem } from 'primeng/api';
@@ -8,7 +9,7 @@ import { PATIENT_ACTIONS, type TPatientAction } from './config';
 
 @Component({
   selector: 'app-patient-actions-menu',
-  imports: [RowActionsMenuComponent, ButtonModule, DialogModule],
+  imports: [TranslocoPipe, RowActionsMenuComponent, ButtonModule, DialogModule],
   templateUrl: './patient-actions-menu.component.html',
   styleUrl: '../../../../shared/styles/user-dialog.css',
 })

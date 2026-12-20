@@ -1,3 +1,6 @@
+import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe';
+import { LocalizedCountriesPipe } from './localized-countries.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   DestroyRef,
@@ -25,6 +28,9 @@ import { KeyFilter } from 'primeng/keyfilter';
 @Component({
   selector: 'app-phone-input',
   imports: [
+    LocalizedMessagePipe,
+    TranslocoPipe,
+    LocalizedCountriesPipe,
     ReactiveFormsModule,
     InputGroupModule,
     InputTextModule,
@@ -45,8 +51,8 @@ export class PhoneInputComponent implements ControlValueAccessor, OnInit {
   // Presentation and accessibility inputs.
   private static nextId = 0;
   readonly inputId = input(`phone-input-${PhoneInputComponent.nextId++}`);
-  readonly placeholder = input('Phone number');
-  readonly ariaLabel = input('Phone number');
+  readonly placeholder = input('ui.phoneNumber');
+  readonly ariaLabel = input('ui.phoneNumber');
   readonly ariaLabelledBy = input<string | null>(null);
   readonly ariaDescribedBy = input<string | null>(null);
   readonly invalid = input(false);

@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { IInvitationForm } from './invitation-form';
 import { Component, input, output, signal } from '@angular/core';
 import {
@@ -15,6 +16,7 @@ import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-t
 @Component({
   selector: 'app-invite-user',
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     ButtonModule,

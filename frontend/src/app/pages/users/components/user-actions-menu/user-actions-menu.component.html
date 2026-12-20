@@ -1,5 +1,5 @@
 <app-row-actions-menu
-  [label]="'Actions for ' + user().email"
+  [label]="'ui.actionsForName' | transloco: { name: user().email }"
   [items]="menuItems()"
   [disabled]="disabled()"
 />
@@ -7,7 +7,7 @@
   (visibleChange)="!$event && closeDialog()"
   [closable]="true"
   [closeOnEscape]="true"
-  [header]="actionTitle()"
+  [header]="actionTitle() | transloco"
   [modal]="true"
   [style]="{ width: '440px', maxWidth: '95vw' }"
   [visible]="!!activeActionType()"
@@ -16,11 +16,11 @@
   <form appScrollToInvalid (ngSubmit)="onConfirmAction()" [formGroup]="roleForm">
   @if (activeActionType() === 'changeRole') {
     <div class="form-field">
-      <label [for]="'user-role-' + user().email">Role</label>
+      <label [for]="'user-role-' + user().email">{{ 'ui.role' | transloco }}</label>
       <p-select
         [fluid]="true"
         [inputId]="'user-role-' + user().email"
-        [options]="rolesOptions"
+        [options]="rolesOptions | localizedLabels"
         appendTo="body"
         formControlName="role"
         optionLabel="label"
@@ -28,19 +28,19 @@
       />
     </div>
   } @else {
-    <p>{{ actionMessage() }}</p>
+    <p>{{ actionMessage() | transloco }}</p>
   }
   <div class="dialog-actions">
     <p-button
       (onClick)="closeDialog()"
       [text]="true"
-      label="Cancel"
+      [label]="'ui.cancel' | transloco"
       severity="secondary"
       type="button"
     />
     <p-button
       [disabled]="disabled()"
-      [label]="actionLabel()"
+      [label]="actionLabel() | transloco"
       [severity]="activeActionType() === 'deleteInvitation' || activeActionType() === 'deleteUser' ? 'danger' : 'primary'"
       type="submit"
     />

@@ -1,10 +1,13 @@
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedLabelsPipe } from '../../core/i18n/localized-labels.pipe';
+import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { UserService } from '../../core/services/user.service';
 import { EUserStatus, IUser, UserModel } from '../../core/models/user.model';
 import { USER_STATUS_OPTIONS } from './config';
 import { USER_ROLE_OPTIONS } from './components/user-actions-menu/config';
 import { IUserFiltersForm, IUserTableRow } from './users.model';
 import { NotificationService } from '../../core/services/notification.service';
-import { DatePipe, UpperCasePipe } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 import { Component, computed, type OnInit, signal } from '@angular/core';
 import {
   FormControl,
@@ -33,8 +36,10 @@ import { UserByIdPipe } from './pipes/user-by-id-pipe';
   selector: 'app-users-page',
   providers: [AdminService],
   imports: [
+    TranslocoPipe,
+    LocalizedLabelsPipe,
     RouterLink,
-    DatePipe,
+    LocalizedDatePipe,
     ReactiveFormsModule,
     ButtonModule,
     TableLoadErrorComponent,
@@ -117,7 +122,8 @@ export class UsersPage implements OnInit {
     try {
       await this.adminService.invite(email);
       this.notifications.success(
-        `Invitation sent to ${email}. Use Get link to copy the invitation.`,
+        'ui.invitationSentToEmailUseGetLinkTo',
+        { email },
       );
     } catch (error) {
       this.notifications.error(errorMessage(error));

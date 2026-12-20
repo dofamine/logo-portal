@@ -5,10 +5,10 @@ import type {
 } from './documents.model';
 
 export const documentDialogTitles = {
-  upload: 'Upload documents',
-  update: 'Update filename',
-  restore: 'Restore document',
-  delete: 'Delete document',
+  upload: 'ui.uploadDocuments',
+  update: 'ui.updateFilename',
+  restore: 'ui.restoreDocument',
+  delete: 'ui.deleteDocument',
 } satisfies Record<TDocumentDialogPayload['action'], string>;
 
 export const documentActionIcons = {
@@ -18,8 +18,8 @@ export const documentActionIcons = {
 } satisfies Record<TDocumentAction, string>;
 
 export const documentColumns = [
-  ['originalFileName', 'Filename'],
-  ['createdBy', 'Created by'],
-  ['createdAt', 'Created'],
-  ['updatedAt', 'Updated'],
+  ['originalFileName', 'ui.filename'],
+  ['createdBy', 'ui.createdBy'],
+  ['createdAt', 'ui.created'],
+  ['updatedAt', 'ui.updated'],
 ] satisfies [keyof IDocument, string][];

@@ -5,7 +5,7 @@
   [modal]="true"
   [style]="{ width: '32rem', maxWidth: '95vw' }"
   [visible]="true"
-  header="Upload template"
+  [header]="'ui.uploadTemplate' | transloco"
 >
   @let missingFile = form.controls.file.touched && form.controls.file.invalid;
   <form
@@ -19,15 +19,15 @@
         [disabled]="uploadingTemplateDocument()"
         [invalid]="missingFile"
         accept=".docx"
-        hint="Drop a DOCX document here, up to 50 MiB."
+        hint="ui.dropADocxDocumentHereUpTo50"
       />
       @if (missingFile) {
         <p-message severity="error" size="small" variant="simple">
-          Choose a file to continue.
+          {{ 'ui.chooseAFileToContinue' | transloco }}
         </p-message>
       }
 
-      <label for="template-display-name">Display name (optional)</label>
+      <label for="template-display-name">{{ 'ui.displayNameOptional' | transloco }}</label>
       <input
         formControlName="displayName"
         id="template-display-name"
@@ -40,11 +40,11 @@
         (onClick)="dismissed.emit()"
         [disabled]="uploadingTemplateDocument()"
         [text]="true"
-        label="Cancel"
+        [label]="'ui.cancel' | transloco"
       />
       <p-button
         [loading]="uploadingTemplateDocument()"
-        label="Upload template"
+        [label]="'ui.uploadTemplate' | transloco"
         type="submit"
       />
     </div>

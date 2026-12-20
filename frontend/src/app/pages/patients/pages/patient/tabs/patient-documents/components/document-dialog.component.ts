@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   computed,
@@ -37,6 +38,7 @@ import { ControlErrorPipe } from '../../../../../../../shared/pipes/control-erro
 @Component({
   selector: 'app-document-dialog',
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     ControlErrorPipe,
@@ -138,7 +140,7 @@ export class DocumentDialogComponent implements OnInit {
     const files = this.pendingFiles();
     if (!files.length) {
       this.uploadSelectionError.set(
-        'Choose a new file or retry a failed upload.',
+        'ui.chooseANewFileOrRetryAFailed',
       );
       return;
     }

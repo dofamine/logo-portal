@@ -1,34 +1,33 @@
 <section class="auth-layout">
   <div class="intro">
-    <span class="eyebrow">WELCOME TO LOGO PORTAL</span>
-    <h1>Your people.<br />Your workspace<span class="accent">.</span></h1>
+    <span class="eyebrow">{{ 'ui.welcomeToLogoPortal' | transloco }}</span>
+    <h1>{{ 'ui.yourPeople' | transloco }}<br />{{ 'ui.yourWorkspace' | transloco }}<span class="accent">.</span></h1>
     <p>
-      One place to connect with your team, manage your account, and get to work.
+      {{ 'ui.onePlaceToConnectWithYourTeamManage' | transloco }}
     </p>
     <div class="intro-note">
       <i aria-hidden="true" class="pi pi-users note-icon"></i>
       <div>
-        <strong>Better, together.</strong>
-        <p>Access is by invitation. Your administrator can help you join.</p>
+        <strong>{{ 'ui.betterTogether' | transloco }}</strong>
+        <p>{{ 'ui.invitationOnlyDescription' | transloco }}</p>
       </div>
     </div>
   </div>
   <p-card class="auth-card">
     <span class="eyebrow"
-      >{{ mode() === EAuthPageMode.register ? 'YOU’RE INVITED' : 'YOUR ACCOUNT'
-      }}</span
+      >{{ (mode() === EAuthPageMode.register ? 'ui.youreInvited' : 'ui.yourAccount') | transloco }}</span
     >
-    <h2 id="form-title">{{ title() }}</h2>
-    <p class="muted">{{ description() }}</p>
+    <h2 id="form-title">{{ title() | transloco }}</h2>
+    <p class="muted">{{ description() | transloco }}</p>
     @if (success()) {
 
     <a class="submit-button" pButton routerLink="/login"
-      ><span pButtonLabel>Back to sign in</span
+      ><span pButtonLabel>{{ 'ui.backToSignIn' | transloco }}</span
       ><i aria-hidden="true" class="pi pi-arrow-right" pButtonIcon></i
     ></a>
     } @else { @if (mode() === EAuthPageMode.reset && !token()) {
 
-    <a routerLink="/forgot-password">Request a new link →</a>
+    <a routerLink="/forgot-password">{{ 'ui.requestANewLink' | transloco }}</a>
     } @else {
     <form
       appScrollToInvalid
@@ -38,7 +37,7 @@
     >
       @if (mode() !== EAuthPageMode.reset) {
       <div class="form-field">
-        <label for="email">Email address</label>
+        <label for="email">{{ 'ui.emailAddress' | transloco }}</label>
         <input
           [fluid]="true"
           [invalid]="submitted() && form().controls.email.invalid"
@@ -55,8 +54,7 @@
       } @if (mode() !== EAuthPageMode.forgot) {
       <div class="form-field">
         <label for="password"
-          >{{ mode() === EAuthPageMode.reset ? 'New password' : 'Password'
-          }}</label
+          >{{ (mode() === EAuthPageMode.reset ? 'ui.newPassword' : 'ui.password') | transloco }}</label
         >
         <p-password
           [autocomplete]="mode() === EAuthPageMode.login ? 'current-password' : 'new-password'"
@@ -68,7 +66,7 @@
           formControlName="password"
           inputId="password"
           name="password"
-          placeholder="At least 8 characters"
+          [placeholder]="'ui.atLeast8Characters' | transloco"
           required
         />
       </div>
@@ -76,7 +74,7 @@
       @if (mode() === EAuthPageMode.register) {
       <div class="form-field"
            [attr.data-invalid-field]="form().controls.confirmPassword.touched && form().hasError('passwordMismatch') ? '' : null">
-        <label for="confirm-password">Confirm password</label>
+        <label for="confirm-password">{{ 'ui.confirmPassword' | transloco }}</label>
         <p-password
           autocomplete="new-password"
           [feedback]="false"
@@ -91,23 +89,22 @@
         />
         @if (form().controls.confirmPassword.touched) {
           @if (form().controls.confirmPassword.hasError('required')) {
-            <p-message severity="error" size="small" variant="simple">Confirm your password.</p-message>
+            <p-message severity="error" size="small" variant="simple">{{ 'ui.confirmYourPassword' | transloco }}</p-message>
           } @else if (form().hasError('passwordMismatch')) {
-            <p-message severity="error" size="small" variant="simple">Passwords do not match.</p-message>
+            <p-message severity="error" size="small" variant="simple">{{ 'ui.passwordsDoNotMatch' | transloco }}</p-message>
           }
         }
       </div>
       }
       @if (submitted() && (form().controls.email.invalid || form().controls.password.invalid)) {
       <p-message severity="error" size="small" variant="simple"
-        >Enter a valid email and, where required, a password of at least 8
-        characters.
+        >{{ 'ui.enterAValidEmailAndWhereRequiredA' | transloco }}
       </p-message>
       }
       <p-button
         [disabled]="loading()"
         [fluid]="true"
-        [label]="buttonLabel()"
+        [label]="buttonLabel() | transloco"
         [loading]="loading()"
         icon="pi pi-arrow-right"
         iconPos="right"
@@ -117,11 +114,11 @@
     </form>
     @if (mode() === EAuthPageMode.login) {
     <a class="secondary-link" routerLink="/forgot-password"
-      >Forgot your password?</a
+      >{{ 'ui.forgotYourPassword' | transloco }}</a
     >
     } @else {
     <a class="secondary-link" routerLink="/login"
-      >Already have an account? Sign in</a
+      >{{ ('ui.alreadyHaveAnAccountSignIn') | transloco }}</a
     >
     } } }
   </p-card>

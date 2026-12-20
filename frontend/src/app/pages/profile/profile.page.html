@@ -1,57 +1,57 @@
 <section [appUnsavedChanges]="hasUnsavedChanges || saving()" aria-labelledby="profile-title" class="profile-panel">
   <header>
-    <h1 id="profile-title">Profile<span class="accent">.</span></h1>
+    <h1 id="profile-title">{{ 'ui.profile' | transloco }}<span class="accent">.</span></h1>
   </header>
   @if (profile(); as userProfile) {
-    <dl aria-label="Account information" class="profile-info">
+    <dl [attr.aria-label]="'ui.accountInformation' | transloco" class="profile-info">
       <div>
         <dt>Email</dt>
         <dd><a [href]="'mailto:' + userProfile.email">{{ userProfile.email }}</a></dd>
       </div>
       <div>
-        <dt>Role</dt>
-        <dd>{{ userProfile.role }}</dd>
+        <dt>{{ 'ui.role' | transloco }}</dt>
+        <dd>{{ ('role.' + userProfile.role) | transloco }}</dd>
       </div>
       <div>
-        <dt>User ID</dt>
+        <dt>{{ 'ui.userId' | transloco }}</dt>
         <dd>{{ userProfile.id }}</dd>
       </div>
       <div>
-        <dt>User since</dt>
-        <dd>{{ (userProfile.createdAt | date: 'mediumDate') || '—' }}</dd>
+        <dt>{{ 'ui.userSince' | transloco }}</dt>
+        <dd>{{ (userProfile.createdAt | localizedDate: 'mediumDate') || '—' }}</dd>
       </div>
       <div>
-        <dt>Last updated</dt>
-        <dd>{{ (userProfile.updatedAt | date: 'medium') || '—' }}</dd>
+        <dt>{{ 'ui.lastUpdated' | transloco }}</dt>
+        <dd>{{ (userProfile.updatedAt | localizedDate: 'medium') || '—' }}</dd>
       </div>
       @if (userProfile.whatsappNumber) {
         <div>
           <dt>WhatsApp</dt>
           <dd>
             <a [href]="userProfile.whatsappNumber | whatsappNumber" rel="noopener noreferrer" target="_blank">
-              Message in WhatsApp
+              {{ 'ui.messageInWhatsapp' | transloco }}
             </a>
           </dd>
         </div>
       }
       @if (userProfile.phoneNumber) {
         <div>
-          <dt>Phone</dt>
+          <dt>{{ 'ui.phone' | transloco }}</dt>
           <dd>
-            <a [href]="userProfile.phoneNumber | telHref">Call</a>
+            <a [href]="userProfile.phoneNumber | telHref">{{ 'ui.call' | transloco }}</a>
           </dd>
         </div>
       }
     </dl>
-    <form appScrollToInvalid (ngSubmit)="saveChanges()" [formGroup]="form" aria-label="Edit profile">
+    <form appScrollToInvalid (ngSubmit)="saveChanges()" [formGroup]="form" [attr.aria-label]="'ui.editProfile' | transloco">
       <fieldset [disabled]="saving()">
-        <legend class="sr-only">Profile details</legend>
+        <legend class="sr-only">{{ 'ui.profileDetails' | transloco }}</legend>
         <div class="profile-fields">
           @for (field of fields; track field.key) {
             @let control = form.controls[field.key];
             @let validationError = control.errors | fieldError: field : (control.dirty || control.touched || !!control.value);
             <div [class.full-width]="field.type === 'textarea'" class="profile-field">
-              <label [for]="'profile-' + field.key" class="field-label">{{ field.label }}</label>
+              <label [for]="'profile-' + field.key" class="field-label">{{ field.label | transloco }}</label>
               @if (field.type === 'textarea') {
                 <textarea
                   [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
@@ -66,7 +66,7 @@
               } @else if (field.type === 'tel') {
                 <app-phone-input
                   [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
-                  [ariaLabel]="field.label"
+                  [ariaLabel]="field.label | transloco"
                   [formControlName]="field.key"
                   [inputId]="'profile-' + field.key"
                   [invalid]="!!validationError"
@@ -74,7 +74,7 @@
               } @else if (field.type === 'birthday') {
                 <app-date-input
                   [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
-                  [ariaLabel]="field.label"
+                  [ariaLabel]="field.label | transloco"
                   [formControlName]="field.key"
                   [inputId]="'profile-' + field.key"
                   [invalid]="!!validationError"
@@ -104,7 +104,7 @@
           [disabled]="!hasUnsavedChanges || saving()"
           [loading]="saving()"
           icon="pi pi-save"
-          label="Save changes"
+          [label]="'ui.saveChanges' | transloco"
           type="submit"
         />
       </div>

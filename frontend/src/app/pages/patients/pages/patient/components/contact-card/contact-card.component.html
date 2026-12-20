@@ -4,7 +4,7 @@
     <div class="contact-card-actions">
       <p-button
         (onClick)="edited.emit()"
-        [ariaLabel]="'Edit contact ' + contact().name + ' ' + contact().surname"
+        [ariaLabel]="'ui.editContactName' | transloco: { name: contact().name + ' ' + contact().surname }"
         [disabled]="disabled()"
         [text]="true"
         icon="pi pi-pencil"
@@ -14,8 +14,7 @@
         <p-button
           (onClick)="removed.emit()"
           [ariaLabel]="
-            'Remove ' + contact().name + ' ' + contact().surname + ' from patient'
-          "
+            'ui.removeNameFromPatient' | transloco: { name: contact().name + ' ' + contact().surname }"
           [disabled]="disabled()"
           [text]="true"
           icon="pi pi-trash"
@@ -27,27 +26,27 @@
   </header>
   <dl>
     <div>
-      <dt>Relation</dt>
+      <dt>{{ 'ui.relation' | transloco }}</dt>
       <dd>{{ contact().relation }}</dd>
     </div>
     <div>
-      <dt>Place of birth</dt>
+      <dt>{{ 'ui.placeOfBirth' | transloco }}</dt>
       <dd>{{ contact().birthPlace }}</dd>
     </div>
     <div>
-      <dt>Birthday</dt>
-      <dd>{{ contact().birthday | date: 'mediumDate' : 'UTC' }}</dd>
+      <dt>{{ 'ui.birthday' | transloco }}</dt>
+      <dd>{{ contact().birthday | localizedDate: 'mediumDate' : 'UTC' }}</dd>
     </div>
     <div>
-      <dt>Profession</dt>
+      <dt>{{ 'ui.profession' | transloco }}</dt>
       <dd>{{ contact().profession }}</dd>
     </div>
     <div>
-      <dt>Place of residence</dt>
+      <dt>{{ 'ui.placeOfResidence' | transloco }}</dt>
       <dd>{{ contact().residentPlace || '—' }}</dd>
     </div>
     <div>
-      <dt>Living address</dt>
+      <dt>{{ 'ui.livingAddress' | transloco }}</dt>
       <dd>{{ contact().livingAddress || '—' }}</dd>
     </div>
     <div>
@@ -61,7 +60,7 @@
       </dd>
     </div>
     <div>
-      <dt>Phone</dt>
+      <dt>{{ 'ui.phone' | transloco }}</dt>
       <dd>
         @if (contact().phoneNumber; as phone) {
           <a [href]="phone | telHref">{{ phone }}</a>
@@ -71,7 +70,7 @@
       </dd>
     </div>
     <div>
-      <dt>WhatsApp number</dt>
+      <dt>{{ 'ui.whatsappNumber' | transloco }}</dt>
       <dd>
         @if (contact().whatsappNumber; as whatsapp) {
           <a [href]="whatsapp | whatsappNumber" rel="noopener noreferrer" target="_blank">{{ whatsapp }}</a>
@@ -81,15 +80,15 @@
       </dd>
     </div>
     <div>
-      <dt>Fiscal code</dt>
+      <dt>{{ 'ui.fiscalCode' | transloco }}</dt>
       <dd>{{ contact().fiscalCode || '—' }}</dd>
     </div>
     <div>
-      <dt>Created</dt>
-      <dd>{{ contact().createdAt | date: 'medium' }}</dd>
+      <dt>{{ 'ui.created' | transloco }}</dt>
+      <dd>{{ contact().createdAt | localizedDate: 'medium' }}</dd>
     </div>
     <div class="notes">
-      <dt>Notes</dt>
+      <dt>{{ 'ui.notes' | transloco }}</dt>
       <dd>{{ contact().notes || '—' }}</dd>
     </div>
   </dl>

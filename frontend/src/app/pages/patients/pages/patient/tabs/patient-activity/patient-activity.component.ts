@@ -1,3 +1,5 @@
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -38,6 +40,8 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
   selector: 'app-patient-activity',
   providers: [PatientFormService, UnsavedChangesService],
   imports: [
+    TranslocoPipe,
+    LocalizedLabelsPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     InputTextModule,

@@ -1,7 +1,7 @@
 <p-button
   (onClick)="getLink()"
   [text]="true"
-  label="Get link"
+  [label]="'ui.getLink' | transloco"
   size="small"
 />
 <p-dialog
@@ -9,13 +9,12 @@
   [modal]="true"
   [style]="{ width: '500px', maxWidth: '95vw' }"
   [visible]="!!link()"
-  header="Invitation link"
+  [header]="'ui.invitationLink' | transloco"
 >
   <p class="dialog-description">
-    Share this link with the invited colleague. It expires seven days after the
-    most recent invitation.
+    {{ 'ui.shareThisLinkWithTheInvitedColleagueIt' | transloco }}
   </p>
-  <label [for]="'invitation-link-' + user().email">Link</label
+  <label [for]="'invitation-link-' + user().email">{{ 'ui.link' | transloco }}</label
   ><input
   (focus)="$any($event.target).select()"
   [fluid]="true"
@@ -28,7 +27,7 @@
     <p-button
       (onClick)="copyLink()"
       [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'"
-      [label]="copied() ? 'Copied' : 'Copy link'"
+      [label]="(copied() ? 'ui.copied' : 'ui.copyLink') | transloco"
     />
   </div>
 </p-dialog>

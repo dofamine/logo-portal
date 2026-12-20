@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,6 +40,7 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
   selector: 'app-patient-care',
   providers: [PatientFormService, UnsavedChangesService],
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     TextareaModule,

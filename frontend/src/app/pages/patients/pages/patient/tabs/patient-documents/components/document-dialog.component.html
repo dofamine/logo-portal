@@ -1,7 +1,7 @@
 <p-dialog (visibleChange)="dismissed.emit()"
           [closable]="!savingDocumentChanges()"
           [closeOnEscape]="!savingDocumentChanges()"
-          [header]="title()"
+          [header]="title() | transloco"
           [modal]="true" [style]="{ width:'fit-content',maxWidth:'95vw' }"
           [visible]="true">
   @let state = dialogPayload();
@@ -15,7 +15,7 @@
         (filesChange)="selectFiles($event)"
         (retry)="retryFileUpload($event)"
         [disabled]="savingDocumentChanges()"
-        hint="Drop documents here. PDF or DOCX, up to 50 MiB each."
+        hint="ui.dropDocumentsHerePdfOrDocxUpTo"
         [invalid]="missingFiles || !!uploadSelectionError()"
         [multiple]="true"
         [uploadStates]="uploadStates()"
@@ -23,14 +23,14 @@
       />
       @if (missingFiles || uploadSelectionError()) {
         <p-message severity="error" size="small" variant="simple">
-          {{ missingFiles ? 'Choose a file to continue.' : uploadSelectionError() }}
+          {{ (missingFiles ? 'ui.chooseAFileToContinue' : uploadSelectionError()) | transloco }}
         </p-message>
       }
     }
     @if (state.action === 'update') {
       @let name = form.controls.name;
       @let nameError = name.touched || name.dirty ? (name.errors | controlError) : '';
-      <label for="document-name">Filename</label>
+      <label for="document-name">{{ 'ui.filename' | transloco }}</label>
       <div class="filename-input">
         <input [invalid]="!!nameError" [maxLength]="255 - fileExtension().length"
                formControlName="name" id="document-name" pInputText />
@@ -41,19 +41,19 @@
       }
     }
     @if (state.action === 'restore') {
-      <p>Cancel scheduled deletion and restore this document?</p>
+      <p>{{ 'ui.confirmDocumentRestore' | transloco }}</p>
     }
     @if (state.action === 'delete') {
-      <p>{{ state.doc.scheduledDeletionAt ? 'Permanently delete this document?' : 'Schedule this document for deletion in 30 days?' }}</p>
+      <p>{{ (state.doc.scheduledDeletionAt ? 'ui.permanentlyDeleteThisDocument' : 'ui.scheduleThisDocumentForDeletionIn30Days') | transloco }}</p>
     }
     <div class="document-buttons">
       <p-button (onClick)="dismissed.emit()"
                 [disabled]="savingDocumentChanges()"
-                [label]="hasUploadAttempts() ? 'Close' : 'Cancel'"
+                [label]="(hasUploadAttempts() ? 'ui.close' : 'ui.cancel') | transloco"
                 [text]="true" />
       <p-button
         [disabled]="savingDocumentChanges()"
-        [label]="title()" [loading]="savingDocumentChanges()"
+        [label]="title() | transloco" [loading]="savingDocumentChanges()"
         [severity]="state.action === 'delete' ? 'danger' : 'primary'"
         type="submit" />
     </div>

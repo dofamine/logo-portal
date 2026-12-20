@@ -12,7 +12,7 @@ export const documentsRoutes: Routes = [
       import('../template-documents/template-documents.page').then(
         (m) => m.TemplateDocumentsPage,
       ),
-    title: 'Template Documents · Logo Portal',
+    title: 'ui.templateDocumentsLogoPortal',
   },
   {
     path: 'variables',
@@ -20,6 +20,6 @@ export const documentsRoutes: Routes = [
       import('../template-variables/template-variables.page').then(
         (m) => m.TemplateVariablesPage,
       ),
-    title: 'Template Variables · Logo Portal',
+    title: 'ui.templateVariablesLogoPortal',
   },
 ];

@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   AUTH_PAGE_BUTTON_LABELS,
   AUTH_PAGE_DESCRIPTIONS,
@@ -46,6 +47,7 @@ import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-inva
 @Component({
   selector: 'app-auth-page',
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     RouterLink,
@@ -143,16 +145,16 @@ export class AuthPage implements OnInit {
         const params = this.routeParams();
         if (params.has('unavailable')) {
           this.notifications.error(
-            'Could not load your session. The server may be unavailable or rate limiting requests. Try again shortly.',
+            'ui.sessionUnavailable',
           );
         } else if (params.has('expired')) {
           this.notifications.info(
-            'Your session has expired. Please sign in again.',
+            'ui.yourSessionHasExpiredPleaseSignInAgain',
           );
         }
         if (this.mode() === EAuthPageMode.reset && !this.token()) {
           this.notifications.error(
-            'This link is missing a reset token. Request a new reset email.',
+            'ui.thisLinkIsMissingAResetTokenRequest',
           );
         }
       },
@@ -192,7 +194,7 @@ export class AuthPage implements OnInit {
       password,
       this.route.snapshot.paramMap.get('invitationId')!,
     );
-    this.showSuccess('Your account is ready. Sign in to continue.');
+    this.showSuccess('ui.yourAccountIsReadySignInToContinue');
   }
 
   private async requestPasswordReset(email: string): Promise<void> {
@@ -202,6 +204,6 @@ export class AuthPage implements OnInit {
 
   private async resetPassword(password: string): Promise<void> {
     await this.auth.resetPassword(this.token(), password);
-    this.showSuccess('Password updated. Sign in with your new password.');
+    this.showSuccess('ui.passwordUpdatedSignInWithYourNewPassword');
   }
 }

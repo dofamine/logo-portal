@@ -1,3 +1,4 @@
+import { LocalizedLabelsPipe } from '../../../core/i18n/localized-labels.pipe';
 import { Component, input } from '@angular/core';
 import type { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -5,7 +6,7 @@ import { MenuModule } from 'primeng/menu';
 
 @Component({
   selector: 'app-row-actions-menu',
-  imports: [ButtonModule, MenuModule],
+  imports: [LocalizedLabelsPipe, ButtonModule, MenuModule],
   template: `
     <p-button
       (onClick)="menu.toggle($event)"
@@ -15,7 +16,7 @@ import { MenuModule } from 'primeng/menu';
       icon="pi pi-ellipsis-h"
       severity="secondary"
     />
-    <p-menu #menu [model]="items()" [popup]="true" appendTo="body" />
+    <p-menu #menu [model]="items() | localizedLabels" [popup]="true" appendTo="body" />
   `,
 })
 export class RowActionsMenuComponent {

@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, output } from '@angular/core';
 import {
   FormControl,
@@ -20,6 +21,7 @@ interface ITemplateDocumentForm {
 @Component({
   selector: 'app-template-document-upload',
   imports: [
+    TranslocoPipe,
     ButtonModule,
     DialogModule,
     DocumentFilePickerComponent,

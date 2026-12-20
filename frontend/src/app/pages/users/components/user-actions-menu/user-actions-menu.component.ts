@@ -1,3 +1,5 @@
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedLabelsPipe } from '../../../../core/i18n/localized-labels.pipe';
 import { Component, computed, input, output, signal } from '@angular/core';
 import {
   type FormGroup,
@@ -27,6 +29,8 @@ import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-t
 @Component({
   selector: 'app-user-actions-menu',
   imports: [
+    TranslocoPipe,
+    LocalizedLabelsPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     ButtonModule,
@@ -102,7 +106,7 @@ export class UserActionsMenuComponent {
     return [
       {
         ...this.createMenuItem(
-          'Delete invitation',
+          'ui.deleteInvitation',
           'pi pi-trash',
           'deleteInvitation',
         ),
@@ -115,14 +119,14 @@ export class UserActionsMenuComponent {
     const statusItem =
       user.status === EUserStatus.active ? 'deactivate' : 'activate';
     return [
-      this.createMenuItem('Edit role', 'pi pi-user-edit', 'changeRole'),
+      this.createMenuItem('ui.editRole', 'pi pi-user-edit', 'changeRole'),
       this.createMenuItem(
         USER_ACTION_LABELS[statusItem],
         'pi pi-ban',
         statusItem,
       ),
       {
-        ...this.createMenuItem('Delete user', 'pi pi-trash', 'deleteUser'),
+        ...this.createMenuItem('ui.deleteUser', 'pi pi-trash', 'deleteUser'),
         styleClass: 'danger-menu-item',
       },
     ];

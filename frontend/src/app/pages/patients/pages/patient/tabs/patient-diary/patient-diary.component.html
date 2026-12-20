@@ -1,14 +1,14 @@
-<section [appUnsavedChanges]="hasUnsavedChanges || savingNote()" aria-label="Diario Clinico">
+<section [appUnsavedChanges]="hasUnsavedChanges || savingNote()" [attr.aria-label]="'ui.diarioClinico' | transloco">
   <div class="diary-actions">
     <p-button (onClick)="expandAllNotes()" [disabled]="!notes().length"
-              [outlined]="true" severity="secondary" label="Expand all" />
+              [outlined]="true" severity="secondary" [label]="'ui.expandAll' | transloco" />
     <p-button (onClick)="collapseAllNotes()" [disabled]="!notes().length"
-              [outlined]="true" severity="secondary" label="Collapse all" />
+              [outlined]="true" severity="secondary" [label]="'ui.collapseAll' | transloco" />
     <p-button (onClick)="noteDialog.set({ mode: 'create' })" [disabled]="savingNote()"
-              icon="pi pi-plus" label="Create note" />
+              icon="pi pi-plus" [label]="'ui.createNote' | transloco" />
   </div>
   @if (notes().length) {
-    <div class="diary-viewport" role="region" aria-label="Clinical notes" tabindex="0"
+    <div class="diary-viewport" role="region" [attr.aria-label]="'ui.clinicalNotes' | transloco" tabindex="0"
          [appVirtualScroll]="notes()" #virtualScroll="virtualScroll"
          (endReached)="loadMoreNotes()">
       <div data-virtual-list>
@@ -30,7 +30,7 @@
                           [attr.aria-controls]="'clinical-note-' + note.id + '_content'">
                     <span>{{ note.header }}</span>
                     <time class="muted" [attr.datetime]="note.therapyDate.slice(0, 10)">
-                      {{ note.therapyDate | date: 'dd-MM-yyyy' : 'UTC' }}
+                      {{ note.therapyDate | localizedDate: 'dd-MM-yyyy' : 'UTC' }}
                     </time>
                   </button>
                 </h2>
@@ -39,20 +39,20 @@
                 @if (canManageNote(note)) {
                   <div class="note-actions" (click)="$event.stopPropagation()">
                     <p-button (onClick)="noteDialog.set({ mode: 'edit', note })" [disabled]="savingNote()"
-                              icon="pi pi-pencil" [ariaLabel]="'Edit note ' + note.header" [text]="true" />
+                              icon="pi pi-pencil" [ariaLabel]="'ui.editNoteName' | transloco: { name: note.header }" [text]="true" />
                     <p-button (onClick)="noteDialog.set({ mode: 'delete', note })" [disabled]="savingNote()"
-                              icon="pi pi-trash" [ariaLabel]="'Delete note ' + note.header" [text]="true" severity="danger" />
+                              icon="pi pi-trash" [ariaLabel]="'ui.deleteNoteName' | transloco: { name: note.header }" [text]="true" severity="danger" />
                   </div>
                 }
               </ng-template>
               <dl class="note-details muted">
                 <div>
-                  <dt>Created by</dt>
+                  <dt>{{ 'ui.createdBy' | transloco }}</dt>
                   <dd>{{ note.createdByName }}</dd>
                 </div>
                 <div>
-                  <dt>Last updated</dt>
-                  <dd><time [attr.datetime]="note.updatedAt">{{ note.updatedAt | date: 'medium' }}</time></dd>
+                  <dt>{{ 'ui.lastUpdated' | transloco }}</dt>
+                  <dd><time [attr.datetime]="note.updatedAt">{{ note.updatedAt | localizedDate: 'medium' }}</time></dd>
                 </div>
               </dl>
               <p class="note-content">{{ note.content }}</p>
@@ -63,16 +63,16 @@
       </div>
     </div>
   } @else if (!loadingNotes() && !notesLoadFailed()) {
-    <p class="muted">No clinical notes for this patient.</p>
+    <p class="muted">{{ 'ui.noClinicalNotesForThisPatient' | transloco }}</p>
   }
   @if (loadingNotes()) {
-    <p class="muted" role="status">Loading notes…</p>
+    <p class="muted" role="status">{{ 'ui.loadingNotes' | transloco }}</p>
   } @else if (notesLoadFailed()) {
-    <p role="alert">Clinical notes could not be loaded.</p>
-    <p-button (onClick)="loadMoreNotes(true)" [disabled]="savingNote()" label="Retry" [outlined]="true" />
+    <p role="alert">{{ 'ui.clinicalNotesCouldNotBeLoaded' | transloco }}</p>
+    <p-button (onClick)="loadMoreNotes(true)" [disabled]="savingNote()" [label]="'ui.retry' | transloco" [outlined]="true" />
   } @else if (nextCursor() && !savingNote()) {
     <div class="load-more">
-      <p-button (onClick)="loadMoreNotes()" label="Load more notes" [outlined]="true" />
+      <p-button (onClick)="loadMoreNotes()" [label]="'ui.loadMoreNotes' | transloco" [outlined]="true" />
     </div>
   }
 </section>

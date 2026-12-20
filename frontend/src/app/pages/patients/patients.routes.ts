@@ -35,12 +35,12 @@ export const patientsRoutes: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./patients.page').then((m) => m.PatientsPage),
-    title: 'Patients · Logo Portal',
+    title: 'ui.patientsLogoPortal',
   },
   {
     path: 'new',
     loadComponent: loadPatient,
-    title: 'Create patient · Logo Portal',
+    title: 'ui.createPatientLogoPortal',
     children: [
       {
         path: '',
@@ -57,7 +57,7 @@ export const patientsRoutes: Routes = [
     loadComponent: loadPatient,
     resolve: { patient: patientResolver },
     runGuardsAndResolvers: 'always',
-    title: 'Patient · Logo Portal',
+    title: 'ui.patientLogoPortal',
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'personal' },
       {
@@ -120,7 +120,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'diary',
-        title: 'Diario Clinico · Logo Portal',
+        title: 'ui.diarioClinicoLogoPortal',
         loadComponent: () =>
           import('./pages/patient/tabs/patient-diary/patient-diary.component').then(
             (m) => m.PatientDiaryComponent,

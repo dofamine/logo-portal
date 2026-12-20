@@ -2,10 +2,9 @@
   <button
     type="button"
     class="account-trigger"
-    [class.collapsed]="collapsed()"
     aria-haspopup="menu"
     [attr.aria-expanded]="menuOpen()"
-    [attr.aria-label]="'Open account menu for ' + (user.name || user.email)"
+    [attr.aria-label]="'ui.openAccountMenuForName' | transloco: { name: user.name || user.email }"
     [title]="user.name || user.email"
     [disabled]="loading()"
     (click)="userMenu.toggle($event)"
@@ -13,17 +12,13 @@
     <span class="account-avatar" aria-hidden="true">{{
       accountInitials()
     }}</span>
-    @if (!collapsed()) {
-      <span class="account-name">{{ user.name || user.email }}</span>
-      <i class="pi pi-chevron-up" aria-hidden="true"></i>
-    }
   </button>
   <p-menu
     #userMenu
-    [model]="menu()"
+    [model]="menu() | localizedLabels"
     [popup]="true"
     appendTo="body"
-    ariaLabel="Account"
+    [ariaLabel]="'ui.account' | transloco"
     (onShow)="menuOpen.set(true)"
     (onHide)="menuOpen.set(false)"
   />

@@ -21,7 +21,7 @@ export const privateRoutes: Routes = [
           import('../pages/dashboard/dashboard.page').then(
             (m) => m.DashboardPage,
           ),
-        title: 'Your workspace · Logo Portal',
+        title: 'ui.yourWorkspaceLogoPortal',
       },
       {
         path: 'profile/:userId',
@@ -30,14 +30,14 @@ export const privateRoutes: Routes = [
         resolve: { profile: profileResolver },
         loadComponent: () =>
           import('../pages/profile/profile.page').then((m) => m.ProfilePage),
-        title: 'Profile · Logo Portal',
+        title: 'ui.profileLogoPortal',
       },
       {
         path: 'users',
         canActivate: [adminGuard],
         loadComponent: () =>
           import('../pages/users/users.page').then((m) => m.UsersPage),
-        title: 'Users · Logo Portal',
+        title: 'ui.usersLogoPortal',
       },
       {
         path: 'schools',

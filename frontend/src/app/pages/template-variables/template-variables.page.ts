@@ -1,3 +1,5 @@
+import { LocalizedMessagePipe } from '../../core/i18n/localized-message.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ClipboardModule } from '@angular/cdk/clipboard';
 import { Component, type OnInit, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
@@ -7,7 +9,7 @@ import type { ITemplateVariableGroup } from '../template-documents/template-docu
 import { TemplateDocumentService } from '../template-documents/template-document.service';
 
 @Component({
-  imports: [ButtonModule, ClipboardModule, TableLoadErrorComponent],
+  imports: [LocalizedMessagePipe, TranslocoPipe, ButtonModule, ClipboardModule, TableLoadErrorComponent],
   providers: [TemplateDocumentService],
   templateUrl: './template-variables.page.html',
   styleUrl: './template-variables.page.css',
@@ -29,10 +31,10 @@ export class TemplateVariablesPage implements OnInit {
 
   onPlaceholderCopied(copied: boolean): void {
     if (copied) {
-      this.notificationService.success('Placeholder copied.');
+      this.notificationService.success('ui.placeholderCopied');
     } else {
       this.notificationService.info(
-        'Select the placeholder and copy it manually.',
+        'ui.selectThePlaceholderAndCopyItManually',
       );
     }
   }

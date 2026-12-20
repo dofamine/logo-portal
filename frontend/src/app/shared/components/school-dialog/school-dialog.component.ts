@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
 import type { ICreateSchool, ISchool } from '../../../core/models/school.model';
@@ -7,7 +8,7 @@ import { SchoolFormComponent } from '../school-form/school-form.component';
 
 @Component({
   selector: 'app-school-dialog',
-  imports: [DialogModule, SchoolFormComponent],
+  imports: [TranslocoPipe, DialogModule, SchoolFormComponent],
   templateUrl: './school-dialog.component.html',
 })
 export class SchoolDialogComponent {
@@ -21,7 +22,7 @@ export class SchoolDialogComponent {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly title = computed(() =>
-    this.school() ? 'Edit school' : 'Create school',
+    this.school() ? 'ui.editSchool' : 'ui.createSchool',
   );
 
   constructor(private readonly schools: SchoolService) {}

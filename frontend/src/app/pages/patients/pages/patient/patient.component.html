@@ -1,6 +1,6 @@
 <article [class.full-height-panel]="fullHeightPanel()" class="patient-panel">
   <header>
-    <h1 id="patient-title">{{ title() }}</h1>
+    <h1 id="patient-title">{{ patient() ? title() : ('ui.createNewPatient' | transloco) }}</h1>
   </header>
 
   <p-tabs #tabs
@@ -9,39 +9,39 @@
           [value]="activeTab()"
   >
     <p-tablist>
-      <p-tab value="personal">Personal Info</p-tab>
+      <p-tab value="personal">{{ 'ui.personalInfo' | transloco }}</p-tab>
       <p-tab
         [disabled]="isNewPatient()"
-        [pTooltip]="isNewPatient() ? 'Create patient to enable Care' : ''"
+        [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableCare' | transloco) : ''"
         tooltipPosition="top"
         value="care"
-      >Care
+      >{{ 'ui.care' | transloco }}
       </p-tab>
       <p-tab
         [disabled]="isNewPatient()"
-        [pTooltip]="isNewPatient() ? 'Create patient to enable Activity' : ''"
+        [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableActivity' | transloco) : ''"
         tooltipPosition="top"
         value="activity"
-      >Activity
+      >{{ 'ui.activity' | transloco }}
       </p-tab>
       <p-tab
         [disabled]="isNewPatient()"
-        [pTooltip]="isNewPatient() ? 'Create patient to enable Contacts' : ''"
+        [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableContacts' | transloco) : ''"
         tooltipPosition="top"
         value="contacts"
-      >Contacts
+      >{{ 'ui.contacts' | transloco }}
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Personal documents' : ''"
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? ('ui.createPatientToEnablePersonalDocuments' | transloco) : ''"
              tooltipPosition="top" value="personal-documents">
-        Personal documents
+        {{ 'ui.personalDocuments' | transloco }}
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Medical documents' : ''"
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableMedicalDocuments' | transloco) : ''"
              tooltipPosition="top" value="medical-documents">
-        Medical documents
+        {{ 'ui.medicalDocuments' | transloco }}
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? 'Create patient to enable Diario Clinico' : ''"
+      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableDiarioClinico' | transloco) : ''"
              tooltipPosition="top" value="diary">
-        Diario Clinico
+        {{ 'ui.diarioClinico' | transloco }}
       </p-tab>
     </p-tablist>
     <p-tabpanels>

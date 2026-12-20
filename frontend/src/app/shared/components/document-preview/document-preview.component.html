@@ -1,7 +1,7 @@
 @if (loadingDocument()) {
-  <p role="status">Loading preview…</p>
+  <p role="status">{{ 'ui.loadingPreview' | transloco }}</p>
 } @else if (previewError(); as message) {
-  <p role="alert">{{ message }}</p>
+  <p role="alert">{{ message | transloco }}</p>
 } @else if (pdfUrl(); as url) {
   <iframe [src]="url" [title]="fileName()"></iframe>
 } @else if (docxHtml(); as html) {
@@ -10,7 +10,7 @@
 
 <div class="preview-actions">
   @if (downloadUrl(); as url) {
-    <a [href]="url" [download]="fileName()" pButton>Download</a>
+    <a [href]="url" [download]="fileName()" pButton>{{ 'ui.download' | transloco }}</a>
   }
-  <p-button (onClick)="closePreview()" [text]="true" label="Close" />
+  <p-button (onClick)="closePreview()" [text]="true" [label]="'ui.close' | transloco" />
 </div>

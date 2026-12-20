@@ -21,7 +21,7 @@ export class PatientFormService {
     form: AbstractControl,
     persist: () => Promise<T>,
     apply: (result: T) => void,
-    message = 'Patient changes saved.',
+    message = 'ui.patientChangesSaved',
   ): Promise<T | undefined> {
     if (this.saving()) return undefined;
 

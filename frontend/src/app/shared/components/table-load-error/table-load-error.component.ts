@@ -1,12 +1,14 @@
+import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-table-load-error',
-  imports: [ButtonModule],
+  imports: [LocalizedMessagePipe, TranslocoPipe, ButtonModule],
   template: `
-    <div role="alert">{{ message() }}</div>
-    <p-button label="Retry" [text]="true" (onClick)="retry.emit()" />
+    <div role="alert">{{ message() | localizedMessage }}</div>
+    <p-button [label]="'ui.retry' | transloco" [text]="true" (onClick)="retry.emit()" />
   `,
   styles: `
     :host {

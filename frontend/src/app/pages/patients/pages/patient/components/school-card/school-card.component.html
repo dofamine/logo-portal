@@ -9,7 +9,7 @@
     @if (removable()) {
       <p-button
         (onClick)="removed.emit()"
-        [ariaLabel]="'Remove ' + school().name + ' from patient'"
+        [ariaLabel]="'ui.removeNameFromPatient' | transloco: { name: school().name }"
         [disabled]="disabled()"
         [text]="true"
         icon="pi pi-trash"
@@ -20,11 +20,11 @@
   </header>
   <dl>
     <div>
-      <dt>Plesso</dt>
+      <dt>{{ 'ui.plesso' | transloco }}</dt>
       <dd>{{ school().plesso }}</dd>
     </div>
     <div>
-      <dt>Address</dt>
+      <dt>{{ 'ui.address' | transloco }}</dt>
       <dd>{{ school().address }}</dd>
     </div>
     <div>
@@ -38,7 +38,7 @@
       </dd>
     </div>
     <div>
-      <dt>Phone number</dt>
+      <dt>{{ 'ui.phoneNumber' | transloco }}</dt>
       <dd>
         @if (school().phoneNumber; as phone) {
           <a [href]="phone | telHref">{{ phone }}</a>
@@ -48,12 +48,12 @@
       </dd>
     </div>
     <div>
-      <dt>Notes</dt>
+      <dt>{{ 'ui.notes' | transloco }}</dt>
       <dd class="notes">{{ school().notes || '—' }}</dd>
     </div>
     <div>
-      <dt>Created</dt>
-      <dd>{{ (school().createdAt | date: 'mediumDate') || '—' }}</dd>
+      <dt>{{ 'ui.created' | transloco }}</dt>
+      <dd>{{ (school().createdAt | localizedDate: 'mediumDate') || '—' }}</dd>
     </div>
   </dl>
 </article>

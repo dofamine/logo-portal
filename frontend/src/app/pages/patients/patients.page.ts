@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { Component, computed, DestroyRef, OnInit, signal } from '@angular/core';
 import {
   FormControl,
@@ -26,7 +27,8 @@ import { EPatientStatus } from '@prisma-shared/enums';
 @Component({
   selector: 'app-patients-page',
   imports: [
-    DatePipe,
+    TranslocoPipe,
+    LocalizedDatePipe,
     RouterLink,
     ReactiveFormsModule,
     ButtonModule,
@@ -124,9 +126,9 @@ export class PatientsPage implements OnInit {
 
   onFiscalCodeCopied(copied: boolean): void {
     if (copied) {
-      this.notifications.success('Fiscal code copied.');
+      this.notifications.success('ui.fiscalCodeCopied');
     } else {
-      this.notifications.info('Select the fiscal code and copy it manually.');
+      this.notifications.info('ui.selectTheFiscalCodeAndCopyItManually');
     }
   }
 

@@ -14,7 +14,7 @@
   #workspaceNav
   class="workspace-nav"
   [class.expanded]="desktopSidebarOpen()"
-  aria-label="Workspace"
+  [attr.aria-label]="'ui.workspace' | transloco"
   [attr.tabindex]="mobileNavigation() ? null : -1"
   (pointerenter)="updateSidebarHover($event, true)"
   (pointerleave)="updateSidebarHover($event, false)"
@@ -25,5 +25,4 @@
     [bottom]="mobileNavigation()"
     (expandRequested)="pinSidebar()"
   />
-  <app-user-menu [collapsed]="!desktopSidebarOpen()" />
 </aside>

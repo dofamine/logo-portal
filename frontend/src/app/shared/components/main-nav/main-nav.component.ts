@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
   effect,
@@ -11,20 +12,20 @@ import { EUserRole } from '../../../core/models/user.model';
 import { UserService } from '../../../core/services/user.service';
 
 const workspaceLinks = [
-  { path: '/', label: 'Dashboard', icon: 'pi-home', adminOnly: false },
-  { path: '/users', label: 'Users', icon: 'pi-users', adminOnly: true },
-  { path: '/patients', label: 'Patients', icon: 'pi-heart', adminOnly: false },
-  { path: '/schools', label: 'Schools', icon: 'pi-building', adminOnly: false },
+  { path: '/', label: 'ui.dashboard', icon: 'pi-home', adminOnly: false },
+  { path: '/users', label: 'ui.users', icon: 'pi-users', adminOnly: true },
+  { path: '/patients', label: 'ui.patients', icon: 'pi-heart', adminOnly: false },
+  { path: '/schools', label: 'ui.schools', icon: 'pi-building', adminOnly: false },
 ];
 
 const documentsLinks = [
-  { path: '/documents/templates', label: 'Templates', icon: 'pi-file-word' },
-  { path: '/documents/variables', label: 'Variables', icon: 'pi-list' },
+  { path: '/documents/templates', label: 'ui.templates', icon: 'pi-file-word' },
+  { path: '/documents/variables', label: 'ui.variables', icon: 'pi-list' },
 ];
 
 @Component({
   selector: 'app-main-nav',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [TranslocoPipe, RouterLink, RouterLinkActive],
   templateUrl: './main-nav.component.html',
   styleUrl: './main-nav.component.css',
   host: { '(document:click)': 'closeMobileDocumentsOnOutsideClick($event)' },

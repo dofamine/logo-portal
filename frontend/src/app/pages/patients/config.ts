@@ -3,16 +3,16 @@ import { EActivity, EPatientStatus, ETreatment } from '@prisma-shared/enums';
 export const MAX_TREATMENT_GROUPS = 100;
 
 export const TREATMENT_LABELS = {
-  [ETreatment.logo]: 'Speech therapy',
-  [ETreatment.tnpm]: 'TNPM',
-  [ETreatment.psycotherapia]: 'Psychotherapy',
-  [ETreatment.tuttoraggio]: 'Tuttoraggio',
+  [ETreatment.logo]: 'ui.speechTherapy',
+  [ETreatment.tnpm]: 'ui.tnpm',
+  [ETreatment.psycotherapia]: 'ui.psychotherapy',
+  [ETreatment.tuttoraggio]: 'ui.tuttoraggio',
 } satisfies Record<ETreatment, string>;
 
 export const ACTIVITY_LABELS = {
-  [EActivity.student]: 'Student',
-  [EActivity.work]: 'Working',
-  [EActivity.none]: 'None',
+  [EActivity.student]: 'ui.student',
+  [EActivity.work]: 'ui.working',
+  [EActivity.none]: 'ui.none',
 } satisfies Record<EActivity, string>;
 
 export const TREATMENT_OPTIONS = Object.values(ETreatment).map((value) => ({
@@ -32,7 +32,7 @@ export const PATIENT_STATUS_SEVERITY = {
 } as const satisfies Record<EPatientStatus, string>;
 
 export const PATIENT_STATUS_OPTIONS = [
-  { label: 'Active', value: EPatientStatus.active },
-  { label: 'Pending', value: EPatientStatus.pending },
-  { label: 'Deactivated', value: EPatientStatus.deactivated },
+  { label: 'ui.active', value: EPatientStatus.active },
+  { label: 'ui.pending', value: EPatientStatus.pending },
+  { label: 'ui.deactivated', value: EPatientStatus.deactivated },
 ];

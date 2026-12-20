@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,6 +34,7 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
   selector: 'app-patient-personal',
   providers: [PatientFormService, UnsavedChangesService],
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     ScrollToInvalidDirective,
     InputTextModule,
@@ -93,7 +95,7 @@ export class PatientPersonalComponent implements OnInit, IUnsavedChangesPage {
           ? this.patients.createPatient(payload)
           : this.patients.updatePatient(id, payload),
       (patient) => this.form.reset(patient),
-      isNew ? 'Patient created.' : 'Patient changes saved.',
+      isNew ? 'ui.patientCreated' : 'ui.patientChangesSaved',
     );
 
     if (!result) return;

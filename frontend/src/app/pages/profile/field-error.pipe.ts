@@ -1,9 +1,12 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { ValidationErrors } from '@angular/forms';
+import { LanguageService } from '../../core/i18n/language.service';
 import { IProfileField } from './profile.model';
 
-@Pipe({ name: 'fieldError' })
+@Pipe({ name: 'fieldError', pure: false })
 export class FieldErrorPipe implements PipeTransform {
+  constructor(private readonly languageService: LanguageService) {}
+
   transform(
     errors: ValidationErrors | null,
     field: IProfileField,
@@ -12,23 +15,32 @@ export class FieldErrorPipe implements PipeTransform {
     if (!errors || !showError) return null;
 
     if (errors['date']) {
-      return 'Enter a valid birthday in DD-MM-YYYY format.';
+      return this.languageService.translate('ui.enterAValidBirthdayInDdMmYyyy');
     }
     if (errors['dateRange']) {
-      return `Enter a date between today and ${errors['dateRange'].maxYears} years ago.`;
+      return this.languageService.translate('ui.enterADateBetweenTodayAndYearsYears', {
+        years: errors['dateRange'].maxYears,
+      });
     }
 
+    const label = this.languageService.translate(field.label);
     if (errors['maxlength']) {
-      return `${field.label} must be ${errors['maxlength'].requiredLength} characters or fewer.`;
+      return this.languageService.translate('ui.fieldMustBeLimitCharactersOrFewer', {
+        field: label,
+        limit: errors['maxlength'].requiredLength,
+      });
     }
     if (errors['minlength']) {
-      return `${field.label} must be at least ${errors['minlength'].requiredLength} characters.`;
+      return this.languageService.translate('ui.fieldMustBeAtLeastLimitCharacters', {
+        field: label,
+        limit: errors['minlength'].requiredLength,
+      });
     }
     if (errors['pattern']) {
       return field.key === 'phoneNumber'
-        ? 'Select a country code and enter a local number using digits only.'
-        : `${field.label} must not contain digits.`;
+        ? this.languageService.translate('ui.selectACountryCodeAndEnterALocal')
+        : this.languageService.translate('ui.fieldMustNotContainDigits', { field: label });
     }
-    return `Enter a valid ${field.label.toLowerCase()}.`;
+    return this.languageService.translate('ui.enterAValidField', { field: label.toLowerCase() });
   }
 }

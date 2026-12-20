@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, output } from '@angular/core';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
@@ -8,7 +9,7 @@ export type TFileUploadStatus = 'uploaded' | 'failed';
 
 @Component({
   selector: 'app-document-file-picker',
-  imports: [BadgeModule, ButtonModule, FileUploadModule, MessageModule],
+  imports: [TranslocoPipe, BadgeModule, ButtonModule, FileUploadModule, MessageModule],
   templateUrl: './document-file-picker.component.html',
   styleUrl: './document-file-picker.component.css',
 })

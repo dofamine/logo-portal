@@ -1,16 +1,16 @@
 import { IProfileField } from './profile.model';
 
 export const PROFILE_FIELDS: IProfileField[] = [
-  { key: 'name', label: 'Name', type: 'text', maxLength: 100 },
-  { key: 'surname', label: 'Surname', type: 'text', maxLength: 100 },
-  { key: 'phoneNumber', label: 'Phone number', type: 'tel', maxLength: 16 },
+  { key: 'name', label: 'ui.name', type: 'text', maxLength: 100 },
+  { key: 'surname', label: 'ui.surname', type: 'text', maxLength: 100 },
+  { key: 'phoneNumber', label: 'ui.phoneNumber', type: 'tel', maxLength: 16 },
   {
     key: 'whatsappNumber',
-    label: 'WhatsApp number',
+    label: 'ui.whatsappNumber',
     type: 'tel',
     maxLength: 16,
   },
-  { key: 'birthday', label: 'Birthday', type: 'birthday', maxLength: 10 },
-  { key: 'profession', label: 'Profession', type: 'text', maxLength: 150 },
-  { key: 'aboutMe', label: 'About me', type: 'textarea', maxLength: 2000 },
+  { key: 'birthday', label: 'ui.birthday', type: 'birthday', maxLength: 10 },
+  { key: 'profession', label: 'ui.profession', type: 'text', maxLength: 150 },
+  { key: 'aboutMe', label: 'ui.aboutMe', type: 'textarea', maxLength: 2000 },
 ];

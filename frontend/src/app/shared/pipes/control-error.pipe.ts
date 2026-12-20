@@ -1,17 +1,26 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { ValidationErrors } from '@angular/forms';
+import { LanguageService } from '../../core/i18n/language.service';
 
-@Pipe({ name: 'controlError' })
+@Pipe({ name: 'controlError', pure: false })
 export class ControlErrorPipe implements PipeTransform {
+  constructor(private readonly languageService: LanguageService) {}
+
   transform(errors: ValidationErrors | null): string {
     if (!errors) return '';
-    if (errors['required']) return 'This field is required.';
-    if (errors['email']) return 'Enter a valid email address.';
-    if (errors['date']) return 'Enter a valid date in DD-MM-YYYY format.';
-    if (errors['dateRange'])
-      return `Enter a date between today and ${errors['dateRange'].maxYears} years ago.`;
-    if (errors['maxlength'])
-      return `Use no more than ${errors['maxlength'].requiredLength} characters.`;
-    return 'Enter a valid value.';
+    if (errors['required']) return this.languageService.translate('ui.thisFieldIsRequired');
+    if (errors['email']) return this.languageService.translate('ui.enterAValidEmailAddress');
+    if (errors['date']) return this.languageService.translate('ui.enterAValidDateInDdMmYyyy');
+    if (errors['dateRange']) {
+      return this.languageService.translate('ui.enterADateBetweenTodayAndYearsYears', {
+        years: errors['dateRange'].maxYears,
+      });
+    }
+    if (errors['maxlength']) {
+      return this.languageService.translate('ui.useNoMoreThanLimitCharacters', {
+        limit: errors['maxlength'].requiredLength,
+      });
+    }
+    return this.languageService.translate('ui.enterAValidValue');
   }
 }

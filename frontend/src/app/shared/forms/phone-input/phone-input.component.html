@@ -3,14 +3,14 @@
     (onBlur)="markTouched()"
     [filter]="true"
     [invalid]="invalid()"
-    [options]="countries()"
+    [options]="countries() | localizedCountries"
     [pt]="{ label: { style: { width: 'auto', flex: '0 0 auto', paddingInlineEnd: '0' } } }"
     [resetFilterOnHide]="true"
     appendTo="body"
-    ariaLabel="Phone country code"
+    [ariaLabel]="'ui.phoneCountryCode' | transloco"
     class="country-select"
     filterBy="name,code,dialCode"
-    filterPlaceholder="Search country or dialing code"
+    [filterPlaceholder]="'ui.searchCountryOrDialingCode' | transloco"
     formControlName="countryCode"
     optionDisabled="disabled"
     optionLabel="name"
@@ -26,7 +26,7 @@
       <span class="country-option">
         <span aria-hidden="true" class="country-flag">{{ country.flag }}</span>
         <span>{{ country.name }}</span>
-        <span class="dial-code">{{ country.dialCode || 'No calling code' }}</span>
+        <span class="dial-code">{{ country.dialCode || 'ui.noCallingCode' | transloco }}</span>
       </span>
     </ng-template>
   </p-select>
@@ -34,11 +34,11 @@
     (blur)="markTouched()"
     [attr.aria-describedby]="ariaDescribedBy()"
     [attr.aria-invalid]="invalid()"
-    [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel()"
+    [attr.aria-label]="ariaLabelledBy() ? null : (ariaLabel() | localizedMessage)"
     [attr.aria-labelledby]="ariaLabelledBy()"
     [id]="inputId()"
     [invalid]="invalid()"
-    [placeholder]="placeholder()"
+    [placeholder]="placeholder() | localizedMessage"
     autocomplete="tel-national"
     formControlName="nationalNumber"
     inputmode="tel"

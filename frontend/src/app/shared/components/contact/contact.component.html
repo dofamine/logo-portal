@@ -2,27 +2,27 @@
 <div class="contacts">
   @if (details.phoneNumber) {
     <a [href]="details.phoneNumber | telHref"
-      [attr.aria-label]="'Call ' + details.phoneNumber"
-      [title]="'Phone: ' + details.phoneNumber">
+      [attr.aria-label]="'ui.callNumber' | transloco: { number: details.phoneNumber }"
+      [title]="'ui.phoneNumber3' | transloco: { number: details.phoneNumber }">
       <i class="pi pi-phone" aria-hidden="true"></i>
     </a>
   }
   @if (details.email) {
     <a [href]="'mailto:' + details.email"
-      [attr.aria-label]="'Email ' + details.email"
+      [attr.aria-label]="'ui.emailAddress2' | transloco: { address: details.email }"
       [title]="'Email: ' + details.email">
       <i class="pi pi-envelope" aria-hidden="true"></i>
     </a>
   }
   @if (details.whatsappNumber) {
     <a [href]="details.whatsappNumber | whatsappNumber"
-      [attr.aria-label]="'Message ' + details.whatsappNumber + ' on WhatsApp'"
+      [attr.aria-label]="'ui.messageNumberOnWhatsapp' | transloco: { number: details.whatsappNumber }"
       [title]="'WhatsApp: ' + details.whatsappNumber"
       target="_blank" rel="noopener noreferrer">
       <i class="pi pi-whatsapp" aria-hidden="true"></i>
     </a>
   }
   @if (!details.phoneNumber && !details.email && !details.whatsappNumber) {
-    <span aria-label="No contacts available">—</span>
+    <span [attr.aria-label]="'ui.noContactsAvailable' | transloco">—</span>
   }
 </div>

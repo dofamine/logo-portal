@@ -1,6 +1,6 @@
 <form (ngSubmit)="$event.target === $event.currentTarget && save()" [formGroup]="form" appScrollToInvalid>
 <fieldset class="patient-tab-fields" [disabled]="patientForm.saving() || schoolBusy()" [appUnsavedChanges]="form.dirty">
-<p class="muted">Fields marked * are required.</p>
+<p class="muted">{{ 'ui.fieldsMarkedAreRequired' | transloco }}</p>
   @let controls = form.controls;
 
   <div class="patient-fields">
@@ -8,15 +8,15 @@
       @let activityError = (controls.activity.dirty || controls.activity.touched)
         ? (controls.activity.errors | controlError) : '';
 
-      <label for="patient-activity">Activity</label>
+      <label for="patient-activity">{{ 'ui.activity' | transloco }}</label>
       <p-select
-        [invalid]="!!activityError" [options]="activityOptions"
+        [invalid]="!!activityError" [options]="activityOptions | localizedLabels"
         appendTo="body"
         formControlName="activity"
         inputId="patient-activity"
         optionLabel="label"
         optionValue="value"
-        placeholder="Select an option"
+        [placeholder]="'ui.selectAnOption' | transloco"
       />
       @if (activityError) {
         <small class="field-error" id="patient-error-activity" role="alert">{{ activityError }}</small>
@@ -29,7 +29,7 @@
           @let classError = (student.class.dirty || student.class.touched)
             ? (student.class.errors | controlError) : '';
 
-          <label for="patient-class">Class *</label>
+          <label for="patient-class">{{ 'ui.class' | transloco }}</label>
           <input [invalid]="!!classError" formControlName="class"
                  id="patient-class" pInputText
                  required
@@ -43,7 +43,7 @@
           @let sectionError = (student.section.dirty || student.section.touched)
             ? (student.section.errors | controlError) : '';
 
-          <label for="patient-section">Section</label>
+          <label for="patient-section">{{ 'ui.section' | transloco }}</label>
           <input [invalid]="!!sectionError" formControlName="section"
                  id="patient-section" pInputText
                  type="text"
@@ -57,7 +57,7 @@
           @let classDateError = (classDate.dirty || classDate.touched || classDate.value)
             ? (classDate.errors | controlError) : '';
 
-          <label for="patient-classDate">Class date *</label>
+          <label for="patient-classDate">{{ 'ui.classDate' | transloco }}</label>
           <app-date-input [invalid]="!!classDateError"
                           autocomplete="off"
                           formControlName="classDate"
@@ -73,7 +73,7 @@
         @let professionError = (controls.profession.dirty || controls.profession.touched)
           ? (controls.profession.errors | controlError) : '';
 
-        <label for="patient-profession">Profession</label>
+        <label for="patient-profession">{{ 'ui.profession' | transloco }}</label>
         <input [invalid]="!!professionError" formControlName="profession"
                id="patient-profession" pInputText
                type="text"

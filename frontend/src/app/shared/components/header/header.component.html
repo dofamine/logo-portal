@@ -1,21 +1,38 @@
 <header class="site-header">
-  <a aria-label="Logopedia Portal home" class="brand" routerLink="/"
-    ><span aria-hidden="true" class="brand-mark">L</span> Logopedia Portal</a
+  <a [attr.aria-label]="'ui.logopediaPortalHome' | transloco" class="brand" routerLink="/"
+  ><span aria-hidden="true" class="brand-mark">L</span> Logopedia Portal</a
   >
   <div class="header-actions">
     <p-button
       (onClick)="theme.toggleTheme()"
-      [ariaLabel]="
-        theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'
-      "
+      [ariaLabel]="(theme.dark() ? 'ui.switchToLightTheme' : 'ui.switchToDarkTheme') | transloco"
       [icon]="theme.dark() ? 'pi pi-sun' : 'pi pi-moon'"
       [rounded]="true"
       [text]="true"
-      [title]="theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      [title]="(theme.dark() ? 'ui.switchToLightTheme' : 'ui.switchToDarkTheme') | transloco"
       severity="secondary"
     />
     @if (!userService.currentUser()) {
-      <span class="header-caption">Your team. One workspace.</span>
+      <span class="header-caption">{{ 'ui.yourTeamOneWorkspace' | transloco }}</span>
+    }
+    <select
+      #languageSelect
+      (change)="changeLanguage(languageSelect)"
+      [attr.aria-label]="'ui.language' | transloco"
+      [disabled]="languageService.switching()"
+      [value]="languageService.language()"
+      class="language-select"
+    >
+      <option aria-label="English" lang="en" value="en">🇬🇧 EN</option>
+      <option aria-label="Italiano" lang="it" value="it">🇮🇹 IT</option>
+    </select>
+    @if (userService.currentUser()) {
+      @defer (on immediate) {
+        <app-user-menu />
+      }
+    }
+    @if (languageService.loadFailed()) {
+      <span class="language-error" role="alert">{{ 'ui.languageLoadFailed' | transloco }}</span>
     }
   </div>
 </header>

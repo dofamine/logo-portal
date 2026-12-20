@@ -6,11 +6,15 @@
   [accept]="accept()"
   [attr.data-invalid-field]="invalid() ? '' : null"
   [disabled]="disabled()"
+  [invalidFileSizeMessageSummary]="'ui.0InvalidFileSize' | transloco"
+  [invalidFileSizeMessageDetail]="'ui.maximumUploadSizeIs0' | transloco"
+  [invalidFileTypeMessageSummary]="'ui.0InvalidFileType' | transloco"
+  [invalidFileTypeMessageDetail]="'ui.allowedFileTypes0' | transloco"
   [maxFileSize]="50 * 1024 * 1024"
   [multiple]="multiple()"
   [showCancelButton]="!disabled()"
   [showUploadButton]="false"
-  cancelLabel="Clear files"
+  [cancelLabel]="'ui.clearFiles' | transloco"
   mode="advanced"
 >
   <ng-template #content let-files let-messages="messages" let-remove="removeFileCallback">
@@ -22,22 +26,22 @@
       <div class="queued-file">
         <span class="queued-filename">{{ file.name }}</span>
         @if (status === 'uploaded') {
-          <p-badge severity="success" value="Uploaded" />
+          <p-badge severity="success" [value]="'ui.uploaded' | transloco" />
         } @else if (status === 'failed') {
-          <p-badge severity="danger" value="Failed" />
-          <p-button (onClick)="retry.emit(file)" [ariaLabel]="'Retry ' + file.name"
+          <p-badge severity="danger" [value]="'ui.failed' | transloco" />
+          <p-button (onClick)="retry.emit(file)" [ariaLabel]="'ui.retryName' | transloco: { name: file.name }"
                     [disabled]="disabled()"
                     [text]="true" icon="pi pi-refresh" type="button" />
         } @else if (uploadStates()) {
-          <p-badge severity="warn" value="Pending" />
+          <p-badge severity="warn" [value]="'ui.pending' | transloco" />
         }
         @if (!disabled() && status !== 'uploaded') {
-          <p-button (onClick)="remove($event, index)" [ariaLabel]="'Remove ' + file.name" [text]="true"
+          <p-button (onClick)="remove($event, index)" [ariaLabel]="'ui.removeName' | transloco: { name: file.name }" [text]="true"
                     icon="pi pi-times" type="button" />
         }
       </div>
     } @empty {
-      <p>{{ hint() }}</p>
+      <p>{{ hint() | transloco }}</p>
     }
   </ng-template>
 </p-fileupload>

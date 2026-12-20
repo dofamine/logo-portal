@@ -1,22 +1,22 @@
 <app-row-actions-menu
-  [label]="'Actions for ' + name()"
+  [label]="'ui.actionsForName' | transloco: { name: name() }"
   [items]="items()"
   [disabled]="disabled()"
 />
 @if (dialog(); as details) {
   <p-dialog
     (visibleChange)="!$event && selected.set(null)"
-    [header]="details.title"
+    [header]="details.title | transloco"
     [modal]="true"
     [style]="{ width: '440px', maxWidth: '95vw' }"
     [visible]="true"
     appendTo="body"
   >
     <p class="dialog-description">{{ name() }}</p>
-    <p>{{ details.message }}</p>
+    <p>{{ details.message | transloco }}</p>
     <div class="dialog-actions">
-      <p-button (onClick)="selected.set(null)" [text]="true" label="Cancel" severity="secondary" />
-      <p-button (onClick)="confirm()" [disabled]="disabled()" [label]="details.label"
+      <p-button (onClick)="selected.set(null)" [text]="true" [label]="'ui.cancel' | transloco" severity="secondary" />
+      <p-button (onClick)="confirm()" [disabled]="disabled()" [label]="details.label | transloco"
         [severity]="selected() === 'deletePatient' ? 'danger' : 'primary'" />
     </div>
   </p-dialog>

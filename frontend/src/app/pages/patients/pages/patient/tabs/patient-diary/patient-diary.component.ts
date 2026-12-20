@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
 import {
   Component,
   DestroyRef,
@@ -33,8 +34,9 @@ import { VirtualScrollDirective } from './virtual-scroll.directive';
   selector: 'app-patient-diary',
   providers: [UnsavedChangesService],
   imports: [
+    TranslocoPipe,
     ButtonModule,
-    DatePipe,
+    LocalizedDatePipe,
     PanelModule,
     PatientNoteDialogComponent,
     UnsavedChangesDirective,
@@ -131,12 +133,12 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     if (dialog.mode === 'create') {
       await this.saveNoteChange(
         () => this.patientNoteService.createNote(id, payload),
-        'Note created.',
+        'ui.noteCreated',
       );
     } else if (this.canManageNote(dialog.note)) {
       await this.saveNoteChange(
         () => this.patientNoteService.updateNote(id, dialog.note.id, payload),
-        'Note updated.',
+        'ui.noteUpdated',
       );
     }
   }
@@ -148,7 +150,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     const id = patientId(this.route.snapshot);
     await this.saveNoteChange(
       () => this.patientNoteService.deleteNote(id, dialog.note.id),
-      'Note deleted.',
+      'ui.noteDeleted',
     );
   }
 

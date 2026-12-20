@@ -1,13 +1,14 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-patient-tab-save',
-  imports: [ButtonModule],
+  imports: [ButtonModule, TranslocoPipe],
   template: `
     <p-button
       [disabled]="saving() || disabled()"
-      [label]="label()"
+      [label]="label() | transloco"
       [loading]="saving()"
       icon="pi pi-save"
       type="submit"
@@ -22,7 +23,7 @@ import { ButtonModule } from 'primeng/button';
   `,
 })
 export class PatientTabSaveComponent {
-  readonly label = input('Save changes');
+  readonly label = input('ui.saveChanges');
   readonly saving = input.required<boolean>();
   readonly disabled = input(false);
 }

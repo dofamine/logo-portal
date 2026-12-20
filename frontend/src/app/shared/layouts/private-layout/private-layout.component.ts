@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   Component,
@@ -15,13 +16,12 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 import { MainNavComponent } from '../../components/main-nav/main-nav.component';
-import { UserMenuComponent } from '../../components/user-menu/user-menu.component';
 
 const mobileNavigationQuery = '(width < 1024px)';
 
 @Component({
   selector: 'app-private-layout',
-  imports: [RouterOutlet, MainNavComponent, UserMenuComponent],
+  imports: [TranslocoPipe, RouterOutlet, MainNavComponent],
   templateUrl: './private-layout.component.html',
   styleUrl: './private-layout.component.css',
   host: {
@@ -36,15 +36,11 @@ export class PrivateLayoutComponent {
     'closed',
   );
   protected readonly desktopSidebarOpen = computed(
-    () =>
-      !this.mobileNavigation() &&
-      (this.sidebarInteraction() !== 'closed' ||
-        !!this.accountMenu()?.menuOpen()),
+    () => !this.mobileNavigation() && this.sidebarInteraction() !== 'closed',
   );
   private readonly workspaceNav =
     viewChild<ElementRef<HTMLElement>>('workspaceNav');
   private readonly mainNav = viewChild(MainNavComponent);
-  private readonly accountMenu = viewChild(UserMenuComponent);
 
   constructor(
     private readonly breakpointObserver: BreakpointObserver,
@@ -79,7 +75,7 @@ export class PrivateLayoutComponent {
   }
 
   protected closeSidebarOnEscape(): void {
-    if (this.desktopSidebarOpen() && !this.accountMenu()?.menuOpen()) {
+    if (this.desktopSidebarOpen()) {
       this.closeNavigation();
     }
   }
@@ -87,7 +83,6 @@ export class PrivateLayoutComponent {
   protected closeNavigation(restoreFocus = true): void {
     const sidebarWasOpen = this.desktopSidebarOpen();
     this.sidebarInteraction.set('closed');
-    this.accountMenu()?.closeMenu();
     this.mainNav()?.closeMobileDocuments();
 
     if (restoreFocus && sidebarWasOpen) {

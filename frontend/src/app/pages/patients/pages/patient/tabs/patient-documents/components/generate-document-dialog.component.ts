@@ -1,3 +1,5 @@
+import { LocalizedMessagePipe } from '../../../../../../../core/i18n/localized-message.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, output, signal, type OnInit } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -20,6 +22,8 @@ interface ITemplateDocumentOption {
 @Component({
   selector: 'app-generate-document-dialog',
   imports: [
+    LocalizedMessagePipe,
+    TranslocoPipe,
     ButtonModule,
     DialogModule,
     ReactiveFormsModule,

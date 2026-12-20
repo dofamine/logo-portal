@@ -1,5 +1,5 @@
 <section aria-labelledby="patient-treatments-title">
-  <h3 id="patient-treatments-title">Treatments</h3>
+  <h3 id="patient-treatments-title">{{ 'ui.treatments' | transloco }}</h3>
 
   @for (group of treatments().controls; track group; let index = $index) {
     @let types = group.controls.types;
@@ -9,19 +9,19 @@
       frequency.invalid && (frequency.dirty || frequency.touched);
 
     <fieldset [formGroup]="group" class="treatment-group">
-      <legend class="sr-only">Treatment group {{ index + 1 }}</legend>
+      <legend class="sr-only">{{ 'ui.treatmentGroupNumber' | transloco: { number: index + 1 } }}</legend>
       <div class="treatment-field">
-        <label [for]="'patient-treatment-' + index">Treatment</label>
+        <label [for]="'patient-treatment-' + index">{{ 'ui.treatment' | transloco }}</label>
         <p-multiselect
           [inputId]="'patient-treatment-' + index"
           [invalid]="typesInvalid"
-          [options]="options"
+          [options]="options | localizedLabels"
           [showHeader]="false"
           appendTo="body"
           formControlName="types"
           optionLabel="label"
           optionValue="value"
-          placeholder="Select treatments" />
+          [placeholder]="'ui.selectTreatments' | transloco" />
         @if (typesInvalid) {
           <small class="field-error" role="alert">{{
               types.errors | controlError
@@ -29,7 +29,7 @@
         }
       </div>
       <div class="treatment-field">
-        <label [for]="'patient-frequency-' + index">Frequency</label>
+        <label [for]="'patient-frequency-' + index">{{ 'ui.frequency' | transloco }}</label>
         <input
           [attr.aria-describedby]="
             frequencyInvalid ? 'patient-frequency-error-' + index : null
@@ -53,7 +53,7 @@
       </div>
       <p-button
         (onClick)="remove.emit(index)"
-        [ariaLabel]="'Remove treatment group ' + (index + 1)"
+        [ariaLabel]="'ui.removeTreatmentGroupNumber' | transloco: { number: index + 1 }"
         [disabled]="treatments().disabled"
         [text]="true"
         icon="pi pi-trash"
@@ -65,8 +65,7 @@
 
   @if (treatments().errors?.['duplicateTreatment']) {
     <p class="field-error" role="alert" data-invalid-field tabindex="-1">
-      Each treatment group must have a unique combination of treatments and
-      frequency.
+      {{ 'ui.duplicateTreatmentGroup' | transloco }}
     </p>
   }
 
@@ -75,7 +74,7 @@
     [disabled]="treatments().disabled || treatments().length >= maxGroups"
     [outlined]="true"
     icon="pi pi-plus"
-    label="Add treatment"
+    [label]="'ui.addTreatment' | transloco"
     severity="secondary"
     type="button"
   />

@@ -1,12 +1,12 @@
 <form (ngSubmit)="save()" [formGroup]="form" appScrollToInvalid>
 <fieldset class="patient-tab-fields" [disabled]="patientForm.saving()" [appUnsavedChanges]="form.dirty">
-<p class="muted">Optional information</p>
+<p class="muted">{{ 'ui.optionalInformation' | transloco }}</p>
   @let controls = form.controls;
   <div class="patient-fields">
     <div class="patient-field">
       @let diagnosisError = (controls.diagnosis.dirty || controls.diagnosis.touched)
         ? (controls.diagnosis.errors | controlError) : '';
-      <label for="patient-diagnosis">Diagnosis</label>
+      <label for="patient-diagnosis">{{ 'ui.diagnosis' | transloco }}</label>
       <textarea [invalid]="!!diagnosisError"
                 formControlName="diagnosis" id="patient-diagnosis"
                 pTextarea
@@ -20,7 +20,7 @@
       @let diagnosisDate = controls.diagnosisDate;
       @let diagnosisDateError = (diagnosisDate.dirty || diagnosisDate.touched || diagnosisDate.value)
         ? (diagnosisDate.errors | controlError) : '';
-      <label for="patient-diagnosisDate">Diagnosis date</label>
+      <label for="patient-diagnosisDate">{{ 'ui.diagnosisDate' | transloco }}</label>
       <app-date-input [invalid]="!!diagnosisDateError"
                       autocomplete="off"
                       formControlName="diagnosisDate"
@@ -39,7 +39,7 @@
   <div class="patient-field treatment-notes">
     @let treatmentNotesError = (controls.treatmentNotes.dirty || controls.treatmentNotes.touched)
       ? (controls.treatmentNotes.errors | controlError) : '';
-    <label for="patient-treatmentNotes">Treatment notes</label>
+    <label for="patient-treatmentNotes">{{ 'ui.treatmentNotes' | transloco }}</label>
     <textarea [invalid]="!!treatmentNotesError"
               formControlName="treatmentNotes" id="patient-treatmentNotes"
               pTextarea

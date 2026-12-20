@@ -1,16 +1,15 @@
 <p>
-  Your changes have not been saved. Stay to keep editing or discard them and
-  leave.
+  {{ 'ui.yourChangesHaveNotBeenSavedStayTo' | transloco }}
 </p>
 <div class="dialog-actions">
   <p-button
     (onClick)="dialog.close(false)"
-    label="Stay"
+    [label]="'ui.stay' | transloco"
     severity="secondary"
   />
   <p-button
     (onClick)="dialog.close(true)"
-    label="Discard changes"
+    [label]="'ui.discardChanges' | transloco"
     severity="danger"
   />
 </div>

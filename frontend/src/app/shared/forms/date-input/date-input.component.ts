@@ -1,3 +1,4 @@
+import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe';
 import { Component, forwardRef, input } from '@angular/core';
 import {
   ControlValueAccessor,
@@ -10,7 +11,7 @@ import { InputTextModule } from 'primeng/inputtext';
 
 @Component({
   selector: 'app-date-input',
-  imports: [ReactiveFormsModule, InputMaskDirective, InputTextModule],
+  imports: [LocalizedMessagePipe, ReactiveFormsModule, InputMaskDirective, InputTextModule],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -24,9 +25,9 @@ import { InputTextModule } from 'primeng/inputtext';
 export class DateInputComponent implements ControlValueAccessor {
   private static nextId = 0;
   readonly inputId = input(`date-input-${DateInputComponent.nextId++}`);
-  readonly placeholder = input('DD-MM-YYYY');
+  readonly placeholder = input('ui.ddMmYyyy');
   readonly autocomplete = input('off');
-  readonly ariaLabel = input('Date');
+  readonly ariaLabel = input('ui.date');
   readonly ariaLabelledBy = input<string | null>(null);
   readonly ariaDescribedBy = input<string | null>(null);
   readonly invalid = input(false);

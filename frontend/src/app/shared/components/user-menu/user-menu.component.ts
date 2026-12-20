@@ -1,5 +1,7 @@
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalizedLabelsPipe } from '../../../core/i18n/localized-labels.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
-import { Component, computed, input, signal, viewChild } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import type { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
@@ -9,15 +11,13 @@ import { errorMessage } from '../../../core/utils/error-message';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [Menu],
+  imports: [TranslocoPipe, LocalizedLabelsPipe, Menu],
   templateUrl: './user-menu.component.html',
   styleUrl: './user-menu.component.css',
 })
 export class UserMenuComponent {
-  // Sidebar presentation and menu visibility.
-  readonly collapsed = input(false);
-  readonly menuOpen = signal(false);
-  private readonly accountMenu = viewChild(Menu);
+  // Menu visibility.
+  protected readonly menuOpen = signal(false);
 
   // Account information and actions.
   protected readonly accountInitials = computed(() =>
@@ -26,20 +26,20 @@ export class UserMenuComponent {
   readonly loading = signal(false);
   readonly menu = computed<MenuItem[]>(() => [
     {
-      label: 'My profile',
+      label: 'ui.myProfile',
       icon: 'pi pi-user',
       routerLink: ['/profile', this.users.currentUser()?.id],
       disabled: this.loading(),
     },
     { separator: true },
     {
-      label: 'Log out',
+      label: 'ui.logOut',
       icon: 'pi pi-sign-out',
       command: () => void this.logout(),
       disabled: this.loading(),
     },
     {
-      label: 'Log out from everywhere',
+      label: 'ui.logOutFromEverywhere',
       icon: 'pi pi-desktop',
       command: () => void this.logout(true),
       disabled: this.loading(),
@@ -52,11 +52,6 @@ export class UserMenuComponent {
     private readonly auth: AuthService,
     private readonly router: Router,
   ) {}
-
-  closeMenu(): void {
-    this.accountMenu()?.hide();
-    this.menuOpen.set(false);
-  }
 
   private getAccountInitials(): string {
     const user = this.users.currentUser();

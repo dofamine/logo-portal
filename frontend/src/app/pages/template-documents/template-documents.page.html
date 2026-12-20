@@ -1,6 +1,6 @@
 <section aria-labelledby="template-documents-title" class="list-panel">
   <header class="table-heading">
-    <h1 id="template-documents-title">Template Documents</h1>
+    <h1 id="template-documents-title">{{ 'ui.templateDocuments' | transloco }}</h1>
   </header>
 
   <div class="list-toolbar">
@@ -9,21 +9,21 @@
       <input
         (input)="table.filterGlobal(search.value.trim(), 'contains')"
         [formControl]="search"
-        aria-label="Search by filename or display name"
-        placeholder="Search by filename or display name"
+        [attr.aria-label]="'ui.searchByFilenameOrDisplayName' | transloco"
+        [placeholder]="'ui.searchByFilenameOrDisplayName' | transloco"
         pInputText
         type="search"
       />
     </label>
     <p-button
       (onClick)="search.reset(); table.clear()"
-      [outlined]="true" icon="pi pi-filter-slash" label="Clear filters"
+      [outlined]="true" icon="pi pi-filter-slash" [label]="'ui.clearFilters' | transloco"
     />
     @if (canManageTemplateDocuments()) {
       <p-button
         (onClick)="uploadDialogVisible.set(true)"
         [disabled]="uploadingTemplateDocument()"
-        icon="pi pi-upload" label="Upload template"
+        icon="pi pi-upload" [label]="'ui.uploadTemplate' | transloco"
       />
     }
   </div>
@@ -42,18 +42,18 @@
       <ng-template #header>
         <tr>
           <th pSortableColumn="originalFileName" scope="col">
-            Filename <p-sortIcon field="originalFileName" />
+            {{ 'ui.filename' | transloco }} <p-sortIcon field="originalFileName" />
           </th>
           <th pSortableColumn="displayName" scope="col">
-            Display name <p-sortIcon field="displayName" />
+            {{ 'ui.displayName' | transloco }} <p-sortIcon field="displayName" />
           </th>
           <th pSortableColumn="uploader" scope="col">
-            Uploaded by <p-sortIcon field="uploader" />
+            {{ 'ui.uploadedBy' | transloco }} <p-sortIcon field="uploader" />
           </th>
           <th pSortableColumn="createdAt" scope="col">
-            Uploaded at <p-sortIcon field="createdAt" />
+            {{ 'ui.uploadedAt' | transloco }} <p-sortIcon field="createdAt" />
           </th>
-          <th scope="col">Actions</th>
+          <th scope="col">{{ 'ui.actions' | transloco }}</th>
         </tr>
       </ng-template>
 
@@ -75,14 +75,14 @@
           </td>
           <td class="document-name">{{ document.displayName || '—' }}</td>
           <td>{{ document.uploader || '—' }}</td>
-          <td class="document-detail">{{ document.createdAt | date: 'medium' }}</td>
+          <td class="document-detail">{{ document.createdAt | localizedDate: 'medium' }}</td>
           <td>
             <div class="document-actions">
               <a
-                [attr.aria-label]="'Download ' + document.originalFileName"
+                [attr.aria-label]="'ui.downloadName' | transloco: { name: document.originalFileName }"
                 [href]="document.downloadUrl"
                 [text]="true"
-                download pButton title="Download"
+                download pButton [title]="'ui.download' | transloco"
               >
                 <i aria-hidden="true" class="pi pi-download"></i>
               </a>
@@ -90,9 +90,9 @@
                 <p-button
                   (onClick)="selectedTemplateDocument.set(document)"
                   [disabled]="deletingTemplateDocument()"
-                  [ariaLabel]="'Delete ' + document.originalFileName"
+                  [ariaLabel]="'ui.deleteName' | transloco: { name: document.originalFileName }"
                   [text]="true"
-                  icon="pi pi-trash" severity="danger" title="Delete"
+                  icon="pi pi-trash" severity="danger" [title]="'ui.delete' | transloco"
                 />
               }
             </div>
@@ -106,12 +106,12 @@
             @if (templateDocumentsLoadFailed()) {
               <app-table-load-error
                 (retry)="loadTemplateDocuments()"
-                message="Template documents could not be loaded."
+                [message]="'ui.templateDocumentsCouldNotBeLoaded'"
               />
             } @else if (loadingTemplateDocuments()) {
-              Loading template documents…
+              {{ 'ui.loadingTemplateDocuments' | transloco }}
             } @else {
-              No template documents found.
+              {{ 'ui.noTemplateDocumentsFound' | transloco }}
             }
           </td>
         </tr>
@@ -135,10 +135,10 @@
     [modal]="true"
     [style]="{ width: '28rem', maxWidth: '95vw' }"
     [visible]="true"
-    header="Delete template"
+    [header]="'ui.deleteTemplate' | transloco"
   >
     <p class="document-name">
-      Permanently delete <strong>{{ document.originalFileName }}</strong
+      {{ 'ui.permanentlyDelete' | transloco }} <strong>{{ document.originalFileName }}</strong
       >?
     </p>
     <ng-template #footer>
@@ -146,12 +146,12 @@
         (onClick)="selectedTemplateDocument.set(null)"
         [disabled]="deletingTemplateDocument()"
         [text]="true"
-        label="Cancel"
+        [label]="'ui.cancel' | transloco"
       />
       <p-button
         (onClick)="deleteTemplateDocument()"
         [loading]="deletingTemplateDocument()"
-        label="Delete template"
+        [label]="'ui.deleteTemplate' | transloco"
         severity="danger"
       />
     </ng-template>

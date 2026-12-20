@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { formatDate } from '@angular/common';
 import { Component, computed, input, OnInit, output } from '@angular/core';
 import {
@@ -22,6 +23,7 @@ import { ScrollToInvalidDirective } from '../../../../../../../shared/directives
 @Component({
   selector: 'app-patient-note-dialog',
   imports: [
+    TranslocoPipe,
     ButtonModule,
     DialogModule,
     InputTextModule,
@@ -67,11 +69,11 @@ export class PatientNoteDialogComponent implements OnInit {
   private getDialogTitle(): string {
     switch (this.state().mode) {
       case 'create':
-        return 'Create note';
+        return 'ui.createNote';
       case 'edit':
-        return 'Edit note';
+        return 'ui.editNote';
       case 'delete':
-        return 'Delete note?';
+        return 'ui.deleteNote';
     }
   }
 
