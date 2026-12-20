@@ -1,11 +1,9 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import * as argon2 from 'argon2';
 import { PrismaClient } from '../../../generated/prisma/client.js';
 
 async function createAdministrator(
   prisma: PrismaClient,
   email: string,
-  password: string,
 ): Promise<boolean> {
   const existingUser = await prisma.user.findFirst({
     where: { email: { equals: email, mode: 'insensitive' } },
@@ -13,23 +11,15 @@ async function createAdministrator(
   });
   if (existingUser) return false;
 
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
   const { count } = await prisma.user.createMany({
-    data: { email, name: 'Local Admin', password: passwordHash, role: 'admin' },
+    data: { email, name: 'Local Admin', password: '', role: 'admin' },
     skipDuplicates: true,
   });
   return count === 1;
 }
 
 async function runSeed(): Promise<void> {
-  const email = 'admin@admin.admin';
-  const password = '123123qwe';
+  const email = 'pryatko.oleg@gmail.com';
 
   const connectionString = process.env.POSTGRESS_DB_URL;
   if (!connectionString) throw new Error('POSTGRESS_DB_URL is required');
@@ -37,8 +27,10 @@ async function runSeed(): Promise<void> {
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
   });
+
   try {
-    const created = await createAdministrator(prisma, email, password);
+    const created = await createAdministrator(prisma, email);
+
     console.log(
       created
         ? 'Administrator seed: created'

@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+// @ts-ignore
 import type { App } from 'supertest/types';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import { AuthGuard } from '../../core/guards/auth/auth.guard.js';
