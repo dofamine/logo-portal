@@ -45,7 +45,7 @@ jobs:
           push: true
           tags: |
             ghcr.io/dofamine/logo-portal:production
-            ghcr.io/dofamine/nest:${{ github.sha }}
+            ghcr.io/dofamine/logo-portal:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

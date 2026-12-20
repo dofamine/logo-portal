@@ -1,4 +1,13 @@
+
 {$API_DOMAIN} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+            disable_tlsalpn_challenge
+        }
+    }
+
     encode gzip zstd
 
     @backend path /api /api/* /health
