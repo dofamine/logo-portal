@@ -26,10 +26,15 @@
   color: var(--portal-muted);
 }
 
-.main-nav :is(a:hover, summary:hover, a.active),
-.active-group:not([open]) summary,
+.main-nav :is(a:hover, summary:hover, a.active, .active-group:not([open]) summary),
 .collapsed .active-group summary {
-  background: var(--portal-surface-raised);
+  background: var(--portal-accent-background);
+  color: var(--p-primary-color);
+}
+
+.main-nav :is(a:hover, summary:hover, a.active, .active-group:not([open]) summary) .pi,
+.collapsed .active-group summary .pi {
+  color: inherit;
 }
 
 .main-nav :is(a, summary):focus-visible {

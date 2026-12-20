@@ -20,9 +20,9 @@
   cursor: pointer;
 }
 
-.account-trigger:hover,
-.account-trigger[aria-expanded='true'] {
-  background: var(--portal-surface-raised);
+.account-trigger:is(:hover, [aria-expanded='true']) {
+  background: var(--portal-accent-background);
+  color: var(--p-primary-color);
 }
 
 .account-trigger:focus-visible {
@@ -56,4 +56,8 @@
 .account-trigger .pi {
   color: var(--portal-muted);
   font-size: 0.75em;
+}
+
+.account-trigger:is(:hover, [aria-expanded='true']) :is(.account-avatar, .pi) {
+  color: inherit;
 }
