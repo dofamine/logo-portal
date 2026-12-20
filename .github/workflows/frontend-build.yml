@@ -100,3 +100,32 @@ jobs:
         run: |
           docker push ghcr.io/dofamine/logo-portal-frontend:production
           docker push "ghcr.io/dofamine/logo-portal-frontend:${GITHUB_SHA}"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    if: ${{ vars.FRONTEND_DEPLOY_ENABLED == 'true' }}
+
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Deploy frontend to OVHcloud
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh \
+            -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            "$VPS_USER@$VPS_HOST" \
+            'sudo -n /usr/local/bin/deploy-frontend'

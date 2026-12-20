@@ -17,7 +17,8 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL}
 
   caddy:
-    image: caddy:2-alpine
+    image: ghcr.io/dofamine/logo-portal-frontend:production
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       app:
