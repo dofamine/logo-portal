@@ -179,51 +179,18 @@ separately using the Angular setup above. For patient file storage, set `AWS_REG
 `S3_PATIENT_FILES_BUCKET` and AWS credentials in the Compose environment. Set
 `S3_PATIENT_FILES_PREFIX` to override the default object prefix.
 
-To provision an administrator, put `NESTJS_SEED_ADMIN_EMAIL` and
-`SEED_ADMIN_EMAIL` in the private `.env.compose.seed` file. The password
-must be 16 to 255 characters. This command generates credentials for local use
-and preserves any existing file.
-
-```bash
-(umask 077; set -C; suffix=$(openssl rand -hex 6) &&
-  password=$(openssl rand -hex 32) &&
-  printf 'SEED_ADMIN_EMAIL=local-admin-%s@example.invalid\SEED_ADMIN_PASSWORD=%s\n' \
-    "$suffix" "$password" > .env.compose.seed)
-```
-
 Start the stack with one command. Run the same command after pulling new changes.
 
 ```bash
 docker compose --env-file .env.compose up -d --build
 ```
 
-Compose waits for PostgreSQL and applies pending migrations to `db:5432/nestjs`.
-The one-off `seed` service then uses the API image to provision the configured
-administrator. The API starts after both steps succeed. Whenever Compose runs
-the seed service, including in `production`, a new email creates an administrator
-even if the database already contains users. Seed skips the operation if both
-credentials are absent or the email already belongs to a user. An existing
-user keeps their password and role. Inspect the migration and seed status with
-`docker compose --env-file .env.compose logs migrate seed`.
+Compose waits for PostgreSQL and applies pending migrations to `db:5432/portal`
+before starting the API. Inspect the migration logs with
+`docker compose --env-file .env.compose logs migrate`.
 
-After seed creates the account, sign in on the Angular login page (by default
-`http://localhost:4200/login`) using the credentials in `.env.compose.seed`.
-Seed creates the account directly without an invitation or email. Save the
-credentials in a password manager before removing the optional file. To also
-clear its environment from the finished seed container, run
-`docker compose --env-file .env.compose rm -f seed` after provisioning succeeds.
-
-To run seed manually against the running, migrated Compose database, configure
-`.env.compose.seed` and run the following. Build the image first when the seed code
-has changed. Building the image leaves running services in place.
-
-```bash
-docker compose --env-file .env.compose build app
-docker compose --env-file .env.compose run --rm --no-deps seed
-```
-
-Outside Compose, set the same two administrator variables in the environment,
-configure `POSTGRESS_DB_URL`, apply migrations, and run
+To run the administrator seed from a local checkout, configure
+`POSTGRESS_DB_URL`, apply migrations, and run
 `npx prisma db seed --config prisma7.config.ts`.
 
 Keep the same password when reusing the `postgres-data` volume.

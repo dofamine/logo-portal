@@ -8,9 +8,3 @@
   color: var(--portal-muted);
   white-space: nowrap;
 }
-
-.document-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}

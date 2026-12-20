@@ -188,7 +188,6 @@ model PatientFile {
   id String @id @default(cuid())
 
   objectKey        String  @unique @map("object_key")
-  objectVersionId  String? @map("object_version_id")
   originalFileName String  @map("original_file_name")
   contentType      String  @map("content_type")
   sizeBytes        BigInt  @map("size_bytes")
@@ -210,6 +209,12 @@ model PatientFile {
   @@index([patientId, createdAt])
   @@index([uploadedById])
   @@map("patient_file")
+}
+
+model PatientFileObjectCleanup {
+  objectKey String @id @map("object_key")
+
+  @@map("patient_file_object_cleanup")
 }
 
 model TemplateDocument {
@@ -304,7 +309,6 @@ model PatientFileModification {
   actorId   String?     @map("actor_id")
   createdAt DateTime    @default(now()) @map("created_at")
   name      String
-  versionId String?     @map("version_id")
 
   @@index([fileId, id])
   @@map("patient_file_modification")

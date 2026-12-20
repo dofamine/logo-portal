@@ -4,7 +4,6 @@ import { Component, computed, OnInit, signal } from '@angular/core';
 import { DocumentSizePipe } from '../../../../../../shared/pipes/document-size.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import type { MenuItem } from 'primeng/api';
 import { TableLoadErrorComponent } from '../../../../../../shared/components/table-load-error/table-load-error.component';
 import { DocumentPreviewService } from '../../../../../../shared/components/document-preview/document-preview.service';
 import type { TFileUploadStatus } from '../../../../../../shared/components/document-file-picker/document-file-picker.component';
@@ -15,10 +14,8 @@ import type { IDocument } from '../../../../../../core/models/document.model';
 import { DocumentService } from '../../../../../../core/services/document.service';
 import { NotificationService } from '../../../../../../core/services/notification.service';
 import { errorMessage } from '../../../../../../core/utils/error-message';
-import { RowActionsMenuComponent } from '../../../../../../shared/components/row-actions-menu/row-actions-menu.component';
 import { DocumentDialogComponent } from './components/document-dialog.component';
 import { GenerateDocumentDialogComponent } from './components/generate-document-dialog.component';
-import { DocumentVersionsComponent } from './components/document-versions/document-versions.component';
 import { startDownload } from '../../../../../../shared/utils/start-download';
 import {
   documentActionIcons,
@@ -41,10 +38,8 @@ import type {
     TableLoadErrorComponent,
     InputTextModule,
     TableModule,
-    RowActionsMenuComponent,
     DocumentDialogComponent,
     GenerateDocumentDialogComponent,
-    DocumentVersionsComponent,
   ],
   templateUrl: './patient-documents.component.html',
   styleUrl: './patient-documents.component.css',
@@ -59,14 +54,21 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
   readonly documentsLoadFailed = signal(false);
   readonly savingDocumentChanges = signal(false);
   readonly uploadStates = signal(new Map<File, TFileUploadStatus>());
-  // Document selected for version history.
-  readonly selectedDocument = signal<IDocument | null>(null);
-  // Table records, menu items and filters.
+  readonly documentActionsDisabled = computed(
+    () =>
+      this.savingDocumentChanges() ||
+      this.loadingDocuments() ||
+      this.documentsLoadFailed(),
+  );
+  // Table records and available row actions.
   private readonly documents = signal<IDocument[]>([]);
   readonly documentRows = computed(() =>
     this.documents().map((doc) => ({
       ...doc,
-      menu: this.getDocumentMenuItems(doc),
+      canPreview: this.documentPreviewService.canPreviewDocument(
+        doc.originalFileName,
+      ),
+      actions: this.getDocumentActions(doc),
     })),
   );
 
@@ -113,6 +115,13 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     this.uploadStates.set(new Map());
   }
 
+  previewDocument(doc: IDocument): void {
+    this.documentPreviewService.openDocumentPreview(
+      doc.originalFileName,
+      async () => (await this.documentService.getDocumentDownloadUrl(doc)).url,
+    );
+  }
+
   async submitDocumentAction(event: TDocumentSubmission): Promise<void> {
     const dialog = this.dialogData();
     if (!dialog || this.savingDocumentChanges()) return;
@@ -131,19 +140,13 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     }
   }
 
-  private async downloadDocument(doc: IDocument): Promise<void> {
+  async downloadDocument(doc: IDocument): Promise<void> {
     try {
       const { url } = await this.documentService.getDocumentDownloadUrl(doc);
       startDownload(url, doc.originalFileName);
     } catch (error) {
       this.notificationService.error(errorMessage(error));
     }
-  }
-
-  private previewDocument(doc: IDocument): void {
-    this.documentPreviewService.openDocumentPreview(doc.originalFileName, async () =>
-      (await this.documentService.getDocumentDownloadUrl(doc)).url,
-    );
   }
 
   private async uploadDocuments(
@@ -153,11 +156,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     let uploaded = 0;
 
     for (const file of files) {
-      if (
-        await this.saveDocumentFile(file, () =>
-          this.documentService.uploadDocument(patientId, file),
-        )
-      ) {
+      if (await this.uploadDocumentFile(patientId, file)) {
         uploaded++;
       }
     }
@@ -174,12 +173,9 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     }
   }
 
-  private async saveDocumentFile(
-    file: File,
-    send: () => Promise<void>,
-  ): Promise<boolean> {
+  private async uploadDocumentFile(patientId: string, file: File): Promise<boolean> {
     try {
-      await send();
+      await this.documentService.uploadDocument(patientId, file);
       this.setFileUploadStatus(file, 'uploaded');
       return true;
     } catch (error) {
@@ -200,16 +196,6 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     event: Exclude<TDocumentSubmission, { action: 'upload' }>,
   ): Promise<void> {
     switch (event.action) {
-      case 'replace':
-        if (
-          await this.saveDocumentFile(event.file, () =>
-            this.documentService.replaceDocumentContent(doc, event.file),
-          )
-        ) {
-          this.closeDocumentDialog();
-          await this.loadDocuments();
-        }
-        return;
       case 'update':
         await this.documentService.renameDocument(doc, event.name);
         break;
@@ -225,32 +211,17 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
     await this.loadDocuments();
   }
 
-  private getDocumentMenuItems(doc: IDocument): MenuItem[] {
+  private getDocumentActions(
+    doc: IDocument,
+  ): { action: TDocumentAction; icon: string; title: string }[] {
     const actions: TDocumentAction[] = doc.scheduledDeletionAt
       ? ['restore', 'delete']
-      : ['update', 'replace', 'delete'];
+      : ['update', 'delete'];
 
-    const dialogItems = actions.map((action) => ({
-      label: documentDialogTitles[action],
+    return actions.map((action) => ({
+      action,
       icon: documentActionIcons[action],
-      command: () => this.dialogData.set({ action, doc }),
+      title: documentDialogTitles[action],
     }));
-
-    const menuItems: MenuItem[] = [
-      {
-        label: 'Download',
-        icon: 'pi pi-download',
-        command: () => void this.downloadDocument(doc),
-      },
-      ...dialogItems,
-    ];
-    if (this.documentPreviewService.canPreviewDocument(doc.originalFileName)) {
-      menuItems.unshift({
-        label: 'Preview',
-        icon: 'pi pi-eye',
-        command: () => this.previewDocument(doc),
-      });
-    }
-    return menuItems;
   }
 }

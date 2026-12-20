@@ -91,6 +91,24 @@ td {
   white-space: nowrap;
 }
 
+.document-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.document-preview-link {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--p-primary-color);
+  text-align: start;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1000px) {
   .list-panel {
     padding: 20px;

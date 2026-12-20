@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { IDocument, IDocumentVersion } from '../models/document.model';
+import type { IDocument } from '../models/document.model';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
@@ -25,12 +25,6 @@ export class DocumentService {
     return firstValueFrom(this.http.post(url, null, { responseType: 'blob' }));
   }
 
-  replaceDocumentContent(doc: IDocument, file: File): Promise<void> {
-    return firstValueFrom(
-      this.http.put<void>(doc.resourceUrl + '/content', this.createFileFormData(file)),
-    );
-  }
-
   renameDocument(doc: IDocument, name: string): Promise<void> {
     return firstValueFrom(this.http.patch<void>(doc.resourceUrl, { name }));
   }
@@ -45,22 +39,9 @@ export class DocumentService {
     );
   }
 
-  getDocumentHistory(doc: IDocument): Promise<IDocumentVersion[]> {
+  getDocumentDownloadUrl(doc: IDocument): Promise<{ url: string }> {
     return firstValueFrom(
-      this.http.get<IDocumentVersion[]>(
-        doc.resourceUrl + '/modification-history',
-      ),
-    );
-  }
-
-  getDocumentDownloadUrl(doc: IDocument, entry?: number): Promise<{ url: string }> {
-    const resource =
-      entry === undefined
-        ? doc.resourceUrl
-        : doc.resourceUrl + '/modification-history/' + entry;
-
-    return firstValueFrom(
-      this.http.get<{ url: string }>(resource + '/download'),
+      this.http.get<{ url: string }>(doc.resourceUrl + '/download'),
     );
   }
 

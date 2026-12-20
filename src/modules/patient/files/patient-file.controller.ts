@@ -6,7 +6,6 @@ import {
   Header,
   HttpCode,
   Param,
-  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -51,15 +50,6 @@ export class PatientFileController {
   @Get(':id/modification-history')
   history(@Param('patientId') patient: string, @Param('id') id: string) {
     return this.fileService.history(patient, id);
-  }
-
-  @Get(':id/modification-history/:entry/download')
-  historicalDownload(
-    @Param('patientId') patient: string,
-    @Param('id') id: string,
-    @Param('entry', ParseIntPipe) entry: number,
-  ) {
-    return this.fileService.download(patient, id, entry);
   }
 
   @Post()

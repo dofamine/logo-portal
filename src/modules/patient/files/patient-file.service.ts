@@ -4,7 +4,6 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
@@ -51,7 +50,6 @@ function metadata({
 
 const FILE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
-type UploadedVersion = { key: string; versionId: string };
 type UploadTarget = {
   id: string;
   patientId: string;
@@ -59,7 +57,7 @@ type UploadTarget = {
 };
 type UploadData = Pick<
   Prisma.PatientFileUncheckedCreateInput,
-  | 'objectVersionId'
+  | 'objectKey'
   | 'originalFileName'
   | 'contentType'
   | 'sizeBytes'
@@ -133,32 +131,12 @@ export class PatientFileService {
     }));
   }
 
-  async download(
-    patientId: string,
-    id: string,
-    entry?: number,
-  ): Promise<PatientFileDownload> {
+  async download(patientId: string, id: string): Promise<PatientFileDownload> {
     const file = await this.find(patientId, id);
-    if (entry === undefined) {
-      return {
-        url: await this.storage.createDownloadUrl(
-          file.objectKey,
-          file.objectVersionId,
-          file.originalFileName,
-        ),
-      };
-    }
-    const change = await this.db.patientFileModification.findFirst({
-      where: { id: entry, fileId: id },
-      select: { name: true, versionId: true },
-    });
-    if (!change) throw new NotFoundException('Modification not found');
-
     return {
       url: await this.storage.createDownloadUrl(
         file.objectKey,
-        change.versionId,
-        change.name,
+        file.originalFileName,
       ),
     };
   }
@@ -303,6 +281,7 @@ export class PatientFileService {
         this.logger.error('Failed to purge patient file ' + file.id, error);
       }
     }
+    await this.deleteUnusedObjects();
   }
 
   private async requirePatient(patientId: string): Promise<void> {
@@ -347,131 +326,91 @@ export class PatientFileService {
     contentType: string,
   ): Promise<PatientFileMetadata> {
     const existing =
-      action === 'replace'
-        ? await this.prepareReplacement(patientId, id)
-        : undefined;
-    const key = existing?.objectKey ?? `${this.filePrefix}/${patientId}/${id}`;
-    const uploaded = await this.uploadVersion(key, file.path, contentType);
+      action === 'replace' ? await this.find(patientId, id) : null;
+    if (existing) this.requireEditable(existing);
 
+    const fileKey = `${this.filePrefix}/${patientId}/${id}`;
+    const objectKey = existing ? `${fileKey}/${randomUUID()}` : fileKey;
+    const data: UploadData = {
+      objectKey,
+      originalFileName: name,
+      contentType,
+      sizeBytes: BigInt(file.size),
+      modifications: { create: { action, actorId, name } },
+    };
+
+    let saved: PatientFile;
     try {
-      const data = this.buildUploadData(
-        action,
-        actorId,
-        name,
-        contentType,
-        file.size,
-        uploaded.versionId,
-      );
-      const saved = existing
+      await this.storage.putFromDisk(objectKey, file.path, contentType);
+      saved = existing
         ? await this.saveReplacement(existing, data)
         : await this.db.patientFile.create({
-            data: {
-              ...data,
-              id,
-              patientId,
-              objectKey: key,
-              uploadedById: actorId,
-            },
+            data: { ...data, id, patientId, uploadedById: actorId },
           });
-      return metadata(saved);
     } catch (error) {
-      await this.reconcileUpload(id, uploaded);
+      await this.reconcileUpload(objectKey);
       throw error;
     }
+
+    if (existing) await this.deleteUnusedObject(existing.objectKey);
+    return metadata(saved);
   }
 
   private saveReplacement(
     existing: PatientFile,
     data: UploadData,
   ): Promise<PatientFile> {
-    const { id, patientId, objectVersionId } = existing;
+    const { id, patientId, objectKey } = existing;
     return this.db.$transaction(async (tx) => {
       const current = await this.lockFile(tx, patientId, id);
       this.requireEditable(current);
-      if (current.objectVersionId !== objectVersionId) {
+      if (current.objectKey !== objectKey) {
         throw new ConflictException(
           'The file was replaced while the upload was in progress',
         );
       }
-      return tx.patientFile.update({ where: { id }, data });
+
+      const saved = await tx.patientFile.update({ where: { id }, data });
+      await tx.patientFileObjectCleanup.create({ data: { objectKey } });
+      return saved;
     });
   }
 
-  private buildUploadData(
-    action: UploadTarget['action'],
-    actorId: string,
-    name: string,
-    contentType: string,
-    size: number,
-    versionId: string,
-  ): UploadData {
-    return {
-      objectVersionId: versionId,
-      originalFileName: name,
-      contentType,
-      sizeBytes: BigInt(size),
-      modifications: {
-        create: { action, actorId, name, versionId },
-      },
-    };
-  }
-
-  private async prepareReplacement(
-    patientId: string,
-    id: string,
-  ): Promise<PatientFile> {
-    const file = await this.find(patientId, id);
-    this.requireEditable(file);
-    if (file.objectVersionId) return file;
-
-    // Pin legacy downloads to the old bytes before any replacement can upload.
-    const versionId = await this.storage.currentVersion(file.objectKey);
-    return this.db.$transaction(async (tx) => {
-      const current = await this.lockFile(tx, patientId, id);
-      this.requireEditable(current);
-      if (current.objectVersionId) return current;
-
-      await tx.patientFileModification.updateMany({
-        where: { fileId: id, versionId: null },
-        data: { versionId },
-      });
-      return tx.patientFile.update({
-        where: { id },
-        data: { objectVersionId: versionId, updatedAt: current.updatedAt },
-      });
-    });
-  }
-
-  private async uploadVersion(
-    key: string,
-    filePath: string,
-    contentType: string,
-  ): Promise<UploadedVersion> {
-    const { VersionId: versionId } = await this.storage.putFromDisk(
-      key,
-      filePath,
-      contentType,
-    );
-    if (!versionId || versionId === 'null') {
-      throw new ServiceUnavailableException(
-        'The patient file bucket requires S3 versioning',
-      );
-    }
-    return { key, versionId };
-  }
-
-  private async reconcileUpload(
-    id: string,
-    { key, versionId }: UploadedVersion,
-  ): Promise<void> {
-    // A lost commit response can also throw. Keep any version referenced by history.
+  private async reconcileUpload(objectKey: string): Promise<void> {
     try {
-      const referenced = await this.db.patientFileModification.count({
-        where: { fileId: id, versionId },
+      // A failed response can follow a successful commit.
+      const current = await this.db.patientFile.findUnique({
+        where: { objectKey },
+        select: { id: true },
       });
-      if (!referenced) await this.storage.deleteVersion(key, versionId);
+      if (current) return;
+
+      await this.db.patientFileObjectCleanup.upsert({
+        where: { objectKey },
+        create: { objectKey },
+        update: {},
+      });
+      await this.deleteUnusedObject(objectKey);
     } catch (error) {
-      this.logger.error('Failed to reconcile uploaded version ' + id, error);
+      this.logger.error('Failed to reconcile uploaded patient file', error);
+    }
+  }
+
+  private async deleteUnusedObjects(): Promise<void> {
+    const objects = await this.db.patientFileObjectCleanup.findMany();
+    for (const { objectKey } of objects) {
+      await this.deleteUnusedObject(objectKey);
+    }
+  }
+
+  private async deleteUnusedObject(objectKey: string): Promise<void> {
+    try {
+      await this.storage.deleteObject(objectKey);
+      await this.db.patientFileObjectCleanup.deleteMany({
+        where: { objectKey },
+      });
+    } catch (error) {
+      this.logger.error('Failed to delete unused patient file object', error);
     }
   }
 
@@ -479,21 +418,20 @@ export class PatientFileService {
     file: PatientFile,
     action: string,
     actorId: string,
-  ): Pick<PatientFileModification, 'action' | 'name' | 'versionId'> & {
+  ): Pick<PatientFileModification, 'action' | 'name'> & {
     actorId: string;
   } {
     return {
       action,
       actorId,
       name: file.originalFileName,
-      versionId: file.objectVersionId,
     };
   }
 
   private async purge(
     file: Pick<PatientFile, 'id' | 'objectKey'>,
   ): Promise<void> {
-    await this.storage.purge(file.objectKey);
+    await this.storage.deleteObject(file.objectKey);
     await this.db.patientFile.deleteMany({
       where: { id: file.id, purging: true },
     });

@@ -60,7 +60,17 @@
       <ng-template #body let-document>
         <tr>
           <td class="document-name">
-            {{ document.originalFileName }}
+            @if (document.canPreview) {
+              <button
+                (click)="previewTemplateDocument(document)"
+                class="document-preview-link"
+                type="button"
+              >
+                {{ document.originalFileName }}
+              </button>
+            } @else {
+              {{ document.originalFileName }}
+            }
             <small class="size-badge">{{ document.sizeBytes | documentSize }}</small>
           </td>
           <td class="document-name">{{ document.displayName || '—' }}</td>
@@ -68,15 +78,6 @@
           <td class="document-detail">{{ document.createdAt | date: 'medium' }}</td>
           <td>
             <div class="document-actions">
-              @if (document.canPreview) {
-                <p-button
-                  (onClick)="previewTemplateDocument(document)"
-                  [ariaLabel]="'Preview ' + document.originalFileName"
-                  [text]="true"
-                  icon="pi pi-eye"
-                  title="Preview"
-                />
-              }
               <a
                 [attr.aria-label]="'Download ' + document.originalFileName"
                 [href]="document.downloadUrl"

@@ -8,11 +8,3 @@ export interface IDocument {
   updatedAt: string;
   scheduledDeletionAt: string | null;
 }
-
-export interface IDocumentVersion {
-  id: number;
-  name: string;
-  action: 'upload' | 'replace' | 'rename' | 'scheduleDeletion' | 'restore' | 'delete';
-  actorName: string | null;
-  createdAt: string;
-}

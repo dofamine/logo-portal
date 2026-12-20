@@ -40,9 +40,13 @@
             <td>
               @switch (col[0]) {
                 @case ('originalFileName') {
-                  <button (click)="selectedDocument.set(doc)" class="filename"
-                          type="button">{{ doc.originalFileName }}
-                  </button>
+                  @if (doc.canPreview) {
+                    <button (click)="previewDocument(doc)" class="document-preview-link" type="button">
+                      {{ doc.originalFileName }}
+                    </button>
+                  } @else {
+                    {{ doc.originalFileName }}
+                  }
                   <small class="size-badge">{{ doc.sizeBytes | documentSize }}</small>
                   @if (doc.scheduledDeletionAt) {
                     <small class="secondary-line">will be removed
@@ -65,9 +69,26 @@
             </td>
           }
           <td>
-            <app-row-actions-menu [disabled]="savingDocumentChanges() || loadingDocuments() || documentsLoadFailed()"
-                                  [items]="doc.menu"
-                                  [label]="'Actions for ' + doc.originalFileName" />
+            <div class="document-actions">
+              <p-button
+                (onClick)="downloadDocument(doc)"
+                [ariaLabel]="'Download ' + doc.originalFileName"
+                [disabled]="documentActionsDisabled()"
+                [text]="true"
+                icon="pi pi-download" title="Download"
+              />
+              @for (item of doc.actions; track item.action) {
+                <p-button
+                  (onClick)="dialogData.set({ action: item.action, doc })"
+                  [ariaLabel]="item.title + ' ' + doc.originalFileName"
+                  [disabled]="documentActionsDisabled()"
+                  [icon]="item.icon"
+                  [severity]="item.action === 'delete' ? 'danger' : undefined"
+                  [text]="true"
+                  [title]="item.title"
+                />
+              }
+            </div>
           </td>
         </tr>
       </ng-template>
@@ -97,7 +118,4 @@
     (dismissed)="generateDocumentDialogVisible.set(false)"
     [patientId]="patientId"
   />
-}
-@if (selectedDocument(); as doc) {
-  <app-document-versions (dismissed)="selectedDocument.set(null)" [selectedDocument]="doc" />
 }

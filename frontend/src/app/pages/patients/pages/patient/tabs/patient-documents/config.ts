@@ -7,14 +7,12 @@ import type {
 export const documentDialogTitles = {
   upload: 'Upload documents',
   update: 'Update filename',
-  replace: 'Replace file',
   restore: 'Restore document',
   delete: 'Delete document',
 } satisfies Record<TDocumentDialogPayload['action'], string>;
 
 export const documentActionIcons = {
   update: 'pi pi-pencil',
-  replace: 'pi pi-upload',
   restore: 'pi pi-undo',
   delete: 'pi pi-trash',
 } satisfies Record<TDocumentAction, string>;

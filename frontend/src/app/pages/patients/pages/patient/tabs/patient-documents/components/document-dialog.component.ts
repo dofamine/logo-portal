@@ -77,7 +77,7 @@ export class DocumentDialogComponent implements OnInit {
     const dialogPayload = this.dialogPayload();
     const controls = this.form.controls;
 
-    if (dialogPayload.action === 'upload' || dialogPayload.action === 'replace')
+    if (dialogPayload.action === 'upload')
       controls.files.addValidators(Validators.required);
     if (dialogPayload.action === 'update') {
       controls.name.addValidators([
@@ -111,7 +111,6 @@ export class DocumentDialogComponent implements OnInit {
 
     switch (action) {
       case 'upload':
-      case 'replace':
         return this.submitPendingFiles();
       case 'update':
         return this.submitted.emit({
@@ -151,10 +150,7 @@ export class DocumentDialogComponent implements OnInit {
   private submitFiles(files: File[]): void {
     if (!files.length) return;
 
-    const { action } = this.dialogPayload();
-    if (action === 'upload')
-      this.submitted.emit({ action, files, queue: this.files() });
-    if (action === 'replace') this.submitted.emit({ action, file: files[0] });
+    this.submitted.emit({ action: 'upload', files, queue: this.files() });
   }
 
   private getFilenameExtension(): string {

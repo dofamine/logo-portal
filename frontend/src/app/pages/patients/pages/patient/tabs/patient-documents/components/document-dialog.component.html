@@ -9,17 +9,15 @@
     @if (state.action !== 'upload') {
       <p>{{ state.doc.originalFileName }}</p>
     }
-    @if (state.action === 'upload' || state.action === 'replace') {
+    @if (state.action === 'upload') {
       @let missingFiles = form.controls.files.touched && form.controls.files.invalid;
       <app-document-file-picker
         (filesChange)="selectFiles($event)"
         (retry)="retryFileUpload($event)"
         [disabled]="savingDocumentChanges()"
-        [hint]="state.action === 'upload'
-          ? 'Drop documents here. PDF or DOCX, up to 50 MiB each.'
-          : 'Drop a replacement here. PDF or DOCX, up to 50 MiB.'"
+        hint="Drop documents here. PDF or DOCX, up to 50 MiB each."
         [invalid]="missingFiles || !!uploadSelectionError()"
-        [multiple]="state.action === 'upload'"
+        [multiple]="true"
         [uploadStates]="uploadStates()"
         accept=".pdf,.docx"
       />
@@ -46,7 +44,7 @@
       <p>Cancel scheduled deletion and restore this document?</p>
     }
     @if (state.action === 'delete') {
-      <p>{{ state.doc.scheduledDeletionAt ? 'Permanently delete this document and all versions?' : 'Schedule this document and its versions for deletion in 30 days?' }}</p>
+      <p>{{ state.doc.scheduledDeletionAt ? 'Permanently delete this document?' : 'Schedule this document for deletion in 30 days?' }}</p>
     }
     <div class="document-buttons">
       <p-button (onClick)="dismissed.emit()"

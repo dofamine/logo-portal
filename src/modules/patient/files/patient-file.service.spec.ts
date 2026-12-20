@@ -16,7 +16,6 @@ const original: PatientFile = {
   id: 'file',
   patientId: 'patient',
   objectKey: 'patient-files/patient/file',
-  objectVersionId: 'original',
   originalFileName: 'notes.pdf',
   contentType,
   sizeBytes: 20n,
@@ -32,25 +31,33 @@ function setup(file = original) {
   let inTransaction = false;
   const patientFile = {
     findFirst: vi.fn(async () => current),
+    findUnique: vi.fn(async ({ where }: { where: { objectKey: string } }) =>
+      where.objectKey === current.objectKey ? current : null,
+    ),
+    findMany: vi.fn(async (): Promise<PatientFile[]> => []),
     create: vi.fn(async ({ data }: { data: PatientFile }) => data),
     update: vi.fn(async ({ data }: { data: Partial<PatientFile> }) => {
       current = { ...current, ...data };
       return current;
     }),
-  };
-  const patientFileModification = {
-    count: vi.fn(async () => 0),
     updateMany: vi.fn(async () => ({ count: 1 })),
+    deleteMany: vi.fn(async () => ({ count: 1 })),
+  };
+  const patientFileObjectCleanup = {
+    create: vi.fn(),
+    upsert: vi.fn(),
+    deleteMany: vi.fn(),
+    findMany: vi.fn(async (): Promise<{ objectKey: string }[]> => []),
   };
   const tx = {
     $queryRaw: vi.fn(),
     patientFile,
-    patientFileModification,
+    patientFileObjectCleanup,
   };
   const db = {
     patient: { findUnique: vi.fn(async () => ({ id: 'patient' })) },
     patientFile,
-    patientFileModification,
+    patientFileObjectCleanup,
     $transaction: vi.fn(
       async (run: (client: typeof tx) => Promise<unknown>) => {
         inTransaction = true;
@@ -63,9 +70,15 @@ function setup(file = original) {
     ),
   };
   const storage = {
-    currentVersion: vi.fn(async () => 'legacy'),
-    deleteVersion: vi.fn(),
-    putFromDisk: vi.fn(async () => ({ VersionId: 'uploaded' })),
+    deleteObject: vi
+      .fn<(key: string) => Promise<void>>()
+      .mockResolvedValue(undefined),
+    putFromDisk: vi
+      .fn<
+        (key: string, filePath: string, contentType: string) => Promise<void>
+      >()
+      .mockResolvedValue(undefined),
+    createDownloadUrl: vi.fn(async () => 'signed-url'),
   };
   const service = new PatientFileService(
     db as unknown as PrismaService,
@@ -75,6 +88,7 @@ function setup(file = original) {
   return {
     db,
     storage,
+    service,
     current: () => current,
     inTransaction: () => inTransaction,
     upload: () =>
@@ -92,116 +106,185 @@ function setup(file = original) {
 }
 
 describe('PatientFileService uploads', () => {
-  it('uploads to S3 before creating the file and history in one Prisma call', async () => {
+  it('creates metadata and history after uploading without a version ID', async () => {
     const { db, storage, upload } = setup();
     storage.putFromDisk.mockImplementationOnce(async () => {
       expect(db.patientFile.create).not.toHaveBeenCalled();
-      return { VersionId: 'new' };
     });
 
-    await expect(upload()).resolves.toMatchObject({ objectVersionId: 'new' });
+    await expect(upload()).resolves.toMatchObject({
+      originalFileName: 'notes.pdf',
+    });
+    const [objectKey] = storage.putFromDisk.mock.calls[0];
     expect(db.$transaction).not.toHaveBeenCalled();
-    expect(db.patientFile.create).toHaveBeenCalledTimes(1);
-    expect(db.patientFile.create).toHaveBeenCalledWith({
+    expect(db.patientFile.create).toHaveBeenCalledExactlyOnceWith({
       data: expect.objectContaining({
         patientId: 'patient',
-        objectVersionId: 'new',
+        objectKey,
         modifications: {
-          create: expect.objectContaining({
-            action: 'upload',
-            versionId: 'new',
-          }),
+          create: { action: 'upload', actorId: 'author', name: 'notes.pdf' },
         },
       }),
     });
   });
 
-  it('pins legacy downloads before overwriting and keeps S3 calls outside transactions', async () => {
-    const { current, db, inTransaction, storage, replace } = setup({
-      ...original,
-      objectVersionId: null,
-    });
-    storage.currentVersion.mockImplementationOnce(async () => {
+  it('switches the current object before deleting the previous object', async () => {
+    const { current, db, inTransaction, service, storage, replace } = setup();
+    storage.putFromDisk.mockImplementationOnce(async (objectKey) => {
       expect(inTransaction()).toBe(false);
-      return 'legacy';
+      expect(objectKey).not.toBe(original.objectKey);
+      expect(current().objectKey).toBe(original.objectKey);
     });
-    storage.putFromDisk.mockImplementationOnce(async () => {
+    storage.deleteObject.mockImplementationOnce(async () => {
       expect(inTransaction()).toBe(false);
-      expect(current().objectVersionId).toBe('legacy');
-      expect(current().updatedAt).toEqual(original.updatedAt);
-      expect(db.patientFileModification.updateMany).toHaveBeenCalledWith({
-        where: { fileId: 'file', versionId: null },
-        data: { versionId: 'legacy' },
-      });
-      return { VersionId: 'replacement' };
+      expect(current().objectKey).toBe(storage.putFromDisk.mock.calls[0][0]);
     });
 
-    await expect(replace()).resolves.toMatchObject({
-      objectVersionId: 'replacement',
+    await replace();
+
+    expect(db.patientFileObjectCleanup.create).toHaveBeenCalledExactlyOnceWith({
+      data: { objectKey: original.objectKey },
     });
-    expect(db.$transaction).toHaveBeenCalledTimes(2);
-  });
-
-  it('rejects a stale replacement and deletes only its unreferenced version', async () => {
-    const { current, db, inTransaction, storage, replace } = setup();
-    storage.putFromDisk
-      .mockImplementationOnce(async () => {
-        expect(inTransaction()).toBe(false);
-        await expect(replace()).resolves.toMatchObject({
-          objectVersionId: 'winner',
-        });
-        return { VersionId: 'stale' };
-      })
-      .mockResolvedValueOnce({ VersionId: 'winner' });
-
-    await expect(replace()).rejects.toBeInstanceOf(ConflictException);
-    expect(current().objectVersionId).toBe('winner');
-    expect(db.patientFile.update).toHaveBeenCalledTimes(1);
-    expect(storage.deleteVersion).toHaveBeenCalledExactlyOnceWith(
+    expect(storage.deleteObject).toHaveBeenCalledExactlyOnceWith(
       original.objectKey,
-      'stale',
+    );
+    await expect(service.download('patient', 'file')).resolves.toEqual({
+      url: 'signed-url',
+    });
+    expect(storage.createDownloadUrl).toHaveBeenCalledExactlyOnceWith(
+      current().objectKey,
+      original.originalFileName,
     );
   });
 
+  it('rejects a stale replacement and deletes only its unused object', async () => {
+    const { current, db, storage, replace } = setup();
+    storage.putFromDisk.mockImplementationOnce(async () => {
+      await replace();
+    });
+
+    await expect(replace()).rejects.toBeInstanceOf(ConflictException);
+    const [[staleKey], [winningKey]] = storage.putFromDisk.mock.calls;
+    expect(current().objectKey).toBe(winningKey);
+    expect(db.patientFile.update).toHaveBeenCalledTimes(1);
+    expect(storage.deleteObject.mock.calls).toEqual([
+      [original.objectKey],
+      [staleKey],
+    ]);
+  });
+
   it('rejects replacement if deletion is scheduled while the upload is running', async () => {
-    const { db, storage, replace } = setup();
+    const { current, db, storage, replace } = setup();
     storage.putFromDisk.mockImplementationOnce(async () => {
       db.patientFile.findFirst.mockResolvedValueOnce({
         ...original,
         scheduledDeletionAt: new Date(),
       });
-      return { VersionId: 'uploaded' };
     });
 
     await expect(replace()).rejects.toThrow('Restore the file before editing');
     expect(db.patientFile.update).not.toHaveBeenCalled();
-    expect(storage.deleteVersion).toHaveBeenCalledExactlyOnceWith(
-      original.objectKey,
-      'uploaded',
+    expect(current().objectKey).toBe(original.objectKey);
+    expect(storage.deleteObject).toHaveBeenCalledExactlyOnceWith(
+      storage.putFromDisk.mock.calls[0][0],
     );
   });
 
-  it.each([0, 1])(
-    'reconciles an unsuccessful create response with %i history references',
-    async (references) => {
+  it('leaves the retired object queued for retry when S3 deletion fails', async () => {
+    const { db, service, storage, replace } = setup();
+    storage.deleteObject.mockRejectedValueOnce(new Error('S3 unavailable'));
+
+    await replace();
+    expect(db.patientFileObjectCleanup.deleteMany).not.toHaveBeenCalled();
+
+    const retiredObject = { objectKey: original.objectKey };
+    db.patientFileObjectCleanup.findMany.mockResolvedValueOnce([retiredObject]);
+    await service.purgeDue();
+    expect(storage.deleteObject.mock.calls).toEqual([
+      [original.objectKey],
+      [original.objectKey],
+    ]);
+    expect(
+      db.patientFileObjectCleanup.deleteMany,
+    ).toHaveBeenCalledExactlyOnceWith({
+      where: retiredObject,
+    });
+  });
+
+  it.each([false, true])(
+    'reconciles an unsuccessful create response (committed: %s)',
+    async (committed) => {
       const { db, storage, upload } = setup();
       const error = new Error('Create response was lost');
       db.patientFile.create.mockRejectedValueOnce(error);
-      db.patientFileModification.count.mockResolvedValueOnce(references);
+      db.patientFile.findUnique.mockResolvedValueOnce(
+        committed ? original : null,
+      );
 
       await expect(upload()).rejects.toBe(error);
-      const { id, objectKey } = db.patientFile.create.mock.calls[0][0].data;
-      expect(db.patientFileModification.count).toHaveBeenCalledWith({
-        where: { fileId: id, versionId: 'uploaded' },
+      const [objectKey] = storage.putFromDisk.mock.calls[0];
+      expect(db.patientFile.findUnique).toHaveBeenCalledWith({
+        where: { objectKey },
+        select: { id: true },
       });
-      if (references) {
-        expect(storage.deleteVersion).not.toHaveBeenCalled();
+      if (committed) {
+        expect(storage.deleteObject).not.toHaveBeenCalled();
       } else {
-        expect(storage.deleteVersion).toHaveBeenCalledExactlyOnceWith(
-          objectKey,
-          'uploaded',
-        );
+        expect(storage.deleteObject).toHaveBeenCalledExactlyOnceWith(objectKey);
       }
     },
   );
+});
+
+describe('PatientFileService deletion', () => {
+  it('schedules deletion without removing the object and restores the same file', async () => {
+    const { current, db, service, storage } = setup();
+    const retentionMs = 30 * 24 * 60 * 60 * 1000;
+    const earliestDeletion = Date.now() + retentionMs;
+
+    await service.remove(original.patientId, original.id, 'author');
+    expect(current().scheduledDeletionAt?.getTime()).toBeGreaterThanOrEqual(
+      earliestDeletion,
+    );
+    expect(current().scheduledDeletionAt?.getTime()).toBeLessThanOrEqual(
+      Date.now() + retentionMs,
+    );
+    expect(current().purging).toBe(false);
+    await expect(
+      service.restore(original.patientId, original.id, 'author'),
+    ).resolves.toMatchObject({ scheduledDeletionAt: null });
+    expect(db.patientFile.update.mock.calls).toMatchObject([
+      [{ data: { modifications: { create: { action: 'scheduleDeletion' } } } }],
+      [{ data: { modifications: { create: { action: 'restore' } } } }],
+    ]);
+    expect(current().objectKey).toBe(original.objectKey);
+    expect(storage.deleteObject).not.toHaveBeenCalled();
+    expect(db.patientFile.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('keeps metadata when deleting the current object fails and retries the purge', async () => {
+    const { current, db, service, storage } = setup({
+      ...original,
+      scheduledDeletionAt: new Date(),
+    });
+    const error = new Error('S3 temporarily unavailable');
+    storage.deleteObject.mockRejectedValueOnce(error);
+
+    await expect(
+      service.remove(original.patientId, original.id, 'author'),
+    ).rejects.toBe(error);
+    expect(current().purging).toBe(true);
+    expect(db.patientFile.deleteMany).not.toHaveBeenCalled();
+
+    db.patientFile.findMany.mockResolvedValueOnce([current()]);
+    await service.purgeDue();
+
+    expect(storage.deleteObject.mock.calls).toEqual([
+      [original.objectKey],
+      [original.objectKey],
+    ]);
+    expect(db.patientFile.deleteMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: original.id, purging: true },
+    });
+  });
 });
