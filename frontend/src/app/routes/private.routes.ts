@@ -54,18 +54,21 @@ export const privateRoutes: Routes = [
           ),
       },
       {
-        path: 'template-documents',
+        path: 'documents',
         loadChildren: () =>
-          import('../pages/template-documents/template-documents.routes').then(
-            (m) => m.templateDocumentsRoutes,
+          import('../pages/documents/documents.routes').then(
+            (m) => m.documentsRoutes,
           ),
       },
       {
+        path: 'template-documents',
+        pathMatch: 'full',
+        redirectTo: 'documents/templates',
+      },
+      {
         path: 'template-variables',
-        loadChildren: () =>
-          import('../pages/template-variables/template-variables.routes').then(
-            (m) => m.templateVariablesRoutes,
-          ),
+        pathMatch: 'full',
+        redirectTo: 'documents/variables',
       },
     ],
   },

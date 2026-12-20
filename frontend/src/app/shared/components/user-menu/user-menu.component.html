@@ -1,27 +1,30 @@
 @if (users.currentUser(); as user) {
-  <div class="header-user">
-    <div class="user-identity">
-      <span class="user-name">{{ user.name || user.email }}</span>
-      <p-tag [rounded]="true" [value]="user.role" severity="secondary" />
-    </div>
-    <p-menu
-      #userMenu
-      [model]="menu()"
-      [popup]="true"
-      appendTo="body"
-      id="account-menu"
-    />
-    <p-button
-      (onClick)="userMenu.toggle($event)"
-      [disabled]="loading()"
-      [loading]="loading()"
-      [rounded]="true"
-      [text]="true"
-      aria-controls="account-menu"
-      aria-haspopup="menu"
-      ariaLabel="Open user menu"
-      icon="pi pi-chevron-down"
-      severity="secondary"
-    />
-  </div>
+  <button
+    type="button"
+    class="account-trigger"
+    [class.collapsed]="collapsed()"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="'Open account menu for ' + (user.name || user.email)"
+    [title]="user.name || user.email"
+    [disabled]="loading()"
+    (click)="userMenu.toggle($event)"
+  >
+    <span class="account-avatar" aria-hidden="true">{{
+      accountInitials()
+    }}</span>
+    @if (!collapsed()) {
+      <span class="account-name">{{ user.name || user.email }}</span>
+      <i class="pi pi-chevron-up" aria-hidden="true"></i>
+    }
+  </button>
+  <p-menu
+    #userMenu
+    [model]="menu()"
+    [popup]="true"
+    appendTo="body"
+    ariaLabel="Account"
+    (onShow)="menuOpen.set(true)"
+    (onHide)="menuOpen.set(false)"
+  />
 }

@@ -1,0 +1,49 @@
+<nav
+  class="main-nav"
+  [class.collapsed]="collapsed()"
+  [class.bottom-nav]="bottom()"
+  aria-label="Main navigation"
+>
+  @for (link of workspaceLinks; track link.path) {
+    @if (!link.adminOnly || userService.currentUser()?.role === adminRole) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        ariaCurrentWhenActive="page"
+        [attr.title]="collapsed() ? link.label : null"
+      >
+        <i [class]="'pi ' + link.icon" aria-hidden="true"></i
+        ><span>{{ link.label }}</span>
+      </a>
+    }
+  }
+
+  <details
+    #documentsGroup
+    #documentsRoute="routerLinkActive"
+    routerLinkActive="active-group"
+    (keydown.escape)="closeMobileDocumentsOnEscape($event)"
+  >
+    <summary
+      [attr.title]="collapsed() ? 'Documents' : null"
+      (click)="expandDocumentsSidebar($event, documentsGroup)"
+    >
+      <i class="pi pi-folder" aria-hidden="true"></i><span>Documents</span>
+      <i class="pi pi-chevron-down nav-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="nav-group-links">
+      @for (link of documentsLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          (isActiveChange)="openActiveDocuments(documentsGroup, $event)"
+        >
+          <i [class]="'pi ' + link.icon" aria-hidden="true"></i
+          ><span>{{ link.label }}</span>
+        </a>
+      }
+    </div>
+  </details>
+</nav>

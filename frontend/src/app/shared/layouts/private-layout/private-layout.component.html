@@ -1,0 +1,29 @@
+<div class="page-content" [inert]="desktopSidebarOpen()">
+  <router-outlet />
+</div>
+
+@if (desktopSidebarOpen()) {
+  <div
+    class="sidebar-backdrop"
+    aria-hidden="true"
+    (click)="closeNavigation()"
+  ></div>
+}
+
+<aside
+  #workspaceNav
+  class="workspace-nav"
+  [class.expanded]="desktopSidebarOpen()"
+  aria-label="Workspace"
+  [attr.tabindex]="mobileNavigation() ? null : -1"
+  (pointerenter)="updateSidebarHover($event, true)"
+  (pointerleave)="updateSidebarHover($event, false)"
+  (focusin)="retainSidebarFocus($event)"
+>
+  <app-main-nav
+    [collapsed]="!mobileNavigation() && !desktopSidebarOpen()"
+    [bottom]="mobileNavigation()"
+    (expandRequested)="pinSidebar()"
+  />
+  <app-user-menu [collapsed]="!desktopSidebarOpen()" />
+</aside>

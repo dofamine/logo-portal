@@ -119,11 +119,11 @@ export class UsersPage implements OnInit {
       this.notifications.success(
         `Invitation sent to ${email}. Use Get link to copy the invitation.`,
       );
-      void this.getUsers();
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {
       this.inviting.set(false);
+      void this.getUsers();
     }
   }
 

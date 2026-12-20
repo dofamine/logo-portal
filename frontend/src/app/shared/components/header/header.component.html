@@ -1,6 +1,6 @@
 <header class="site-header">
-  <a aria-label="Logo Portal home" class="brand" routerLink="/"
-  ><span aria-hidden="true" class="brand-mark">L</span> Logopedia Portal</a
+  <a aria-label="Logopedia Portal home" class="brand" routerLink="/"
+    ><span aria-hidden="true" class="brand-mark">L</span> Logopedia Portal</a
   >
   <div class="header-actions">
     <p-button
@@ -14,9 +14,7 @@
       [title]="theme.dark() ? 'Switch to light theme' : 'Switch to dark theme'"
       severity="secondary"
     />
-    @defer (when users.currentUser()) {
-      <app-user-menu />
-    } @placeholder {
+    @if (!userService.currentUser()) {
       <span class="header-caption">Your team. One workspace.</span>
     }
   </div>
