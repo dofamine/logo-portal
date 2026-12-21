@@ -8,10 +8,11 @@ import { Menu } from 'primeng/menu';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/services/user.service';
 import { errorMessage } from '../../utils/error-message';
+import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [TranslocoPipe, LocalizedLabelsPipe, Menu],
+  imports: [TranslocoPipe, LocalizedLabelsPipe, Menu, UserAvatarComponent],
   templateUrl: './user-menu.component.html',
   styleUrl: './user-menu.component.css',
 })
@@ -40,10 +41,6 @@ export class UserMenuComponent {
   ]);
   // Menu visibility.
   protected readonly menuOpen = signal(false);
-  // Account information and actions.
-  protected readonly accountInitials = computed(() =>
-    this.getAccountInitials(),
-  );
 
   constructor(
     readonly users: UserService,
@@ -65,16 +62,5 @@ export class UserMenuComponent {
     } finally {
       this.loading.set(false);
     }
-  }
-
-  private getAccountInitials(): string {
-    const user = this.users.currentUser();
-    const accountName = user?.name.trim() || user?.email || '';
-    return accountName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word.charAt(0))
-      .join('')
-      .toUpperCase();
   }
 }

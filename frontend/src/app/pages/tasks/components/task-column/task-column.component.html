@@ -55,9 +55,8 @@
             <time [attr.datetime]="task.createdAt" class="muted">
               {{ 'ui.created' | transloco }} – {{ task.createdAt | localizedDate: 'medium' }}
             </time>
-            <span [title]="task.assignee | taskPersonName" class="task-assignee-avatar">
-              {{ task.assignee | taskPersonInitials }}
-            </span>
+            <app-user-avatar [title]="task.assignee | taskPersonName" [user]="task.assignee"
+                             class="task-assignee-avatar" />
           </span>
         </button>
         @if (canEdit) {

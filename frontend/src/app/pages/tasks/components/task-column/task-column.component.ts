@@ -29,8 +29,8 @@ import {
 } from 'rxjs';
 import { LocalizedDatePipe } from '../../../../core/i18n/localized-date.pipe';
 import { SortButtonComponent } from '../../../../shared/components/sort-button/sort-button.component';
+import { UserAvatarComponent } from '../../../../shared/components/user-avatar/user-avatar.component';
 import { InfiniteScrollDirective } from '../../../../shared/directives/infinite-scroll.directive';
-import { TaskPersonInitialsPipe } from '../../pipes/task-person-initials.pipe';
 import { TaskPersonNamePipe } from '../../pipes/task-person-name.pipe';
 import type {
   ITask,
@@ -66,7 +66,7 @@ interface ITaskFilterForm {
     InputIconModule,
     LocalizedDatePipe,
     InfiniteScrollDirective,
-    TaskPersonInitialsPipe,
+    UserAvatarComponent,
     TaskPersonNamePipe,
   ],
   templateUrl: './task-column.component.html',

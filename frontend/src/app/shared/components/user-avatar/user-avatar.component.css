@@ -1,0 +1,12 @@
+:host {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: light-dark(hsl(var(--avatar-hue) 65% 88%), hsl(var(--avatar-hue) 45% 23%));
+    color: light-dark(hsl(var(--avatar-hue) 65% 24%), hsl(var(--avatar-hue) 65% 88%));
+    font-size: 0.75rem;
+    font-weight: 650;
+}

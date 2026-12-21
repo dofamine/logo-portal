@@ -1,6 +1,7 @@
 export interface IUser {
   id: string;
   name: string;
+  surname: string;
   email: string;
   phoneNumber: string;
   whatsappNumber: string;
@@ -28,6 +29,7 @@ export enum EUserRole {
 export class UserModel implements IUser {
   id: string = '';
   name: string = '';
+  surname: string = '';
   email: string = '';
   phoneNumber: string = '';
   whatsappNumber: string = '';
@@ -43,6 +45,7 @@ export class UserModel implements IUser {
     if (props) {
       this.id = props.id ?? this.id;
       this.name = props.name ?? this.name;
+      this.surname = props.surname ?? this.surname;
       this.email = props.email ?? this.email;
       this.phoneNumber = props.phoneNumber ?? this.phoneNumber;
       this.whatsappNumber = props.whatsappNumber ?? this.whatsappNumber;

@@ -9,9 +9,7 @@
     [disabled]="loading()"
     (click)="userMenu.toggle($event)"
   >
-    <span class="account-avatar" aria-hidden="true">{{
-      accountInitials()
-    }}</span>
+    <app-user-avatar [user]="user" aria-hidden="true" />
   </button>
   <p-menu
     #userMenu
