@@ -1,0 +1,32 @@
+<div class="school-actions" role="group" [attr.aria-label]="'ui.actionsForName' | transloco: { name: name() }">
+  <p-button
+    (onClick)="editSchool.emit()"
+    [ariaLabel]="'ui.editSchool' | transloco"
+    [title]="'ui.editSchool' | transloco"
+    [disabled]="disabled()"
+    [text]="true"
+    icon="pi pi-pencil"
+    type="button"
+  />
+  <p-button
+    (onClick)="confirming.set(true)"
+    [ariaLabel]="'ui.removeSchool' | transloco"
+    [title]="'ui.removeSchool' | transloco"
+    [disabled]="disabled()"
+    [text]="true"
+    icon="pi pi-trash"
+    severity="danger"
+    type="button"
+  />
+</div>
+@if (confirming()) {
+  <p-dialog [(visible)]="confirming" [modal]="true" [header]="'ui.removeSchool' | transloco"
+    [style]="{ width: '440px', maxWidth: '95vw' }" appendTo="body">
+    <p class="dialog-description">{{ name() }}</p>
+    <p>{{ 'ui.confirmSchoolRemoval' | transloco }}</p>
+    <div class="dialog-actions">
+      <p-button (onClick)="confirming.set(false)" [text]="true" [label]="'ui.cancel' | transloco" severity="secondary" />
+      <p-button (onClick)="confirmRemoval()" [disabled]="disabled()" [label]="'ui.removeSchool' | transloco" severity="danger" />
+    </div>
+  </p-dialog>
+}

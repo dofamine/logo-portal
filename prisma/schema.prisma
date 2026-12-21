@@ -115,7 +115,6 @@ model School {
   id String @id @default(cuid())
 
   name    String
-  number  Int
   email   String
   address String
   plesso  String

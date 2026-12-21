@@ -41,7 +41,7 @@ export interface IPatientPreview {
   activity: EActivity;
   status: EPatientStatus;
   createdAt: string;
-  school: { id: string; name: string; number: string } | null;
+  school: { id: string; name: string } | null;
 }
 
 export class PatientPreviewModel implements IPatientPreview {

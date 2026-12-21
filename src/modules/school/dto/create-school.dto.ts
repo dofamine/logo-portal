@@ -1,13 +1,10 @@
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
-  IsInt,
   IsOptional,
   IsString,
   Matches,
-  Max,
   MaxLength,
-  Min,
   ValidateIf,
 } from 'class-validator';
 
@@ -17,11 +14,6 @@ export class CreateSchoolDto {
   @Matches(/\S/)
   @MaxLength(200)
   name: string;
-
-  @IsInt()
-  @Min(1)
-  @Max(2147483647)
-  number: number;
 
   @Transform(({ value }) =>
     typeof value === 'string' ? value.trim() || null : value,

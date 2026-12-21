@@ -9,19 +9,6 @@
           >{{ field.label | transloco }}{{ field.required ? ' *' : '' }}</label
         >
         @switch (field.type) {
-          @case ('number') {
-            <input
-              id="school-number"
-              type="number"
-              formControlName="number"
-              min="1"
-              max="2147483647"
-              step="1"
-              [invalid]="invalid"
-              pInputText
-              required
-            />
-          }
           @case ('textarea') {
             <textarea
               id="school-notes"
@@ -54,7 +41,7 @@
         }
         @if (invalid) {
           <small class="field-error" role="alert">
-            {{ field.key === 'number' ? ('ui.invalidSchoolNumber' | transloco) : (control.errors | controlError) }}
+            {{ control.errors | controlError }}
           </small>
         }
       </div>

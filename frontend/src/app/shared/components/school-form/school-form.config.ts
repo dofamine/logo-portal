@@ -34,7 +34,6 @@ export const SCHOOL_TEXT_FIELDS = {
 } as const;
 
 export const SCHOOL_FIELDS = [
-  { key: 'number', label: 'ui.schoolNumber', required: true, type: 'number' },
   ...Object.values(SCHOOL_TEXT_FIELDS),
   { key: 'phoneNumber', label: 'ui.phoneNumber', required: false, type: 'tel' },
   { key: 'notes', label: 'ui.notes', required: false, type: 'textarea' },

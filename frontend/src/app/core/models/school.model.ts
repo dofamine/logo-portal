@@ -1,6 +1,5 @@
 export interface ICreateSchool {
   name: string;
-  number: number;
   address: string;
   plesso: string;
   email: string;

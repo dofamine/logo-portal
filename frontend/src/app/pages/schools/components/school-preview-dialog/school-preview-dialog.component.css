@@ -1,0 +1,65 @@
+.school-preview-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.school-preview-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.school-preview-heading p {
+  margin: 2px 0 0;
+  color: var(--portal-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.school-preview-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--portal-accent-background);
+  color: var(--portal-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.school-preview-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--portal-border);
+}
+
+.school-preview-details dt {
+  margin: 0 0 4px;
+}
+
+.school-preview-details dd {
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.school-preview-notes {
+  grid-column: 1 / -1;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--portal-background);
+}
+
+@media (max-width: 480px) {
+  .school-preview-details {
+    grid-template-columns: 1fr;
+  }
+}

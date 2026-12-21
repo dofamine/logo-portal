@@ -18,23 +18,13 @@ export class SchoolService {
 
     return this.prisma.school.findMany({
       where: {
-        AND: terms.map((term) => {
-          const number = Number(term);
-          return {
-            OR: [
-              ...['name', 'email', 'phoneNumber'].map((field) => ({
-                [field]: { contains: term, mode: 'insensitive' },
-              })),
-              ...(Number.isInteger(number) &&
-              number >= 1 &&
-              number <= 2147483647
-                ? [{ number }]
-                : []),
-            ],
-          };
-        }),
+        AND: terms.map((term) => ({
+          OR: ['name', 'email', 'phoneNumber'].map((field) => ({
+            [field]: { contains: term, mode: 'insensitive' },
+          })),
+        })),
       },
-      orderBy: [{ name: 'asc' }, { number: 'asc' }, { id: 'asc' }],
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
   }
 
@@ -65,7 +55,9 @@ export class SchoolService {
     payload: CreateSchoolDto,
   ): Omit<School, 'id' | 'createdAt'> {
     return {
-      ...payload,
+      name: payload.name,
+      address: payload.address,
+      plesso: payload.plesso,
       email: payload.email ?? '',
       notes: payload.notes ?? '',
       phoneNumber: payload.phoneNumber || null,

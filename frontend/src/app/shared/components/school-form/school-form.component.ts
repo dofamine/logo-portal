@@ -29,7 +29,6 @@ interface ISchoolForm {
   name: FormControl<string>;
   plesso: FormControl<string>;
   address: FormControl<string>;
-  number: FormControl<number | null>;
   phoneNumber: FormControl<string>;
   email: FormControl<string>;
   notes: FormControl<string>;
@@ -95,12 +94,10 @@ export class SchoolFormComponent implements OnChanges {
     if (this.saving()) return;
 
     this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+
     const values = this.form.getRawValue();
-
-    if (this.form.invalid || values.number === null) return;
-
     this.submitted.emit({
-      number: values.number,
       name: values.name.trim(),
       plesso: values.plesso.trim(),
       address: values.address.trim(),
@@ -117,12 +114,6 @@ export class SchoolFormComponent implements OnChanges {
       name: createRequiredTextControl(name.maxLength),
       plesso: createRequiredTextControl(plesso.maxLength),
       address: createRequiredTextControl(address.maxLength),
-      number: new FormControl<number | null>(null, [
-        Validators.required,
-        Validators.min(1),
-        Validators.max(2147483647),
-        Validators.pattern(/^\d+$/),
-      ]),
       phoneNumber: ['', Validators.pattern(/^\+?\d[\d\s()-]{5,29}$/)],
       email: ['', [Validators.email, Validators.maxLength(email.maxLength)]],
       notes: ['', Validators.maxLength(5000)],

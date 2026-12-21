@@ -1,5 +1,4 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
@@ -10,14 +9,14 @@ import { ISchool } from '../../core/models/school.model';
 import { SchoolService } from '../../core/services/school.service';
 import { errorMessage } from '../../core/utils/error-message';
 import { SchoolDialogComponent } from '../../shared/components/school-dialog/school-dialog.component';
-import { SchoolActionsMenuComponent } from './components/school-actions-menu/school-actions-menu.component';
+import { SchoolActionsComponent } from './components/school-actions/school-actions.component';
+import { SchoolPreviewDialogComponent } from './components/school-preview-dialog/school-preview-dialog.component';
 import { ContactComponent } from '../../shared/components/contact/contact.component';
 
 @Component({
   selector: 'app-schools-page',
   imports: [
     TranslocoPipe,
-    LocalizedDatePipe,
     ReactiveFormsModule,
     TableModule,
     ButtonModule,
@@ -25,7 +24,8 @@ import { ContactComponent } from '../../shared/components/contact/contact.compon
     InputTextModule,
     SchoolDialogComponent,
     ContactComponent,
-    SchoolActionsMenuComponent,
+    SchoolActionsComponent,
+    SchoolPreviewDialogComponent,
   ],
   templateUrl: './schools.page.html',
   styleUrls: [
@@ -41,7 +41,8 @@ export class SchoolsPage implements OnInit, OnDestroy {
   readonly loading = signal(false);
   readonly error = signal('');
 
-  // A null school opens the dialog in create mode.
+  // Preview and create/edit dialogs.
+  readonly selectedSchool = signal<ISchool | null>(null);
   readonly dialogSchool = signal<ISchool | null>(null);
   readonly dialogVisible = signal(false);
 

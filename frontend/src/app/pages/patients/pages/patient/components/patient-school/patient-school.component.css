@@ -24,3 +24,10 @@ header {
 .patient-school-title {
     margin-top: 20px;
 }
+
+@media (max-width: 650px) {
+    .school-row app-school-card {
+        flex-basis: 100%;
+        width: 100%;
+    }
+}

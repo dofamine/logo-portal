@@ -4,13 +4,15 @@ import {
   type EnvironmentInjector,
 } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ISchool } from '../src/app/core/models/school.model';
 import { SchoolService } from '../src/app/core/services/school.service';
 import { SchoolsPage } from '../src/app/pages/schools/schools.page';
 
-const item = {
+const item: ISchool = {
   id: 'first',
   name: 'Example',
-  number: 12,
+  address: 'Example Street',
+  plesso: 'Example Campus',
   email: 'example@example.com',
   phoneNumber: '39-123456789',
   notes: '',

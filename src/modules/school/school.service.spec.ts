@@ -11,7 +11,6 @@ import { UpdateActivityDto } from '../patient/activity/patient-activity.dto.js';
 
 const payload = {
   name: 'Central School',
-  number: 42,
   phoneNumber: '39-1234567890',
   email: 'office@example.com',
   notes: '',
@@ -39,7 +38,6 @@ describe('SchoolService', () => {
   it('also creates a standalone school with optional fields empty', async () => {
     await service.create({
       name: payload.name,
-      number: payload.number,
       phoneNumber: payload.phoneNumber,
       address: payload.address,
       plesso: payload.plesso,
@@ -49,7 +47,7 @@ describe('SchoolService', () => {
     });
   });
 
-  it('searches all terms across name, email, phone and numeric school number', async () => {
+  it('searches all terms across name, email and phone', async () => {
     prisma.school.findMany.mockResolvedValue([
       { id: 'a' },
       { id: 'b' },
@@ -58,22 +56,23 @@ describe('SchoolService', () => {
     const schools = await service.findAll({ search: 'Central 42' });
     expect(schools).toEqual([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
     const query = prisma.school.findMany.mock.calls[0][0];
-    expect(Object.keys(query)).toEqual(['where', 'orderBy']);
+    expect(query.orderBy).toEqual([{ name: 'asc' }, { id: 'asc' }]);
     expect(query.where.AND[1].OR).toEqual([
       { name: { contains: '42', mode: 'insensitive' } },
       { email: { contains: '42', mode: 'insensitive' } },
       { phoneNumber: { contains: '42', mode: 'insensitive' } },
-      { number: 42 },
     ]);
     expect(query.where.AND[0].OR).toHaveLength(3);
   });
 
-  it('does not send an out-of-range phone search as a database integer', async () => {
+  it('searches long phone numbers as text', async () => {
     prisma.school.findMany.mockResolvedValue([]);
     await service.findAll({ search: '391234567890' });
     expect(
       prisma.school.findMany.mock.calls[0][0].where.AND[0].OR,
-    ).toHaveLength(3);
+    ).toContainEqual({
+      phoneNumber: { contains: '391234567890', mode: 'insensitive' },
+    });
   });
 
   it('returns an empty list when there are no schools', async () => {
@@ -111,10 +110,6 @@ describe('School API validation', () => {
 
   it.each([
     { name: ' ' },
-    { number: 0 },
-    { number: 1.5 },
-    { number: 2147483648 },
-    { number: null },
     { phoneNumber: 'bad' },
     { email: 'bad' },
     { notes: 'x'.repeat(5001) },

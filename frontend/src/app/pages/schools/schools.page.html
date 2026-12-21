@@ -31,10 +31,13 @@
   @if (dialogVisible()) {
     <app-school-dialog (closed)="dialogVisible.set(false)" (saved)="getSchools()" [school]="dialogSchool()" />
   }
+  @if (selectedSchool(); as school) {
+    <app-school-preview-dialog (closed)="selectedSchool.set(null)" [school]="school" />
+  }
   <p-table
     #directoryTable
     [class.table-load-failed]="error()"
-    [globalFilterFields]="['name', 'email', 'phoneNumber', 'plesso', 'number']"
+    [globalFilterFields]="['name', 'email', 'phoneNumber', 'plesso']"
     [loading]="loading()"
     [paginator]="true"
     [rows]="15"
@@ -48,18 +51,10 @@
           {{ 'ui.school' | transloco }}
           <p-sortIcon field="name" />
         </th>
-        <th pSortableColumn="number" scope="col">
-          {{ 'ui.number' | transloco }}
-          <p-sortIcon field="number" />
-        </th>
         <th scope="col">{{ 'ui.contacts' | transloco }}</th>
         <th pSortableColumn="plesso" scope="col">
           {{ 'ui.plesso' | transloco }}
           <p-sortIcon field="plesso" />
-        </th>
-        <th pSortableColumn="createdAt" scope="col">
-          {{ 'ui.created' | transloco }}
-          <p-sortIcon field="createdAt" />
         </th>
         <th scope="col"><span class="sr-only">{{ 'ui.actions' | transloco }}</span></th>
       </tr>
@@ -72,7 +67,7 @@
             >{{ school.name.slice(0, 2).toUpperCase() }}</span
             >
             <div class="identity">
-              <button (click)="openSchoolDialog(school)" [disabled]="loading() || removing()" class="school-name identity-name"
+              <button (click)="selectedSchool.set(school)" [disabled]="loading() || removing()" class="school-name identity-name"
                       type="button">{{ school.name }}
               </button>
               @if (school.email) {
@@ -81,23 +76,23 @@
             </div>
           </div>
         </td>
-        <td>{{ school.number }}</td>
         <td>
           <app-contact [contact]="school" />
         </td>
         <td class="notes">{{ school.plesso || '—' }}</td>
-        <td class="date-cell">
-          {{ (school.createdAt | localizedDate: 'mediumDate') || '—' }}
-        </td>
         <td>
-          <app-school-actions-menu (removeSchool)="removeSchool(school.id)" [disabled]="removing() || loading()"
-                                   [name]="school.name" />
+          <app-school-actions
+            (editSchool)="openSchoolDialog(school)"
+            (removeSchool)="removeSchool(school.id)"
+            [disabled]="removing() || loading()"
+            [name]="school.name"
+          />
         </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td class="empty-state" colspan="6">
+        <td class="empty-state" colspan="4">
           @if (loading()) {
             {{ 'ui.loadingSchools' | transloco }}
           } @else if (error()) {

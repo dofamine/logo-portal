@@ -1,0 +1,59 @@
+@let details = school();
+<p-dialog
+  (visibleChange)="!$event && closed.emit()"
+  [visible]="true"
+  [draggable]="false"
+  [modal]="true"
+  [style]="{ width: '540px', maxWidth: '95vw' }"
+  [closeAriaLabel]="'ui.close' | transloco"
+  appendTo="body"
+>
+  <ng-template #header let-titleId="ariaLabelledBy">
+    <div class="school-preview-heading">
+      <span class="school-preview-avatar" aria-hidden="true">{{ details.name.slice(0, 2).toUpperCase() }}</span>
+      <div>
+        <h2 [id]="titleId">{{ details.name }}</h2>
+        <p>{{ details.plesso || '—' }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <dl class="school-preview-details">
+    <div>
+      <dt>{{ 'ui.address' | transloco }}</dt>
+      <dd>{{ details.address || '—' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'ui.email' | transloco }}</dt>
+      <dd>
+        @if (details.email; as email) {
+          <a [href]="'mailto:' + email">{{ email }}</a>
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'ui.phoneNumber' | transloco }}</dt>
+      <dd>
+        @if (details.phoneNumber; as phone) {
+          <a [href]="phone | telHref">{{ phone }}</a>
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'ui.created' | transloco }}</dt>
+      <dd>{{ (details.createdAt | localizedDate: 'mediumDate') || '—' }}</dd>
+    </div>
+    <div class="school-preview-notes">
+      <dt>{{ 'ui.notes' | transloco }}</dt>
+      <dd>{{ details.notes || '—' }}</dd>
+    </div>
+  </dl>
+
+  <ng-template #footer>
+    <p-button (onClick)="closed.emit()" [label]="'ui.close' | transloco" severity="secondary" type="button" />
+  </ng-template>
+</p-dialog>

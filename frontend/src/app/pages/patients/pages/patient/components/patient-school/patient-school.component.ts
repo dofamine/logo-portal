@@ -49,8 +49,8 @@ export class PatientSchoolComponent implements OnInit {
   private readonly schoolList = signal<ISchool[] | null>(null);
   readonly options = computed(() =>
     this.schoolList()?.map((school) => ({
-      id: school.id,
-      displayName: `${school.name} (${school.number})`,
+      ...school,
+      displayName: school.plesso ? `${school.name} (${school.plesso})` : school.name,
     })),
   );
   readonly selectedSchool = computed<ISchool | null>(() => {
