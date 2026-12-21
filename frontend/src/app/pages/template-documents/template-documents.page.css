@@ -9,3 +9,7 @@
   color: var(--portal-muted);
   white-space: nowrap;
 }
+
+label.search-field {
+  margin-bottom: 9px;
+}

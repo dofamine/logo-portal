@@ -1,11 +1,31 @@
 <section [appUnsavedChanges]="hasUnsavedChanges || savingNote()" [attr.aria-label]="'ui.diarioClinico' | transloco">
   <div class="diary-actions">
-    <p-button (onClick)="expandAllNotes()" [disabled]="!notes().length"
-              [outlined]="true" severity="secondary" [label]="'ui.expandAll' | transloco" />
-    <p-button (onClick)="collapseAllNotes()" [disabled]="!notes().length"
-              [outlined]="true" severity="secondary" [label]="'ui.collapseAll' | transloco" />
-    <p-button (onClick)="noteDialog.set({ mode: 'create' })" [disabled]="savingNote()"
-              icon="pi pi-plus" [label]="'ui.createNote' | transloco" />
+    <div class="diary-filters" [formGroup]="noteFilters" role="group" [attr.aria-label]="'ui.clinicalNotes' | transloco">
+      <input pInputText type="search" class="note-search" formControlName="search" maxlength="200"
+             [placeholder]="'ui.searchClinicalNotes' | transloco"
+             [attr.aria-label]="'ui.searchClinicalNotesByTitleContentOrAuthor' | transloco" />
+      <p-select formControlName="sort" class="note-sort" appendTo="body"
+                [options]="noteSortOptions | localizedLabels" optionLabel="label" optionValue="value"
+                [ariaLabel]="'ui.sortClinicalNotesByDate' | transloco" />
+    </div>
+    <button pButton type="button" class="diary-action" outlined severity="secondary"
+            (click)="expandAllNotes()" [disabled]="!notes().length"
+            [attr.aria-label]="'ui.expandAll' | transloco">
+      <i pButtonIcon class="pi pi-angle-double-down" aria-hidden="true"></i>
+      <span pButtonLabel class="diary-action-label">{{ 'ui.expandAll' | transloco }}</span>
+    </button>
+    <button pButton type="button" class="diary-action" outlined severity="secondary"
+            (click)="collapseAllNotes()" [disabled]="!notes().length"
+            [attr.aria-label]="'ui.collapseAll' | transloco">
+      <i pButtonIcon class="pi pi-angle-double-up" aria-hidden="true"></i>
+      <span pButtonLabel class="diary-action-label">{{ 'ui.collapseAll' | transloco }}</span>
+    </button>
+    <button pButton type="button" class="diary-action"
+            (click)="noteDialog.set({ mode: 'create' })" [disabled]="savingNote()"
+            [attr.aria-label]="'ui.createNote' | transloco">
+      <i pButtonIcon class="pi pi-plus" aria-hidden="true"></i>
+      <span pButtonLabel class="diary-action-label">{{ 'ui.createNote' | transloco }}</span>
+    </button>
   </div>
   @if (notes().length) {
     <div class="diary-viewport" role="region" [attr.aria-label]="'ui.clinicalNotes' | transloco" tabindex="0"
@@ -15,9 +35,11 @@
         @let range = virtualScroll.range();
         <div class="diary-spacer" [style.height.px]="range.top" aria-hidden="true"></div>
         @for (note of notes().slice(range.start, range.end); track note.id) {
+          @let expanded = expandedNoteIds().has(note.id);
+          @let author = note.createdByDisplayName ?? (note.createdByName || note.createdByEmail);
           <div class="diary-note" [attr.data-virtual-index]="range.start + $index">
             <p-panel [id]="'clinical-note-' + note.id" [toggleable]="true" toggler="header"
-                     [collapsed]="!expandedNoteIds().has(note.id)"
+                     [collapsed]="!expanded"
                      [pt]="{
                        header: { style: { cursor: 'pointer' } },
                        pcToggleButton: { host: { style: { display: 'none' } } }
@@ -26,12 +48,17 @@
               <ng-template #header>
                 <h2 class="note-heading">
                   <button type="button" class="note-header"
-                          [attr.aria-expanded]="expandedNoteIds().has(note.id)"
+                          [attr.aria-expanded]="expanded"
                           [attr.aria-controls]="'clinical-note-' + note.id + '_content'">
-                    <span>{{ note.header }}</span>
                     <time class="muted" [attr.datetime]="note.therapyDate.slice(0, 10)">
                       {{ note.therapyDate | localizedDate: 'dd-MM-yyyy' : 'UTC' }}
                     </time>
+                    <span class="muted" aria-hidden="true">–</span>
+                    <span class="note-author muted" [title]="author">{{ author }}</span>
+                    <span class="muted" aria-hidden="true">–</span>
+                    <span class="note-title" [title]="note.header">{{ note.header }}</span>
+                    <i class="pi note-chevron muted" [class.pi-chevron-down]="expanded"
+                       [class.pi-chevron-right]="!expanded" aria-hidden="true"></i>
                   </button>
                 </h2>
               </ng-template>
@@ -45,17 +72,11 @@
                   </div>
                 }
               </ng-template>
-              <dl class="note-details muted">
-                <div>
-                  <dt>{{ 'ui.createdBy' | transloco }}</dt>
-                  <dd>{{ note.createdByName }}</dd>
-                </div>
-                <div>
-                  <dt>{{ 'ui.lastUpdated' | transloco }}</dt>
-                  <dd><time [attr.datetime]="note.updatedAt">{{ note.updatedAt | localizedDate: 'medium' }}</time></dd>
-                </div>
-              </dl>
               <p class="note-content">{{ note.content }}</p>
+              <dl class="note-details muted">
+                <dt>{{ 'ui.lastUpdated' | transloco }}</dt>
+                <dd><time [attr.datetime]="note.updatedAt">{{ note.updatedAt | localizedDate: 'medium' }}</time></dd>
+              </dl>
             </p-panel>
           </div>
         }
@@ -63,7 +84,9 @@
       </div>
     </div>
   } @else if (!loadingNotes() && !notesLoadFailed()) {
-    <p class="muted">{{ 'ui.noClinicalNotesForThisPatient' | transloco }}</p>
+    <p class="muted" role="status">
+      {{ (noteQuery().search ? 'ui.noMatchingClinicalNotes' : 'ui.noClinicalNotesForThisPatient') | transloco }}
+    </p>
   }
   @if (loadingNotes()) {
     <p class="muted" role="status">{{ 'ui.loadingNotes' | transloco }}</p>

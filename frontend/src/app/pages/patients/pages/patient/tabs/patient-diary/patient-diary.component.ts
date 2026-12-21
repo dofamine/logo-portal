@@ -8,15 +8,22 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { PanelModule } from 'primeng/panel';
+import { SelectModule } from 'primeng/select';
+import { debounceTime, merge } from 'rxjs';
 import { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
+import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
 import {
   IPatientNote,
   IPatientNoteCursor,
   IPatientNotePage,
+  IPatientNoteQuery,
   ISavePatientNote,
+  TPatientNoteSort,
 } from '../../../../../../core/models/patient-note.model';
 import { EUserRole } from '../../../../../../core/models/user.model';
 import { NotificationService } from '../../../../../../core/services/notification.service';
@@ -30,14 +37,25 @@ import { PatientNoteDialogComponent } from './components/patient-note-dialog.com
 import { TNoteDialog } from './patient-diary.model';
 import { VirtualScrollDirective } from './virtual-scroll.directive';
 
+interface INoteFilters {
+  search: FormControl<string>;
+  sort: FormControl<TPatientNoteSort>;
+}
+
+const defaultNoteQuery: IPatientNoteQuery = { search: '', sort: 'desc' };
+
 @Component({
   selector: 'app-patient-diary',
   providers: [UnsavedChangesService],
   imports: [
     TranslocoPipe,
     ButtonModule,
+    InputTextModule,
     LocalizedDatePipe,
+    LocalizedLabelsPipe,
     PanelModule,
+    ReactiveFormsModule,
+    SelectModule,
     PatientNoteDialogComponent,
     UnsavedChangesDirective,
     VirtualScrollDirective,
@@ -53,8 +71,15 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   readonly loadingNotes = signal(false);
   readonly notesLoadFailed = signal(false);
   private notesRequestId = 0;
-  private noteExpansionPreference: 'default' | 'expanded' | 'collapsed' =
-    'default';
+  private expandNewNotes = false;
+
+  // Search and date sort.
+  readonly noteFilters = this.createNoteFilters();
+  readonly noteSortOptions = [
+    { label: 'ui.notesNewestFirst', value: 'desc' },
+    { label: 'ui.notesOldestFirst', value: 'asc' },
+  ] satisfies { label: string; value: TPatientNoteSort }[];
+  readonly noteQuery = signal(defaultNoteQuery);
 
   // Note dialog and mutation state.
   readonly noteDialog = signal<TNoteDialog | null>(null);
@@ -76,6 +101,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
       .subscribe((data) =>
         this.setInitialNotes(data['notes'] as IPatientNotePage | null),
       );
+    this.observeNoteFilters();
   }
 
   get hasUnsavedChanges(): boolean {
@@ -106,12 +132,12 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   }
 
   expandAllNotes(): void {
-    this.noteExpansionPreference = 'expanded';
+    this.expandNewNotes = true;
     this.expandedNoteIds.set(new Set(this.notes().map((note) => note.id)));
   }
 
   collapseAllNotes(): void {
-    this.noteExpansionPreference = 'collapsed';
+    this.expandNewNotes = false;
     this.expandedNoteIds.set(new Set());
   }
 
@@ -156,11 +182,38 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
 
   private setInitialNotes(page: IPatientNotePage | null): void {
     this.notesRequestId++;
-    this.noteExpansionPreference = 'default';
+    this.expandNewNotes = false;
+    this.noteFilters.reset(defaultNoteQuery, { emitEvent: false });
+    this.noteQuery.set(defaultNoteQuery);
     this.loadingNotes.set(false);
     this.noteDialog.set(null);
     this.setNotesPage(page);
     this.notesLoadFailed.set(!page);
+  }
+
+  private createNoteFilters(): FormGroup<INoteFilters> {
+    return new FormGroup<INoteFilters>({
+      search: new FormControl(defaultNoteQuery.search, { nonNullable: true }),
+      sort: new FormControl(defaultNoteQuery.sort, { nonNullable: true }),
+    });
+  }
+
+  private observeNoteFilters(): void {
+    const { search, sort } = this.noteFilters.controls;
+    merge(search.valueChanges.pipe(debounceTime(300)), sort.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => void this.updateNoteQuery());
+  }
+
+  private async updateNoteQuery(): Promise<void> {
+    const { search, sort } = this.noteFilters.getRawValue();
+    const term = search.trim();
+    const previous = this.noteQuery();
+    if (term === previous.search && sort === previous.sort) return;
+
+    this.noteQuery.set({ search: term, sort });
+    this.setNotesPage(null);
+    await this.loadNotes(null);
   }
 
   private setNotesPage(page: IPatientNotePage | null, append = false): void {
@@ -170,23 +223,13 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
       (note) => !loadedIds.has(note.id),
     );
     const expandedIds = append ? this.expandedNoteIds() : [];
-    const newExpandedIds = this.getExpandedNotes(newNotes, append).map(
-      (note) => note.id,
-    );
+    const newExpandedIds = this.expandNewNotes
+      ? newNotes.map((note) => note.id)
+      : [];
 
     this.notes.set([...loadedNotes, ...newNotes]);
     this.expandedNoteIds.set(new Set([...expandedIds, ...newExpandedIds]));
     this.nextCursor.set(page?.nextCursor ?? null);
-  }
-
-  private getExpandedNotes(
-    notes: IPatientNote[],
-    append: boolean,
-  ): IPatientNote[] {
-    if (this.noteExpansionPreference === 'expanded') return notes;
-    return !append && this.noteExpansionPreference === 'default'
-      ? notes.slice(0, 5)
-      : [];
   }
 
   private async loadNotes(cursor: IPatientNoteCursor | null): Promise<void> {
@@ -197,6 +240,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
       const page = await this.patientNoteService.getNotes(
         patientId(this.route.snapshot),
         cursor,
+        this.noteQuery(),
       );
       if (this.isCurrentRequest(requestId)) this.setNotesPage(page, !!cursor);
     } catch {

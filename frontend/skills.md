@@ -12,6 +12,7 @@ Follow the [project coding style](../AGENTS.md) for shared conventions.
 
 ## Routes and layout
 
+- Global class selectors may set margins and padding. Global tag selectors may set them only to zero. Put nonzero spacing for bare tags in the stylesheet of the component or layout that owns it.
 - Give each resource one plural route prefix, such as `/patients`. Define feature routes in `{feature}.routes.ts` and export `{feature}Routes`. Register the prefix once at application level with `loadChildren`.
 - Define the list route with `path: ''` and `pathMatch: 'full'`. Put routes like `new` before `:id`. Lazy-load routed pages with `loadComponent` and configure titles, guards, and resolvers on the relevant routes.
 - Keep the list page at the feature root and each detail page under `pages/{resource}/`. Keep page-specific components in that page's `components/` directory and colocate its configuration and models.

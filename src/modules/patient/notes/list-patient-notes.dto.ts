@@ -1,5 +1,7 @@
 import {
   IsDateString,
+  IsIn,
+  IsOptional,
   IsString,
   Matches,
   MaxLength,
@@ -7,6 +9,15 @@ import {
 } from 'class-validator';
 
 export class ListPatientNotesDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  search?: string;
+
+  @IsOptional()
+  @IsIn(['asc', 'desc'])
+  sort?: 'asc' | 'desc';
+
   @ValidateIf(
     (query) => query.beforeDate !== undefined || query.beforeId !== undefined,
   )

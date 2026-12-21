@@ -32,6 +32,7 @@ interface ITemplateDocumentOption {
   ],
   providers: [TemplateDocumentService],
   templateUrl: './generate-document-dialog.component.html',
+  styles: ['label { margin-bottom: 9px; }'],
 })
 export class GenerateDocumentDialogComponent implements OnInit {
   readonly patientId = input.required<string>();

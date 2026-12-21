@@ -1,3 +1,7 @@
+form {
+  margin-top: 28px;
+}
+
 fieldset {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -13,6 +17,7 @@ fieldset {
   min-width: 0;
 }
 label {
+  margin-bottom: 9px;
   font-weight: 600;
 }
 h3,

@@ -1,3 +1,7 @@
+form {
+  margin-top: 28px;
+}
+
 p-dialog {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -10,4 +14,8 @@ p-dialog {
 }
 .dialog-actions {
   --dialog-action-gap: 10px;
+}
+
+label {
+  margin-bottom: 9px;
 }

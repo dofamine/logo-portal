@@ -1,3 +1,7 @@
+form {
+  margin-top: 28px;
+}
+
 fieldset,
 .field {
   display: grid;
@@ -16,6 +20,7 @@ fieldset {
 }
 
 label {
+  margin-bottom: 9px;
   font-weight: 600;
 }
 

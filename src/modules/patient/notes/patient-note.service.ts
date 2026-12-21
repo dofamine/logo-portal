@@ -17,8 +17,19 @@ interface IPatientNoteCursor {
   beforeId: string;
 }
 
+const noteCreatorFields = { name: true, surname: true, email: true } as const;
+
+type TPatientNoteWithCreator = Prisma.PatientNoteGetPayload<{
+  include: { createdBy: { select: typeof noteCreatorFields } };
+}>;
+
+type TListedPatientNote = PatientNote & {
+  createdByDisplayName: string;
+  createdByEmail: string | null;
+};
+
 export interface IPatientNotePage {
-  notes: PatientNote[];
+  notes: TListedPatientNote[];
   nextCursor: IPatientNoteCursor | null;
 }
 
@@ -30,20 +41,29 @@ export class PatientNoteService {
     patientId: string,
     query: ListPatientNotesDto,
   ): Promise<IPatientNotePage> {
+    const sort = query.sort ?? 'desc';
     const patient = await patientQuery(
       this.prismaService.patient.findUniqueOrThrow({
         where: { id: patientId },
         select: {
           clinicalNotes: {
-            where: this.getNotesBeforeCursor(query),
-            orderBy: [{ therapyDate: 'desc' }, { id: 'desc' }],
+            where: {
+              AND: [
+                this.getNoteSearchFilter(query.search),
+                this.getNoteCursorFilter(query, sort),
+              ],
+            },
+            orderBy: [{ therapyDate: sort }, { id: sort }],
             take: notesPerPage + 1,
+            include: { createdBy: { select: noteCreatorFields } },
           },
         },
       }),
       'Patient',
     );
-    const notes = patient.clinicalNotes.slice(0, notesPerPage);
+    const notes = patient.clinicalNotes
+      .slice(0, notesPerPage)
+      .map((note) => this.getListedNote(note));
     const lastNote = notes[notes.length - 1];
     const nextCursor =
       patient.clinicalNotes.length > notesPerPage
@@ -102,16 +122,62 @@ export class PatientNoteService {
     );
   }
 
-  private getNotesBeforeCursor({
-    beforeDate,
-    beforeId,
-  }: ListPatientNotesDto): Prisma.PatientNoteWhereInput {
-    if (!beforeDate || !beforeId) return {};
-    const therapyDate = new Date(beforeDate);
+  private getListedNote({
+    createdBy,
+    ...note
+  }: TPatientNoteWithCreator): TListedPatientNote {
+    const name = createdBy?.name.trim();
+    const surname = createdBy?.surname.trim();
+    const email = createdBy?.email.trim() || null;
+    return {
+      ...note,
+      createdByDisplayName:
+        name && surname ? `${name} ${surname}` : email || note.createdByName,
+      createdByEmail: email,
+    };
+  }
+
+  private getNoteSearchFilter(search?: string): Prisma.PatientNoteWhereInput {
+    const term = search?.trim();
+    if (!term) return {};
+
+    const text = this.getNoteTextFilter(term);
     return {
       OR: [
-        { therapyDate: { lt: therapyDate } },
-        { therapyDate, id: { lt: beforeId } },
+        { header: text },
+        { content: text },
+        { createdByName: text },
+        { createdBy: { email: text } },
+        {
+          createdBy: {
+            AND: term.split(/\s+/).map((part) => {
+              const name = this.getNoteTextFilter(part);
+              return { OR: [{ name }, { surname: name }] };
+            }),
+          },
+        },
+      ],
+    };
+  }
+
+  private getNoteTextFilter(term: string): Prisma.StringFilter {
+    return {
+      contains: term.replace(/[\\%_]/g, '\\$&'),
+      mode: 'insensitive',
+    };
+  }
+
+  private getNoteCursorFilter(
+    { beforeDate, beforeId }: ListPatientNotesDto,
+    sort: NonNullable<ListPatientNotesDto['sort']>,
+  ): Prisma.PatientNoteWhereInput {
+    if (!beforeDate || !beforeId) return {};
+    const therapyDate = new Date(beforeDate);
+    const comparison = sort === 'asc' ? 'gt' : 'lt';
+    return {
+      OR: [
+        { therapyDate: { [comparison]: therapyDate } },
+        { therapyDate, id: { [comparison]: beforeId } },
       ],
     };
   }

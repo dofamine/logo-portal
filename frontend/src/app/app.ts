@@ -7,6 +7,7 @@ import { FooterComponent } from './shared/components/footer/footer.component';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, HeaderComponent, FooterComponent, ToastModule],
+  styles: ['main { margin: 0 auto; }'],
   template: `
     <p-toast
       position="bottom-left"

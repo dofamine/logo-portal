@@ -131,7 +131,6 @@ main {
     flex: 1 1 0;
     min-height: 0;
     width: 99vw;
-    margin: 0 auto;
     overflow: auto;
 }
 
@@ -176,7 +175,6 @@ app-root:has(app-private-layout.mobile-workspace) > app-footer {
 h1,
 h2 {
     letter-spacing: -1.5px;
-    margin: 0 0 20px;
 }
 
 h1 {
@@ -235,10 +233,6 @@ p {
     font-size: 14px;
 }
 
-form {
-    margin-top: 28px;
-}
-
 .form-field {
     margin-bottom: 20px;
 }
@@ -247,7 +241,6 @@ label {
     display: block;
     font-size: 13px;
     font-weight: 600;
-    margin-bottom: 9px;
 }
 
 .submit-button {
@@ -269,7 +262,6 @@ label {
 
 footer {
     border-top: 1px solid var(--portal-border);
-    padding: 20px var(--workspace-rail-width);
     display: flex;
     justify-content: space-between;
 }
@@ -277,11 +269,9 @@ footer {
 dt {
     font-size: 12px;
     color: var(--portal-muted);
-    margin-top: 20px;
 }
 
 dd {
-    margin: 6px 0;
     overflow-wrap: anywhere;
 }
 

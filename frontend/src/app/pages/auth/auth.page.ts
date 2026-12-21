@@ -58,6 +58,7 @@ import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-inva
     PasswordModule,
   ],
   templateUrl: './auth.page.html',
+  styleUrl: './auth.page.css',
 })
 export class AuthPage implements OnInit {
   readonly loading = signal(false);

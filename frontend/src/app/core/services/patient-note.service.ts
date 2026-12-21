@@ -5,6 +5,7 @@ import {
   IPatientNote,
   IPatientNoteCursor,
   IPatientNotePage,
+  IPatientNoteQuery,
   ISavePatientNote,
 } from '../models/patient-note.model';
 
@@ -15,10 +16,11 @@ export class PatientNoteService {
   getNotes(
     patientId: string,
     cursor: IPatientNoteCursor | null = null,
+    query?: IPatientNoteQuery,
   ): Promise<IPatientNotePage> {
     return firstValueFrom(
       this.http.get<IPatientNotePage>(this.getNotesUrl(patientId), {
-        params: cursor ? { ...cursor } : {},
+        params: { ...cursor, ...query },
       }),
     );
   }

@@ -7,11 +7,6 @@
   min-width: 160px;
 }
 
-.list-toolbar > .list-primary-action {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
 .table-identity {
   display: flex;
   align-items: center;

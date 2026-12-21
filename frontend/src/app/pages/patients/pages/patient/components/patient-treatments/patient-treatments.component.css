@@ -23,6 +23,7 @@ h3 {
   gap: 8px;
 }
 label {
+  margin-bottom: 9px;
   font-weight: 600;
 }
 .treatment-group p-button {

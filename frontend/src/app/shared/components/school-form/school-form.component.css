@@ -1,3 +1,7 @@
+form {
+  margin-top: 28px;
+}
+
 .form-field {
   display: flex;
   flex-direction: column;
@@ -5,6 +9,7 @@
   margin-bottom: 20px;
 }
 label {
+  margin-bottom: 9px;
   font-weight: 600;
 }
 input,
