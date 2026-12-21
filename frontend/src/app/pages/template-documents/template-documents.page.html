@@ -17,7 +17,11 @@
     </label>
     <p-button
       (onClick)="search.reset(); table.clear()"
-      [outlined]="true" icon="pi pi-filter-slash" [label]="'ui.clearFilters' | transloco"
+      [ariaLabel]="'ui.clearFilters' | transloco"
+      [outlined]="true"
+      icon="pi pi-filter-slash"
+      [label]="'ui.clearFilters' | transloco"
+      styleClass="clear-filters-button"
     />
     @if (canManageTemplateDocuments()) {
       <p-button

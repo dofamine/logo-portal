@@ -15,9 +15,11 @@
     </div>
     <p-button
       (onClick)="clearFilters(usersTable)"
+      [ariaLabel]="'ui.clearFilters' | transloco"
       [outlined]="true"
       icon="pi pi-filter-slash"
       [label]="'ui.clearFilters' | transloco"
+      styleClass="clear-filters-button"
     />
     <app-invite-user class="list-primary-action"
       (invited)="onInviteUser($event)"

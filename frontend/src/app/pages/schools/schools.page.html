@@ -15,9 +15,11 @@
     </div>
     <p-button
       (onClick)="clearFilters(directoryTable)"
+      [ariaLabel]="'ui.clearFilters' | transloco"
       [outlined]="true"
       icon="pi pi-filter-slash"
       [label]="'ui.clearFilters' | transloco"
+      styleClass="clear-filters-button"
     />
     <p-button
       (onClick)="openSchoolDialog(null)"

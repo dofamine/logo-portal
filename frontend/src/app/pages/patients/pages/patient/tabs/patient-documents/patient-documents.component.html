@@ -7,8 +7,14 @@
              [placeholder]="'ui.searchByFilename' | transloco"
              type="search" />
     </label>
-    <p-button (onClick)="filenameSearch.reset(); table.clear()" [outlined]="true" icon="pi pi-filter-slash"
-              [label]="'ui.clearFilters' | transloco" />
+    <p-button
+      (onClick)="filenameSearch.reset(); table.clear()"
+      [ariaLabel]="'ui.clearFilters' | transloco"
+      [outlined]="true"
+      icon="pi pi-filter-slash"
+      [label]="'ui.clearFilters' | transloco"
+      styleClass="clear-filters-button"
+    />
     <p-button (onClick)="dialogData.set({action:'upload'})"
               [disabled]="loadingDocuments() || documentsLoadFailed() || savingDocumentChanges()"
               icon="pi pi-upload"
