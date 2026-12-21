@@ -5,7 +5,7 @@ import {
   ElementRef,
   input,
   output,
-  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { EUserRole } from '../../../core/models/user.model';
@@ -14,13 +14,44 @@ import { UserService } from '../../../core/services/user.service';
 const workspaceLinks = [
   { path: '/', label: 'ui.dashboard', icon: 'pi-home', adminOnly: false },
   { path: '/users', label: 'ui.users', icon: 'pi-users', adminOnly: true },
-  { path: '/patients', label: 'ui.patients', icon: 'pi-heart', adminOnly: false },
-  { path: '/schools', label: 'ui.schools', icon: 'pi-building', adminOnly: false },
+  {
+    path: '/patients',
+    label: 'ui.patients',
+    icon: 'pi-heart',
+    adminOnly: false,
+  },
+  {
+    path: '/schools',
+    label: 'ui.schools',
+    icon: 'pi-building',
+    adminOnly: false,
+  },
 ];
 
-const documentsLinks = [
-  { path: '/documents/templates', label: 'ui.templates', icon: 'pi-file-word' },
-  { path: '/documents/variables', label: 'ui.variables', icon: 'pi-list' },
+const navigationGroups = [
+  {
+    label: 'ui.documents',
+    icon: 'pi-folder',
+    links: [
+      {
+        path: '/documents/templates',
+        label: 'ui.templates',
+        icon: 'pi-file-word',
+      },
+      { path: '/documents/variables', label: 'ui.variables', icon: 'pi-list' },
+    ],
+  },
+  {
+    label: 'tasks.tasks',
+    icon: 'pi-list-check',
+    links: [
+      {
+        path: '/task-board/my-tasks',
+        label: 'tasks.myTasks',
+        icon: 'pi-check-square',
+      },
+    ],
+  },
 ];
 
 @Component({
@@ -28,7 +59,7 @@ const documentsLinks = [
   imports: [TranslocoPipe, RouterLink, RouterLinkActive],
   templateUrl: './main-nav.component.html',
   styleUrl: './main-nav.component.css',
-  host: { '(document:click)': 'closeMobileDocumentsOnOutsideClick($event)' },
+  host: { '(document:click)': 'closeMobileGroupsOnOutsideClick($event)' },
 })
 export class MainNavComponent {
   // Presentation and navigation links.
@@ -36,68 +67,67 @@ export class MainNavComponent {
   readonly bottom = input(false);
   readonly expandRequested = output<void>();
   protected readonly workspaceLinks = workspaceLinks;
-  protected readonly documentsLinks = documentsLinks;
+  protected readonly navigationGroups = navigationGroups;
   protected readonly adminRole = EUserRole.admin;
-  private readonly documentsGroup =
-    viewChild<ElementRef<HTMLDetailsElement>>('documentsGroup');
-  private readonly documentsRoute =
-    viewChild<RouterLinkActive>('documentsRoute');
+  private readonly groups =
+    viewChildren<ElementRef<HTMLDetailsElement>>('navigationGroup');
 
   constructor(protected readonly userService: UserService) {
-    this.updateDocumentsOnLayoutChange();
+    this.updateGroupsOnLayoutChange();
   }
 
-  closeMobileDocuments(): void {
-    const group = this.documentsGroup()?.nativeElement;
-    if (!this.bottom() || !group?.open) return;
-
-    if (group.contains(group.ownerDocument.activeElement)) {
-      group.querySelector('summary')?.focus();
-    }
-
-    group.open = false;
+  closeMobileGroups(): void {
+    if (!this.bottom()) return;
+    for (const { nativeElement } of this.groups())
+      this.closeGroup(nativeElement);
   }
 
-  protected closeMobileDocumentsOnOutsideClick(event: MouseEvent): void {
-    if (
-      event.target instanceof Node &&
-      !this.documentsGroup()?.nativeElement.contains(event.target)
-    ) {
-      this.closeMobileDocuments();
+  protected closeMobileGroupsOnOutsideClick(event: MouseEvent): void {
+    if (!this.bottom() || !(event.target instanceof Node)) return;
+    const target = event.target;
+    for (const { nativeElement } of this.groups()) {
+      if (!nativeElement.contains(target)) this.closeGroup(nativeElement);
     }
   }
 
-  protected closeMobileDocumentsOnEscape(event: Event): void {
-    if (this.bottom() && this.documentsGroup()?.nativeElement.open) {
-      event.stopPropagation();
-      this.closeMobileDocuments();
-    }
+  protected closeMobileGroupOnEscape(
+    event: Event,
+    group: HTMLDetailsElement,
+  ): void {
+    if (!this.bottom() || !group.open) return;
+    event.stopPropagation();
+    this.closeGroup(group);
   }
 
-  protected expandDocumentsSidebar(
+  protected expandGroupSidebar(
     event: MouseEvent,
     group: HTMLDetailsElement,
   ): void {
     if (!this.collapsed()) return;
-
     event.preventDefault();
     group.open = true;
     this.expandRequested.emit();
   }
 
-  protected openActiveDocuments(
-    group: HTMLDetailsElement,
-    active: boolean,
-  ): void {
+  protected openActiveGroup(group: HTMLDetailsElement, active: boolean): void {
     if (active && !this.bottom()) group.open = true;
   }
 
-  private updateDocumentsOnLayoutChange(): void {
+  private closeGroup(group: HTMLDetailsElement): void {
+    if (!group.open) return;
+    if (group.contains(group.ownerDocument.activeElement)) {
+      group.querySelector('summary')?.focus();
+    }
+    group.open = false;
+  }
+
+  private updateGroupsOnLayoutChange(): void {
     effect(() => {
-      const group = this.documentsGroup()?.nativeElement;
       const bottom = this.bottom();
-      if (group)
-        group.open = !bottom && this.documentsRoute()?.isActive === true;
+      for (const { nativeElement } of this.groups()) {
+        nativeElement.open =
+          !bottom && nativeElement.classList.contains('active-group');
+      }
     });
   }
 }

@@ -6,8 +6,8 @@ import {
   PatientModel,
   PatientPreviewModel,
 } from '../src/app/core/models/patient.model';
-import { PatientService } from '../src/app/core/services/patient.service';
-import { PatientPersonalInfoService } from '../src/app/core/services/patient-personal-info.service';
+import { PatientService } from '../src/app/pages/patients/services/patient.service';
+import { PatientPersonalInfoService } from '../src/app/pages/patients/services/patient-personal-info.service';
 
 const response = {
   name: ' Jane ',

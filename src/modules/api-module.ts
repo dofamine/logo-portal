@@ -5,6 +5,7 @@ import { AdminModule } from './admin/admin.module.js';
 import { PatientModule } from './patient/patient.module.js';
 import { SchoolModule } from './school/school.module.js';
 import { TemplateDocumentModule } from './template-document/template-document.module.js';
+import { TaskModule } from './task/task.module.js';
 
 const apiModules = [
   UserModule,
@@ -12,6 +13,7 @@ const apiModules = [
   PatientModule,
   SchoolModule,
   TemplateDocumentModule,
+  TaskModule,
 ];
 
 @Module({

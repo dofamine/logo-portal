@@ -83,7 +83,7 @@ export class PrivateLayoutComponent {
   protected closeNavigation(restoreFocus = true): void {
     const sidebarWasOpen = this.desktopSidebarOpen();
     this.sidebarInteraction.set('closed');
-    this.mainNav()?.closeMobileDocuments();
+    this.mainNav()?.closeMobileGroups();
 
     if (restoreFocus && sidebarWasOpen) {
       this.workspaceNav()?.nativeElement.focus();

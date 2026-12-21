@@ -14,7 +14,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import { PatientModel } from '../../../../../../core/models/patient.model';
-import { PatientPersonalInfoService } from '../../../../../../core/services/patient-personal-info.service';
+import { PatientPersonalInfoService } from '../../../../services/patient-personal-info.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
@@ -26,7 +26,7 @@ import {
 } from '../../../../../../shared/forms/validators/dateFormatValidator';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { PatientFormService } from '../../patient-form.service';
-import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
+import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import type { IPatientPersonalInfoRouteData } from '../../../../resolvers/patient-tab.resolvers';
 import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 

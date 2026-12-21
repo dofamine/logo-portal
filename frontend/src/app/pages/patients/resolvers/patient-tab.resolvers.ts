@@ -1,6 +1,6 @@
 import type { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../../../core/models/document.model';
-import { DocumentService } from '../../../core/services/document.service';
+import { DocumentService } from '../services/document.service';
 import { inject } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
@@ -11,18 +11,18 @@ import {
 import {
   IPatientActivity,
   PatientActivityService,
-} from '../../../core/services/patient-activity.service';
+} from '../services/patient-activity.service';
 import {
   IPatientCare,
   PatientCareService,
-} from '../../../core/services/patient-care.service';
-import { PatientContactsService } from '../../../core/services/patient-contacts.service';
+} from '../services/patient-care.service';
+import { PatientContactsService } from '../services/patient-contacts.service';
 import { IPatientContact } from '../../../core/models/contact.model';
 import { PatientModel } from '../../../core/models/patient.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { errorMessage } from '../../../core/utils/error-message';
 import { IPatientNotePage } from '../../../core/models/patient-note.model';
-import { PatientNoteService } from '../../../core/services/patient-note.service';
+import { PatientNoteService } from '../services/patient-note.service';
 
 function resolveTab<T>(request: Promise<T>): Promise<T | RedirectCommand> {
   const router = inject(Router);
@@ -75,4 +75,6 @@ export const documentsResolver: ResolveFn<IDocument[] | null> = (route) =>
     .catch(() => null);
 
 export const notesResolver: ResolveFn<IPatientNotePage | null> = (route) =>
-  inject(PatientNoteService).getNotes(patientId(route)).catch(() => null);
+  inject(PatientNoteService)
+    .getNotes(patientId(route))
+    .catch(() => null);

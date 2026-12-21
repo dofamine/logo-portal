@@ -103,14 +103,7 @@ function setup(file = original) {
         type,
       ),
     replace: () =>
-      service.replace(
-        'patient',
-        'file',
-        'author',
-        document,
-        'notes.pdf',
-        contentType,
-      ),
+      service.replace('patient', 'file', document, 'notes.pdf', contentType),
   };
 }
 
@@ -118,32 +111,27 @@ describe('PatientFileService uploads', () => {
   it.each([
     [undefined, EPatientFileType.personal],
     [EPatientFileType.medical, EPatientFileType.medical],
-  ])(
-    'creates upload metadata and history for type %s',
-    async (type, expectedType) => {
-      const { db, storage, upload } = setup();
-      storage.putFromDisk.mockImplementationOnce(async () => {
-        expect(db.patientFile.create).not.toHaveBeenCalled();
-      });
+  ])('creates upload metadata for type %s', async (type, expectedType) => {
+    const { db, storage, upload } = setup();
+    storage.putFromDisk.mockImplementationOnce(async () => {
+      expect(db.patientFile.create).not.toHaveBeenCalled();
+    });
 
-      await expect(upload(type)).resolves.toMatchObject({
-        originalFileName: 'notes.pdf',
+    await expect(upload(type)).resolves.toMatchObject({
+      originalFileName: 'notes.pdf',
+      type: expectedType,
+    });
+    const [objectKey] = storage.putFromDisk.mock.calls[0];
+    expect(db.$transaction).not.toHaveBeenCalled();
+    expect(db.patientFile.create).toHaveBeenCalledExactlyOnceWith({
+      data: expect.objectContaining({
+        patientId: 'patient',
         type: expectedType,
-      });
-      const [objectKey] = storage.putFromDisk.mock.calls[0];
-      expect(db.$transaction).not.toHaveBeenCalled();
-      expect(db.patientFile.create).toHaveBeenCalledExactlyOnceWith({
-        data: expect.objectContaining({
-          patientId: 'patient',
-          type: expectedType,
-          objectKey,
-          modifications: {
-            create: { action: 'upload', actorId: 'author', name: 'notes.pdf' },
-          },
-        }),
-      });
-    },
-  );
+        objectKey,
+        uploadedById: 'author',
+      }),
+    });
+  });
 
   it('filters a patient file list by type when requested', async () => {
     const { db, service } = setup();
@@ -291,12 +279,9 @@ describe('PatientFileService deletion', () => {
     );
     expect(current().purging).toBe(false);
     await expect(
-      service.restore(original.patientId, original.id, 'author'),
+      service.restore(original.patientId, original.id),
     ).resolves.toMatchObject({ scheduledDeletionAt: null });
-    expect(db.patientFile.update.mock.calls).toMatchObject([
-      [{ data: { modifications: { create: { action: 'scheduleDeletion' } } } }],
-      [{ data: { modifications: { create: { action: 'restore' } } } }],
-    ]);
+    expect(current().scheduledDeletionAt).toBeNull();
     expect(current().objectKey).toBe(original.objectKey);
     expect(storage.deleteObject).not.toHaveBeenCalled();
     expect(db.patientFile.deleteMany).not.toHaveBeenCalled();

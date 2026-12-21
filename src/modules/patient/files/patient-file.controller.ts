@@ -22,9 +22,9 @@ import { SessionUser } from '../../../core/decorators/session-user.decorator.js'
 import { EPatientFileType } from '../../../generated/prisma/enums.js';
 import type { TSessionUser } from '../../../shared/types/session-user.js';
 import {
-  PatientFileService,
   type PatientFileListItem,
   type PatientFileMetadata,
+  PatientFileService,
 } from './patient-file.service.js';
 import {
   DOCX_CONTENT_TYPE,
@@ -33,8 +33,8 @@ import {
 import {
   displayName,
   DocumentUploadInterceptor,
-  withValidatedDocumentUpload,
   type IUploadedDocument,
+  withValidatedDocumentUpload,
 } from '../../../shared/documents/document-upload.interceptor.js';
 
 @Controller('patients/:patientId/files')
@@ -55,11 +55,6 @@ export class PatientFileController {
   @Get(':id/download')
   download(@Param('patientId') patient: string, @Param('id') id: string) {
     return this.fileService.download(patient, id);
-  }
-
-  @Get(':id/modification-history')
-  history(@Param('patientId') patient: string, @Param('id') id: string) {
-    return this.fileService.history(patient, id);
   }
 
   @Post()
@@ -107,18 +102,10 @@ export class PatientFileController {
   replace(
     @Param('patientId') patient: string,
     @Param('id') id: string,
-    @SessionUser() user: TSessionUser,
     @UploadedFile() file?: IUploadedDocument,
-  ) {
+  ): Promise<PatientFileMetadata> {
     return withValidatedDocumentUpload(file, (document, name, contentType) =>
-      this.fileService.replace(
-        patient,
-        id,
-        user.id,
-        document,
-        name,
-        contentType,
-      ),
+      this.fileService.replace(patient, id, document, name, contentType),
     );
   }
 
@@ -126,10 +113,9 @@ export class PatientFileController {
   rename(
     @Param('patientId') patient: string,
     @Param('id') id: string,
-    @SessionUser() user: TSessionUser,
     @Body('name') name: unknown,
-  ) {
-    return this.fileService.rename(patient, id, user.id, displayName(name));
+  ): Promise<PatientFileMetadata> {
+    return this.fileService.rename(patient, id, displayName(name));
   }
 
   @Delete(':id')
@@ -145,9 +131,8 @@ export class PatientFileController {
   restore(
     @Param('patientId') patient: string,
     @Param('id') id: string,
-    @SessionUser() user: TSessionUser,
-  ) {
-    return this.fileService.restore(patient, id, user.id);
+  ): Promise<PatientFileMetadata> {
+    return this.fileService.restore(patient, id);
   }
 
   private getFileType(type: unknown): EPatientFileType | undefined {

@@ -14,7 +14,7 @@ import {
   ICreateContact,
   IPatientContact,
 } from '../../../../../../core/models/contact.model';
-import { PatientContactsService } from '../../../../../../core/services/patient-contacts.service';
+import { PatientContactsService } from '../../../../services/patient-contacts.service';
 import { NotificationService } from '../../../../../../core/services/notification.service';
 import { errorMessage } from '../../../../../../core/utils/error-message';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';

@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { EPatientFileType } from '@prisma-shared/enums';
-import { patientResolver } from '../../core/resolvers/patient.resolver';
+import { patientResolver } from './resolvers/patient.resolver';
 import {
   activityResolver,
   careResolver,
@@ -11,6 +11,12 @@ import {
   patientId,
   personalInfoResolver,
 } from './resolvers/patient-tab.resolvers';
+import { PatientPersonalInfoService } from './services/patient-personal-info.service';
+import { PatientActivityService } from './services/patient-activity.service';
+import { PatientCareService } from './services/patient-care.service';
+import { PatientContactsService } from './services/patient-contacts.service';
+import { PatientNoteService } from './services/patient-note.service';
+import { DocumentService } from './services/document.service';
 
 const loadPatient = () =>
   import('./pages/patient/patient.component').then((m) => m.PatientComponent);
@@ -39,6 +45,7 @@ export const patientsRoutes: Routes = [
   },
   {
     path: 'new',
+    providers: [PatientPersonalInfoService],
     loadComponent: loadPatient,
     title: 'ui.createPatientLogoPortal',
     children: [
@@ -54,6 +61,7 @@ export const patientsRoutes: Routes = [
   },
   {
     path: ':id',
+    providers: [PatientPersonalInfoService],
     loadComponent: loadPatient,
     resolve: { patient: patientResolver },
     runGuardsAndResolvers: 'always',
@@ -69,6 +77,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'care',
+        providers: [PatientCareService],
         loadComponent: () =>
           import('./pages/patient/tabs/patient-care/patient-care.component').then(
             (m) => m.PatientCareComponent,
@@ -79,6 +88,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'activity',
+        providers: [PatientActivityService],
         loadComponent: () =>
           import('./pages/patient/tabs/patient-activity/patient-activity.component').then(
             (m) => m.PatientActivityComponent,
@@ -94,6 +104,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'personal-documents',
+        providers: [DocumentService],
         loadComponent: loadDocuments,
         data: { documentType: EPatientFileType.personal },
         resolve: { documents: documentsResolver },
@@ -102,6 +113,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'medical-documents',
+        providers: [DocumentService],
         loadComponent: loadDocuments,
         data: { documentType: EPatientFileType.medical },
         resolve: { documents: documentsResolver },
@@ -110,6 +122,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'contacts',
+        providers: [PatientContactsService],
         loadComponent: () =>
           import('./pages/patient/tabs/patient-contacts/patient-contacts.component').then(
             (m) => m.PatientContactsComponent,
@@ -120,6 +133,7 @@ export const patientsRoutes: Routes = [
       },
       {
         path: 'diary',
+        providers: [PatientNoteService],
         title: 'ui.diarioClinicoLogoPortal',
         loadComponent: () =>
           import('./pages/patient/tabs/patient-diary/patient-diary.component').then(

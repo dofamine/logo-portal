@@ -19,7 +19,7 @@ import {
   IPatientActivity,
   IPatientActivityInput,
   PatientActivityService,
-} from '../../../../../../core/services/patient-activity.service';
+} from '../../../../services/patient-activity.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
@@ -32,7 +32,7 @@ import { UnsavedChangesDirective } from '../../../../../../shared/directives/uns
 import { ACTIVITY_OPTIONS } from '../../../../config';
 import { PatientSchoolComponent } from '../../components/patient-school/patient-school.component';
 import { PatientFormService } from '../../patient-form.service';
-import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
+import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 

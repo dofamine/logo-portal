@@ -19,7 +19,7 @@ import {
   IPatientCareInput,
   ITreatmentInput,
   PatientCareService,
-} from '../../../../../../core/services/patient-care.service';
+} from '../../../../services/patient-care.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
@@ -31,7 +31,7 @@ import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.p
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { PatientTreatmentsComponent } from '../../components/patient-treatments/patient-treatments.component';
 import { PatientFormService } from '../../patient-form.service';
-import { PatientTabSaveComponent } from '../../components/patient-tab-save.component';
+import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { MAX_TREATMENT_GROUPS } from '../../../../config';
 import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';

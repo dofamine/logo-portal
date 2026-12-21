@@ -1,0 +1,38 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.tasks-page {
+    height: 100%;
+    min-height: 32rem;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: clamp(12px, 2vw, 20px);
+}
+
+.tasks-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.task-board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(15rem, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    min-height: 0;
+    min-width: 0;
+    padding-bottom: 6px;
+}
+
+app-task-column {
+    min-height: 0;
+    min-width: 0;
+}

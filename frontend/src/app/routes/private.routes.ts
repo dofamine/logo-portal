@@ -54,6 +54,11 @@ export const privateRoutes: Routes = [
           ),
       },
       {
+        path: 'task-board',
+        loadChildren: () =>
+          import('../pages/tasks/tasks.routes').then((m) => m.tasksRoutes),
+      },
+      {
         path: 'documents',
         loadChildren: () =>
           import('../pages/documents/documents.routes').then(

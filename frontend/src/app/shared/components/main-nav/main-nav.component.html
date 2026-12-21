@@ -1,17 +1,17 @@
 <nav
-  class="main-nav"
-  [class.collapsed]="collapsed()"
-  [class.bottom-nav]="bottom()"
   [attr.aria-label]="'ui.mainNavigation' | transloco"
+  [class.bottom-nav]="bottom()"
+  [class.collapsed]="collapsed()"
+  class="main-nav"
 >
   @for (link of workspaceLinks; track link.path) {
     @if (!link.adminOnly || userService.currentUser()?.role === adminRole) {
       <a
-        [routerLink]="link.path"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-        ariaCurrentWhenActive="page"
         [attr.title]="(collapsed() ? link.label : null) | transloco"
+        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        [routerLink]="link.path"
+        ariaCurrentWhenActive="page"
+        routerLinkActive="active"
       >
         <i [class]="'pi ' + link.icon" aria-hidden="true"></i
         ><span>{{ link.label | transloco }}</span>
@@ -19,31 +19,27 @@
     }
   }
 
-  <details
-    #documentsGroup
-    #documentsRoute="routerLinkActive"
-    routerLinkActive="active-group"
-    (keydown.escape)="closeMobileDocumentsOnEscape($event)"
-  >
-    <summary
-      [attr.title]="(collapsed() ? 'ui.documents' : null) | transloco"
-      (click)="expandDocumentsSidebar($event, documentsGroup)"
+  @for (group of navigationGroups; track group.label) {
+    <details
+      #navigationGroup
+      (isActiveChange)="openActiveGroup(navigationGroup, $event)"
+      (keydown.escape)="closeMobileGroupOnEscape($event, navigationGroup)"
+      routerLinkActive="active-group"
     >
-      <i class="pi pi-folder" aria-hidden="true"></i><span>{{ 'ui.documents' | transloco }}</span>
-      <i class="pi pi-chevron-down nav-chevron" aria-hidden="true"></i>
-    </summary>
-    <div class="nav-group-links">
-      @for (link of documentsLinks; track link.path) {
-        <a
-          [routerLink]="link.path"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          (isActiveChange)="openActiveDocuments(documentsGroup, $event)"
-        >
-          <i [class]="'pi ' + link.icon" aria-hidden="true"></i
-          ><span>{{ link.label | transloco }}</span>
-        </a>
-      }
-    </div>
-  </details>
+      <summary
+        (click)="expandGroupSidebar($event, navigationGroup)"
+        [attr.title]="(collapsed() ? group.label : null) | transloco"
+      >
+        <i [class]="'pi ' + group.icon" aria-hidden="true"></i><span>{{ group.label | transloco }}</span>
+        <i aria-hidden="true" class="pi pi-chevron-down nav-chevron"></i>
+      </summary>
+      <div class="nav-group-links">
+        @for (link of group.links; track link.path) {
+          <a [routerLink]="link.path" ariaCurrentWhenActive="page" routerLinkActive="active">
+            <i [class]="'pi ' + link.icon" aria-hidden="true"></i><span>{{ link.label | transloco }}</span>
+          </a>
+        }
+      </div>
+    </details>
+  }
 </nav>

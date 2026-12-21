@@ -1,0 +1,30 @@
+<section aria-labelledby="my-tasks-title" class="surface-panel tasks-page">
+  <header class="table-heading tasks-heading">
+    <h1 id="my-tasks-title">{{ 'tasks.myTasks' | transloco }}</h1>
+    <p-button (onClick)="openTaskForm()" [disabled]="savingTask()"
+              [label]="'tasks.createTask' | transloco" icon="pi pi-plus" />
+  </header>
+  @if (!dialog() && taskError(); as errorKey) {
+    <p role="alert">{{ errorKey | transloco }}</p>
+  }
+  <div cdkDropListGroup cdkScrollable class="task-board">
+    @for (status of statuses; track status) {
+      <app-task-column (editRequested)="openTaskForm($event)" (moved)="moveTask($event)"
+                       (opened)="openTask($event)" [busy]="savingTask()"
+                       [currentUserId]="currentUserId()" [status]="status" />
+    }
+  </div>
+</section>
+@if (dialog(); as state) {
+  @if (state.mode === 'form') {
+    <app-task-form-dialog (closed)="closeTaskDialog()" (submitted)="submitTask(state.task, $event)"
+                          [currentUserId]="currentUserId()" [error]="taskError()"
+                          [saving]="savingTask()" [task]="state.task" />
+  } @else {
+    <app-task-dialog (closed)="closeTaskDialog()" (deleted)="deleteTask(state.task)"
+                     (editRequested)="openTaskForm(state.task)" (moved)="moveTask({ task: state.task, status: $event })"
+                     [canManage]="state.task.createdById === currentUserId()"
+                     [error]="taskError()" [saving]="savingTask()"
+                     [task]="state.task" />
+  }
+}

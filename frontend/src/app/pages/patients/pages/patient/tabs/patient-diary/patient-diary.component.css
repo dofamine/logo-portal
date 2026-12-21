@@ -42,10 +42,6 @@ section {
   min-width: 0;
 }
 
-.note-sort {
-  width: auto;
-}
-
 .load-more {
   justify-content: center;
   margin: 1rem 0 0;

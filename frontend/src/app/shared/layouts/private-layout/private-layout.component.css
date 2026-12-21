@@ -10,7 +10,7 @@
     isolation: isolate;
     height: 100%;
     overflow: auto;
-    padding: 16px;
+    padding: 10px;
 }
 
 .sidebar-backdrop {

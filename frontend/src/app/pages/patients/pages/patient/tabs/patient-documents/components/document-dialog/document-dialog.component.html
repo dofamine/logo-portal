@@ -1,0 +1,61 @@
+<p-dialog (visibleChange)="dismissed.emit()"
+          [closable]="!savingDocumentChanges()"
+          [closeOnEscape]="!savingDocumentChanges()"
+          [header]="title() | transloco"
+          [modal]="true" [style]="{ width:'fit-content',maxWidth:'95vw' }"
+          [visible]="true">
+  @let state = dialogPayload();
+  <form (ngSubmit)="submitDocumentAction()" [formGroup]="form" appScrollToInvalid class="document-form">
+    @if (state.action !== 'upload') {
+      <p>{{ state.doc.originalFileName }}</p>
+    }
+    @if (state.action === 'upload') {
+      @let missingFiles = form.controls.files.touched && form.controls.files.invalid;
+      <app-document-file-picker
+        (filesChange)="selectFiles($event)"
+        (retry)="retryFileUpload($event)"
+        [disabled]="savingDocumentChanges()"
+        [invalid]="missingFiles || !!uploadSelectionError()"
+        [multiple]="true"
+        [uploadStates]="uploadStates()"
+        accept=".pdf,.docx"
+        hint="ui.dropDocumentsHerePdfOrDocxUpTo"
+      />
+      @if (missingFiles || uploadSelectionError()) {
+        <p-message severity="error" size="small" variant="simple">
+          {{ (missingFiles ? 'ui.chooseAFileToContinue' : uploadSelectionError()) | transloco }}
+        </p-message>
+      }
+    }
+    @if (state.action === 'update') {
+      @let name = form.controls.name;
+      @let nameError = name.touched || name.dirty ? (name.errors | controlError) : '';
+      <label for="document-name">{{ 'ui.filename' | transloco }}</label>
+      <div class="filename-input">
+        <input [invalid]="!!nameError" [maxLength]="255 - fileExtension().length"
+               formControlName="name" id="document-name" pInputText />
+        <span>{{ fileExtension() }}</span>
+      </div>
+      @if (nameError) {
+        <p-message severity="error" size="small" variant="simple">{{ nameError }}</p-message>
+      }
+    }
+    @if (state.action === 'restore') {
+      <p>{{ 'ui.confirmDocumentRestore' | transloco }}</p>
+    }
+    @if (state.action === 'delete') {
+      <p>{{ (state.doc.scheduledDeletionAt ? 'ui.permanentlyDeleteThisDocument' : 'ui.scheduleThisDocumentForDeletionIn30Days') | transloco }}</p>
+    }
+    <div class="dialog-actions">
+      <p-button (onClick)="dismissed.emit()"
+                [disabled]="savingDocumentChanges()"
+                [label]="(hasUploadAttempts() ? 'ui.close' : 'ui.cancel') | transloco"
+                [text]="true" />
+      <p-button
+        [disabled]="savingDocumentChanges()"
+        [label]="title() | transloco" [loading]="savingDocumentChanges()"
+        [severity]="state.action === 'delete' ? 'danger' : 'primary'"
+        type="submit" />
+    </div>
+  </form>
+</p-dialog>

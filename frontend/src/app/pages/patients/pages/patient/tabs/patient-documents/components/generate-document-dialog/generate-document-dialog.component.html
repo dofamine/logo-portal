@@ -1,0 +1,55 @@
+<p-dialog
+  (visibleChange)="dismissed.emit()"
+  [closable]="!generatingDocument()"
+  [closeOnEscape]="!generatingDocument()"
+  [header]="'ui.generateDocument' | transloco"
+  [modal]="true"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [visible]="true"
+>
+  @if (loadingTemplateDocuments()) {
+    <p role="status">{{ 'ui.loadingTemplateDocuments' | transloco }}</p>
+  } @else if (templateDocumentsLoadFailed()) {
+    <app-table-load-error
+      (retry)="loadTemplateDocuments()"
+      [message]="'ui.templateDocumentsCouldNotBeLoaded'"
+    />
+  } @else if (!templateDocuments().length) {
+    <p>{{ 'ui.noTemplateDocumentsAreAvailable' | transloco }}</p>
+  } @else {
+    <label for="generate-document-template">{{ 'ui.templateDocument' | transloco }}</label>
+    <p-select
+      [fluid]="true"
+      [formControl]="selectedTemplateDocument"
+      [options]="templateDocuments()"
+      [placeholder]="'ui.selectATemplate' | transloco"
+      appendTo="body"
+      inputId="generate-document-template"
+      optionDisabled="disabled"
+      optionLabel="label"
+    />
+  }
+  @if (generationError(); as message) {
+    <p role="alert">{{ message | localizedMessage }}</p>
+  }
+  <ng-template #footer>
+    <p-button
+      (onClick)="dismissed.emit()"
+      [disabled]="generatingDocument()"
+      [label]="'ui.cancel' | transloco"
+      [text]="true"
+    />
+    <p-button
+      (onClick)="previewGeneratedDocument()"
+      [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
+      [label]="'ui.preview' | transloco"
+      [outlined]="true"
+    />
+    <p-button
+      (onClick)="generateDocument()"
+      [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
+      [label]="'ui.generate' | transloco"
+      [loading]="generatingDocument()"
+    />
+  </ng-template>
+</p-dialog>

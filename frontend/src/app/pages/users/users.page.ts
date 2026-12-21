@@ -22,7 +22,7 @@ import { SelectModule } from 'primeng/select';
 import { Table, TableModule } from 'primeng/table';
 import { RouterLink } from '@angular/router';
 import { TagModule } from 'primeng/tag';
-import { AdminService } from '../../core/services/admin.service';
+import { AdminService } from './admin.service';
 import { errorMessage } from '../../core/utils/error-message';
 import { LastActivePipe } from '../../shared/pipes/last-active-pipe';
 import { InviteUserComponent } from './components/invite-user/invite-user.component';
@@ -125,10 +125,9 @@ export class UsersPage implements OnInit {
 
     try {
       await this.adminService.invite(email);
-      this.notifications.success(
-        'ui.invitationSentToEmailUseGetLinkTo',
-        { email },
-      );
+      this.notifications.success('ui.invitationSentToEmailUseGetLinkTo', {
+        email,
+      });
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {

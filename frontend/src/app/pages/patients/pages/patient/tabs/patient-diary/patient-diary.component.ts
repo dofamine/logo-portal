@@ -13,10 +13,8 @@ import { ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PanelModule } from 'primeng/panel';
-import { SelectModule } from 'primeng/select';
 import { debounceTime, merge } from 'rxjs';
 import { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
-import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
 import {
   IPatientNote,
   IPatientNoteCursor,
@@ -27,13 +25,14 @@ import {
 } from '../../../../../../core/models/patient-note.model';
 import { EUserRole } from '../../../../../../core/models/user.model';
 import { NotificationService } from '../../../../../../core/services/notification.service';
-import { PatientNoteService } from '../../../../../../core/services/patient-note.service';
+import { PatientNoteService } from '../../../../services/patient-note.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { UserService } from '../../../../../../core/services/user.service';
 import { errorMessage } from '../../../../../../core/utils/error-message';
+import { SortButtonComponent } from '../../../../../../shared/components/sort-button/sort-button.component';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
-import { PatientNoteDialogComponent } from './components/patient-note-dialog.component';
+import { PatientNoteDialogComponent } from './components/patient-note-dialog/patient-note-dialog.component';
 import { TNoteDialog } from './patient-diary.model';
 import { VirtualScrollDirective } from './virtual-scroll.directive';
 
@@ -50,12 +49,11 @@ const defaultNoteQuery: IPatientNoteQuery = { search: '', sort: 'desc' };
   imports: [
     TranslocoPipe,
     ButtonModule,
+    SortButtonComponent,
     InputTextModule,
     LocalizedDatePipe,
-    LocalizedLabelsPipe,
     PanelModule,
     ReactiveFormsModule,
-    SelectModule,
     PatientNoteDialogComponent,
     UnsavedChangesDirective,
     VirtualScrollDirective,
@@ -70,21 +68,15 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   readonly expandedNoteIds = signal<ReadonlySet<string>>(new Set());
   readonly loadingNotes = signal(false);
   readonly notesLoadFailed = signal(false);
-  private notesRequestId = 0;
-  private expandNewNotes = false;
-
   // Search and date sort.
   readonly noteFilters = this.createNoteFilters();
-  readonly noteSortOptions = [
-    { label: 'ui.notesNewestFirst', value: 'desc' },
-    { label: 'ui.notesOldestFirst', value: 'asc' },
-  ] satisfies { label: string; value: TPatientNoteSort }[];
   readonly noteQuery = signal(defaultNoteQuery);
-
   // Note dialog and mutation state.
   readonly noteDialog = signal<TNoteDialog | null>(null);
   readonly dialog = viewChild(PatientNoteDialogComponent);
   readonly savingNote = signal(false);
+  private notesRequestId = 0;
+  private expandNewNotes = false;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -95,6 +87,10 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     private readonly destroyRef: DestroyRef,
   ) {}
 
+  get hasUnsavedChanges(): boolean {
+    return !!this.dialog()?.form.dirty;
+  }
+
   ngOnInit(): void {
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -102,10 +98,6 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
         this.setInitialNotes(data['notes'] as IPatientNotePage | null),
       );
     this.observeNoteFilters();
-  }
-
-  get hasUnsavedChanges(): boolean {
-    return !!this.dialog()?.form.dirty;
   }
 
   canLeave(): boolean | Promise<boolean> {
@@ -178,6 +170,11 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
       () => this.patientNoteService.deleteNote(id, dialog.note.id),
       'ui.noteDeleted',
     );
+  }
+
+  protected toggleNoteSort(): void {
+    const sort = this.noteFilters.controls.sort;
+    sort.setValue(sort.value === 'desc' ? 'asc' : 'desc');
   }
 
   private setInitialNotes(page: IPatientNotePage | null): void {

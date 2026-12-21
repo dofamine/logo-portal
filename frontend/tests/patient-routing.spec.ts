@@ -20,7 +20,7 @@ import { LanguageService } from '../src/app/core/i18n/language.service';
 import { EPatientFileType } from '../../src/generated/prisma/enums';
 import { PatientModel } from '../src/app/core/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
-import { PatientCareService } from '../src/app/core/services/patient-care.service';
+import { PatientCareService } from '../src/app/pages/patients/services/patient-care.service';
 import { UnsavedChangesService } from '../src/app/core/services/unsaved-changes.service';
 import { patientsRoutes } from '../src/app/pages/patients/patients.routes';
 import {
@@ -161,7 +161,10 @@ describe('patient navigation protection', () => {
       [
         UnsavedChangesService,
         { provide: DialogService, useValue: { open } },
-        { provide: LanguageService, useValue: { translate: (key: string) => key } },
+        {
+          provide: LanguageService,
+          useValue: { translate: (key: string) => key },
+        },
       ],
       null as unknown as EnvironmentInjector,
     );

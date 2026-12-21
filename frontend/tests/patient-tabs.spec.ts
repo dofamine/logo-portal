@@ -13,13 +13,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPatientContact } from '../src/app/core/models/contact.model';
 import { PatientModel } from '../src/app/core/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
-import { PatientActivityService } from '../src/app/core/services/patient-activity.service';
+import { PatientActivityService } from '../src/app/pages/patients/services/patient-activity.service';
 import {
-  PatientCareService,
   type IPatientCare,
-} from '../src/app/core/services/patient-care.service';
-import { PatientContactsService } from '../src/app/core/services/patient-contacts.service';
-import { PatientPersonalInfoService } from '../src/app/core/services/patient-personal-info.service';
+  PatientCareService,
+} from '../src/app/pages/patients/services/patient-care.service';
+import { PatientContactsService } from '../src/app/pages/patients/services/patient-contacts.service';
+import { PatientPersonalInfoService } from '../src/app/pages/patients/services/patient-personal-info.service';
 import { UnsavedChangesService } from '../src/app/core/services/unsaved-changes.service';
 import { PatientFormService } from '../src/app/pages/patients/pages/patient/patient-form.service';
 import { PatientActivityComponent } from '../src/app/pages/patients/pages/patient/tabs/patient-activity/patient-activity.component';

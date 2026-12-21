@@ -5,7 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import type { IUser } from '../../../../core/models/user.model';
-import { AdminService } from '../../../../core/services/admin.service';
+import { AdminService } from '../../admin.service';
 import { errorMessage } from '../../../../core/utils/error-message';
 
 @Component({
@@ -44,9 +44,7 @@ export class InvitationLinkComponent {
       this.copied.set(true);
       this.notifications.success('ui.invitationLinkCopied');
     } catch {
-      this.notifications.info(
-        'ui.selectAndCopyTheInvitationLinkFromThe',
-      );
+      this.notifications.info('ui.selectAndCopyTheInvitationLinkFromThe');
     }
   }
 }

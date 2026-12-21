@@ -8,18 +8,18 @@ import { DocumentSizePipe } from '../../../../../../shared/pipes/document-size.p
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TableLoadErrorComponent } from '../../../../../../shared/components/table-load-error/table-load-error.component';
-import { DocumentPreviewService } from '../../../../../../shared/components/document-preview/document-preview.service';
+import { DocumentPreviewService } from '../../../../../../core/services/document-preview.service';
 import type { TFileUploadStatus } from '../../../../../../shared/components/document-file-picker/document-file-picker.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../../../../../../core/models/document.model';
-import { DocumentService } from '../../../../../../core/services/document.service';
+import { DocumentService } from '../../../../services/document.service';
 import { NotificationService } from '../../../../../../core/services/notification.service';
 import { errorMessage } from '../../../../../../core/utils/error-message';
-import { DocumentDialogComponent } from './components/document-dialog.component';
-import { GenerateDocumentDialogComponent } from './components/generate-document-dialog.component';
+import { DocumentDialogComponent } from './components/document-dialog/document-dialog.component';
+import { GenerateDocumentDialogComponent } from './components/generate-document-dialog/generate-document-dialog.component';
 import { startDownload } from '../../../../../../shared/utils/start-download';
 import {
   documentActionIcons,
@@ -52,7 +52,6 @@ import type {
 export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
   // Tab configuration and search.
   readonly canGenerateDocument: boolean;
-  private readonly documentType: EPatientFileType;
   readonly documentColumns = documentColumns;
   readonly filenameSearch = new FormControl('', { nonNullable: true });
   // Dialog and request state.
@@ -68,6 +67,7 @@ export class PatientDocumentsComponent implements OnInit, IUnsavedChangesPage {
       this.loadingDocuments() ||
       this.documentsLoadFailed(),
   );
+  private readonly documentType: EPatientFileType;
   // Table records and available row actions.
   private readonly documents = signal<IDocument[]>([]);
   readonly documentRows = computed(() =>

@@ -39,6 +39,8 @@ model User {
   uploadedFiles      PatientFile[]
   uploadedTemplates  TemplateDocument[]
   clinicalNotes      PatientNote[]
+  assignedTasks Task[] @relation("TaskAssignee")
+  createdTasks  Task[] @relation("TaskCreator")
 
   @@map("users")
 }
@@ -208,7 +210,6 @@ model PatientFile {
 
   scheduledDeletionAt DateTime?                 @map("scheduled_deletion_at")
   purging             Boolean                   @default(false)
-  modifications       PatientFileModification[]
 
   @@index([scheduledDeletionAt])
   @@index([patientId, createdAt])
@@ -286,11 +287,47 @@ model PatientNote {
   @@map("patient_note")
 }
 
+model Task {
+  id       String      @id @default(cuid())
+  status   ETaskStatus @default(new)
+  priority EPriority
+  title    String      @db.VarChar(200)
+  body     String      @db.Text
+
+  assigneeId String @map("assignee_id")
+  assignee   User   @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
+
+  createdById String? @map("created_by_id")
+  createdBy   User?   @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([assigneeId, status, createdAt, id])
+  @@index([assigneeId, status, priority, createdAt, id])
+  @@index([createdById])
+  @@map("tasks")
+}
+
 enum ETreatment {
   logo
   tnpm
   psycotherapia
   tuttoraggio
+}
+
+enum EPriority {
+  urgent
+  high
+  medium
+  low
+}
+
+enum ETaskStatus {
+  new
+  progress
+  done
+  canceled
 }
 
 enum EActivity {
@@ -303,18 +340,4 @@ enum EPatientStatus {
   active
   deactivated
   pending
-}
-
-model PatientFileModification {
-  id Int @id @default(autoincrement())
-
-  fileId    String      @map("file_id")
-  file      PatientFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  action    String
-  actorId   String?     @map("actor_id")
-  createdAt DateTime    @default(now()) @map("created_at")
-  name      String
-
-  @@index([fileId, id])
-  @@map("patient_file_modification")
 }

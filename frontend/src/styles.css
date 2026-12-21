@@ -142,7 +142,7 @@ app-root:has(app-private-layout.mobile-workspace) {
     height: 100dvh;
 }
 
-app-root:has(app-private-layout.mobile-workspace) > app-footer {
+app-root:has(app-private-layout) > app-footer {
     display: none;
 }
 

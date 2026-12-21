@@ -12,11 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import { S3StorageService } from '../../../core/configs/s3/s3-storage.service.js';
 import { EPatientFileType } from '../../../generated/prisma/enums.js';
-import type {
-  PatientFile,
-  PatientFileModification,
-  Prisma,
-} from '../../../generated/prisma/client.js';
+import type { PatientFile, Prisma } from '../../../generated/prisma/client.js';
 import type { IUploadedDocument } from '../../../shared/documents/document-upload.interceptor.js';
 
 export type PatientFileMetadata = Omit<
@@ -30,10 +26,6 @@ export type PatientFileListItem = PatientFileMetadata & {
   resourceUrl: string;
   createdBy: string | null;
   creatorEmail: string | null;
-};
-
-export type PatientFileHistoryEntry = PatientFileModification & {
-  actorName: string | null;
 };
 
 export type PatientFileDownload = { url: string };
@@ -51,19 +43,17 @@ function metadata({
 
 const FILE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
-type UploadTarget = {
-  id: string;
-  patientId: string;
-  action: 'upload' | 'replace';
-  type?: EPatientFileType;
-};
+type UploadTarget =
+  | {
+      id: string;
+      patientId: string;
+      uploadedById: string;
+      type: EPatientFileType;
+    }
+  | { id: string; patientId: string; existing: PatientFile };
 type UploadData = Pick<
   Prisma.PatientFileUncheckedCreateInput,
-  | 'objectKey'
-  | 'originalFileName'
-  | 'contentType'
-  | 'sizeBytes'
-  | 'modifications'
+  'objectKey' | 'originalFileName' | 'contentType' | 'sizeBytes'
 >;
 
 @Injectable()
@@ -105,37 +95,6 @@ export class PatientFileService {
     }));
   }
 
-  async history(
-    patientId: string,
-    id: string,
-  ): Promise<PatientFileHistoryEntry[]> {
-    await this.find(patientId, id);
-    const entries = await this.db.patientFileModification.findMany({
-      where: { fileId: id },
-      orderBy: { id: 'desc' },
-    });
-    const actorIds = entries.flatMap(({ actorId }) =>
-      actorId ? [actorId] : [],
-    );
-    const users = await this.db.user.findMany({
-      where: { id: { in: [...new Set(actorIds)] } },
-      select: { id: true, name: true, surname: true, email: true },
-    });
-    const actors = new Map(
-      users.map((user) => [
-        user.id,
-        [user.name, user.surname].join(' ').trim() || user.email,
-      ]),
-    );
-
-    return entries.map((entry) => ({
-      ...entry,
-      actorName: entry.actorId
-        ? (actors.get(entry.actorId) ?? entry.actorId)
-        : null,
-    }));
-  }
-
   async download(patientId: string, id: string): Promise<PatientFileDownload> {
     const file = await this.find(patientId, id);
     return {
@@ -156,25 +115,24 @@ export class PatientFileService {
   ): Promise<PatientFileMetadata> {
     await this.requirePatient(patientId);
     return this.saveUpload(
-      { id: randomUUID(), patientId, action: 'upload', type },
-      actorId,
+      { id: randomUUID(), patientId, type, uploadedById: actorId },
       file,
       name,
       contentType,
     );
   }
 
-  replace(
+  async replace(
     patientId: string,
     id: string,
-    actorId: string,
     file: IUploadedDocument,
     name: string,
     contentType: string,
   ): Promise<PatientFileMetadata> {
+    const existing = await this.find(patientId, id);
+    this.requireEditable(existing);
     return this.saveUpload(
-      { id, patientId, action: 'replace' },
-      actorId,
+      { id, patientId, existing },
       file,
       name,
       contentType,
@@ -184,7 +142,6 @@ export class PatientFileService {
   async rename(
     patientId: string,
     id: string,
-    actorId: string,
     name: string,
   ): Promise<PatientFileMetadata> {
     return this.db.$transaction(async (tx) => {
@@ -197,35 +154,20 @@ export class PatientFileService {
       return metadata(
         await tx.patientFile.update({
           where: { id },
-          data: {
-            originalFileName: name,
-            modifications: {
-              create: {
-                ...this.change(file, 'rename', actorId),
-                name,
-              },
-            },
-          },
+          data: { originalFileName: name },
         }),
       );
     });
   }
 
-  async restore(
-    patientId: string,
-    id: string,
-    actorId: string,
-  ): Promise<PatientFileMetadata> {
+  async restore(patientId: string, id: string): Promise<PatientFileMetadata> {
     return this.db.$transaction(async (tx) => {
       const file = await this.lockFile(tx, patientId, id);
       if (!file.scheduledDeletionAt) return metadata(file);
       return metadata(
         await tx.patientFile.update({
           where: { id },
-          data: {
-            scheduledDeletionAt: null,
-            modifications: { create: this.change(file, 'restore', actorId) },
-          },
+          data: { scheduledDeletionAt: null },
         }),
       );
     });
@@ -240,20 +182,9 @@ export class PatientFileService {
       const file = await this.lockFile(tx, patientId, id);
       return tx.patientFile.update({
         where: { id },
-        data: {
-          ...(file.scheduledDeletionAt
-            ? { purging: true }
-            : {
-                scheduledDeletionAt: new Date(Date.now() + FILE_RETENTION_MS),
-              }),
-          modifications: {
-            create: this.change(
-              file,
-              file.scheduledDeletionAt ? 'delete' : 'scheduleDeletion',
-              actorId,
-            ),
-          },
-        },
+        data: file.scheduledDeletionAt
+          ? { purging: true }
+          : { scheduledDeletionAt: new Date(Date.now() + FILE_RETENTION_MS) },
       });
     });
     if (!file.purging) return metadata(file);
@@ -325,40 +256,36 @@ export class PatientFileService {
   }
 
   private async saveUpload(
-    { id, patientId, action, type }: UploadTarget,
-    actorId: string,
+    target: UploadTarget,
     file: IUploadedDocument,
     name: string,
     contentType: string,
   ): Promise<PatientFileMetadata> {
-    const existing =
-      action === 'replace' ? await this.find(patientId, id) : null;
-    if (existing) this.requireEditable(existing);
-
+    const { id, patientId } = target;
     const fileKey = `${this.filePrefix}/${patientId}/${id}`;
-    const objectKey = existing ? `${fileKey}/${randomUUID()}` : fileKey;
+    const objectKey =
+      'existing' in target ? `${fileKey}/${randomUUID()}` : fileKey;
     const data: UploadData = {
       objectKey,
       originalFileName: name,
       contentType,
       sizeBytes: BigInt(file.size),
-      modifications: { create: { action, actorId, name } },
     };
 
     let saved: PatientFile;
     try {
       await this.storage.putFromDisk(objectKey, file.path, contentType);
-      saved = existing
-        ? await this.saveReplacement(existing, data)
-        : await this.db.patientFile.create({
-            data: { ...data, id, patientId, uploadedById: actorId, type },
-          });
+      saved =
+        'existing' in target
+          ? await this.saveReplacement(target.existing, data)
+          : await this.db.patientFile.create({ data: { ...target, ...data } });
     } catch (error) {
       await this.reconcileUpload(objectKey);
       throw error;
     }
 
-    if (existing) await this.deleteUnusedObject(existing.objectKey);
+    if ('existing' in target)
+      await this.deleteUnusedObject(target.existing.objectKey);
     return metadata(saved);
   }
 
@@ -418,20 +345,6 @@ export class PatientFileService {
     } catch (error) {
       this.logger.error('Failed to delete unused patient file object', error);
     }
-  }
-
-  private change(
-    file: PatientFile,
-    action: string,
-    actorId: string,
-  ): Pick<PatientFileModification, 'action' | 'name'> & {
-    actorId: string;
-  } {
-    return {
-      action,
-      actorId,
-      name: file.originalFileName,
-    };
   }
 
   private async purge(

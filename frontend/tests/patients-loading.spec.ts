@@ -13,7 +13,7 @@ import {
   PatientPreviewModel,
 } from '../src/app/core/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
-import { PatientService } from '../src/app/core/services/patient.service';
+import { PatientService } from '../src/app/pages/patients/services/patient.service';
 import { PatientsPage } from '../src/app/pages/patients/patients.page';
 
 describe('Patients loading', async () => {

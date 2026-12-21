@@ -1,0 +1,76 @@
+<section [attr.aria-label]="('tasks.' + status()) | transloco" class="task-column">
+  <h2>{{ ('tasks.' + status()) | transloco }}</h2>
+  <div [formGroup]="filters" class="task-filters">
+    <p-iconfield>
+      <p-inputicon styleClass="pi pi-search" />
+      <input [attr.aria-label]="'tasks.search' | transloco" [placeholder]="'tasks.search' | transloco"
+             formControlName="search" maxlength="200"
+             pInputText type="search" />
+    </p-iconfield>
+    @let priority = filters.controls.prioritySort.value;
+    @let newestFirst = filters.controls.dateSort.value === 'desc';
+    @let dateOrder = newestFirst ? 'tasks.newestFirst' : 'tasks.oldestFirst';
+    @let priorityOrder = priority === 'asc' ? 'tasks.highestPriorityFirst' : 'tasks.lowestPriorityFirst';
+    <div class="task-sort-controls">
+      <app-sort-button (toggled)="toggleDateSort()" [active]="!priority"
+                       [compact]="true" [descending]="newestFirst"
+                       [description]="(priority ? 'tasks.sortByDate' : dateOrder) | transloco"
+                       [label]="'ui.date' | transloco" />
+      <app-sort-button (toggled)="togglePrioritySort()" [active]="!!priority"
+                       [compact]="true" [descending]="priority === 'asc'"
+                       [description]="(priority ? priorityOrder : 'tasks.sortByPriority') | transloco"
+                       [label]="'tasks.priority' | transloco" />
+      <button (click)="clearFilters()" [attr.aria-label]="'ui.clearFilters' | transloco"
+              [title]="'ui.clearFilters' | transloco" class="clear-task-filters" outlined pButton
+              size="small" type="button">
+        <i aria-hidden="true" class="pi pi-filter-slash"></i>
+      </button>
+    </div>
+  </div>
+  <div (cdkDropListDropped)="dropTask($event)" (loadMore)="loadMoreTasks()" [attr.aria-busy]="loadingTasks()"
+       [cdkDropListData]="status()"
+       [cdkDropListSortingDisabled]="true"
+       [infiniteScrollDisabled]="!nextCursor() || loadingTasks() || tasksLoadFailed()"
+       appInfiniteScroll
+       cdkDropList class="task-list">
+    @for (task of tasks(); track task.id) {
+      @let canEdit = task.createdById === currentUserId();
+      <article [cdkDragData]="task" [cdkDragDisabled]="busy()" cdkDrag class="task-card">
+        <button (click)="opened.emit(task)" [disabled]="busy()" class="task-card-content" type="button">
+          <span [class.editable]="canEdit" class="task-heading">
+            <strong [title]="task.title">{{ task.title }}</strong>
+            <app-task-priority-badge [priority]="task.priority" />
+          </span>
+          <span class="task-body">{{ task.body }}</span>
+          <span class="muted">
+            @if (task.createdBy; as creator) {
+              {{ creator.name }} {{ creator.surname }} ({{ creator.email }})
+            } @else {
+              {{ 'tasks.unknownCreator' | transloco }}
+            }
+          </span>
+          <time [attr.datetime]="task.createdAt" class="muted">
+            {{ 'ui.created' | transloco }} – {{ task.createdAt | localizedDate: 'medium' }}
+          </time>
+        </button>
+        @if (canEdit) {
+          <button (click)="editRequested.emit(task)" [attr.aria-label]="'tasks.editTask' | transloco"
+                  [disabled]="busy()" [title]="'tasks.editTask' | transloco"
+                  class="task-edit" type="button">
+            <i aria-hidden="true" class="pi pi-pencil"></i>
+          </button>
+        }
+      </article>
+    }
+    @if (loadingTasks()) {
+      <p class="muted" role="status">{{ 'tasks.loading' | transloco }}</p>
+    } @else if (tasksLoadFailed()) {
+      <p role="alert">{{ 'tasks.loadFailed' | transloco }}</p>
+      <p-button (onClick)="loadTasks()" [label]="'ui.retry' | transloco" [outlined]="true" />
+    } @else if (!tasks().length) {
+      <p class="muted">{{ 'tasks.empty' | transloco }}</p>
+    } @else if (nextCursor()) {
+      <p-button (onClick)="loadMoreTasks()" [label]="'tasks.loadMore' | transloco" [outlined]="true" />
+    }
+  </div>
+</section>

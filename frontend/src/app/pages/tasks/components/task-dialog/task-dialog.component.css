@@ -1,0 +1,44 @@
+.task-field, .task-details {
+    display: grid;
+    gap: 8px;
+}
+
+.task-field p-select {
+    width: 100%;
+}
+
+.task-description {
+    margin: 12px 0 16px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.task-details {
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--portal-border);
+    color: var(--portal-muted);
+    font-size: 0.875rem;
+}
+
+dt {
+    font-weight: 600;
+}
+
+dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.task-preview-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.delete-task {
+    margin-inline-end: auto;
+}

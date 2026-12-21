@@ -1,0 +1,19 @@
+.task-form, .task-field {
+    display: grid;
+    gap: 8px;
+}
+
+.task-form {
+    gap: 14px;
+}
+
+.assignee-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.task-field p-select {
+    width: 100%;
+}

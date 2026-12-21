@@ -14,7 +14,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { Table, TableModule } from 'primeng/table';
 import { IPatientPreview } from '../../core/models/patient.model';
-import { PatientService } from '../../core/services/patient.service';
+import { PatientService } from './services/patient.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { errorMessage } from '../../core/utils/error-message';
 import { PATIENT_STATUS_SEVERITY } from './config';
@@ -25,6 +25,7 @@ import { TagModule } from 'primeng/tag';
 import { EPatientStatus } from '@prisma-shared/enums';
 
 @Component({
+  providers: [PatientService],
   selector: 'app-patients-page',
   imports: [
     TranslocoPipe,
@@ -141,7 +142,9 @@ export class PatientsPage implements OnInit {
   private getTablePatients(): IDataRow[] {
     return this.data().map((patient) => ({
       ...patient,
-      creatorName: [patient.createdBy?.name, patient.createdBy?.surname].join(' ').trim(),
+      creatorName: [patient.createdBy?.name, patient.createdBy?.surname]
+        .join(' ')
+        .trim(),
       statusSeverity: PATIENT_STATUS_SEVERITY[patient.status],
       displayName: `${patient.surname} ${patient.name}`.trim(),
     }));
