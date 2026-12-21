@@ -6,6 +6,7 @@ import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
 import { LocalizedDatePipe } from '../../../../core/i18n/localized-date.pipe';
 import { LocalizedLabelsPipe } from '../../../../core/i18n/localized-labels.pipe';
+import { TaskPersonNamePipe } from '../../pipes/task-person-name.pipe';
 import {
   type ITask,
   taskStatusOptions,
@@ -24,6 +25,7 @@ import { TaskPriorityBadgeComponent } from '../task-priority-badge/task-priority
     LocalizedDatePipe,
     LocalizedLabelsPipe,
     TaskPriorityBadgeComponent,
+    TaskPersonNamePipe,
   ],
   templateUrl: './task-dialog.component.html',
   styleUrl: './task-dialog.component.css',
@@ -34,6 +36,7 @@ export class TaskDialogComponent implements OnInit {
   readonly saving = input.required<boolean>();
   readonly error = input<string | null>(null);
   readonly canManage = input.required<boolean>();
+  readonly canMove = input.required<boolean>();
   readonly editRequested = output<void>();
   readonly closed = output<void>();
   readonly moved = output<TTaskStatus>();

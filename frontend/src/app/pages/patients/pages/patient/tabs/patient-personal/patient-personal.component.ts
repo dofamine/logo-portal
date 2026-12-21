@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
-import { PatientModel } from '../../../../../../core/models/patient.model';
+import { PatientModel } from '../../../../../../shared/models/patient.model';
 import { PatientPersonalInfoService } from '../../../../services/patient-personal-info.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';

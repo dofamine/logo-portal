@@ -7,7 +7,7 @@ import type { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/services/user.service';
-import { errorMessage } from '../../../core/utils/error-message';
+import { errorMessage } from '../../utils/error-message';
 
 @Component({
   selector: 'app-user-menu',
@@ -16,13 +16,6 @@ import { errorMessage } from '../../../core/utils/error-message';
   styleUrl: './user-menu.component.css',
 })
 export class UserMenuComponent {
-  // Menu visibility.
-  protected readonly menuOpen = signal(false);
-
-  // Account information and actions.
-  protected readonly accountInitials = computed(() =>
-    this.getAccountInitials(),
-  );
   readonly loading = signal(false);
   readonly menu = computed<MenuItem[]>(() => [
     {
@@ -45,6 +38,12 @@ export class UserMenuComponent {
       disabled: this.loading(),
     },
   ]);
+  // Menu visibility.
+  protected readonly menuOpen = signal(false);
+  // Account information and actions.
+  protected readonly accountInitials = computed(() =>
+    this.getAccountInitials(),
+  );
 
   constructor(
     readonly users: UserService,
@@ -52,17 +51,6 @@ export class UserMenuComponent {
     private readonly auth: AuthService,
     private readonly router: Router,
   ) {}
-
-  private getAccountInitials(): string {
-    const user = this.users.currentUser();
-    const accountName = user?.name.trim() || user?.email || '';
-    return accountName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word.charAt(0))
-      .join('')
-      .toUpperCase();
-  }
 
   async logout(all = false): Promise<void> {
     if (this.loading()) return;
@@ -77,5 +65,16 @@ export class UserMenuComponent {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private getAccountInitials(): string {
+    const user = this.users.currentUser();
+    const accountName = user?.name.trim() || user?.email || '';
+    return accountName
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word.charAt(0))
+      .join('')
+      .toUpperCase();
   }
 }

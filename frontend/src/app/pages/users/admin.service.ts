@@ -5,8 +5,8 @@ import {
   EUserStatus,
   type IUser,
   UserModel,
-} from '../../core/models/user.model';
-import { IInvitation } from '../../core/models/invitation.model';
+} from '../../shared/models/user.model';
+import { IInvitation } from '../../shared/models/invitation.model';
 
 // Provided by the admin Users page, never by the root injector.
 @Injectable()

@@ -1,4 +1,4 @@
-import { EUserRole, type IUser } from '../../../../core/models/user.model';
+import { EUserRole, type IUser } from '../../../../shared/models/user.model';
 
 export type TUserAction =
   'changeRole' | 'deleteUser' | 'deactivate' | 'activate' | 'deleteInvitation';
@@ -27,10 +27,8 @@ export const USER_ACTION_LABELS = {
 
 export const USER_ACTION_MESSAGES = {
   changeRole: '',
-  deleteUser:
-    'ui.confirmUserDeletion',
+  deleteUser: 'ui.confirmUserDeletion',
   deleteInvitation: 'ui.deleteThisInvitationItsLinkWillStopWorking',
-  deactivate:
-    'ui.deactivateThisUserTheyWillBeSignedOut',
+  deactivate: 'ui.deactivateThisUserTheyWillBeSignedOut',
   activate: 'ui.allowThisUserToSignInAgain',
 } satisfies Record<TUserAction, string>;

@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   IPatientPreview,
   PatientPreviewModel,
-} from '../src/app/core/models/patient.model';
+} from '../src/app/shared/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
 import { PatientService } from '../src/app/pages/patients/services/patient.service';
 import { PatientsPage } from '../src/app/pages/patients/patients.page';

@@ -1,4 +1,4 @@
-import { EUserRole } from '../models/user.model';
+import { EUserRole } from '../../shared/models/user.model';
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
 import { UserService } from '../services/user.service';

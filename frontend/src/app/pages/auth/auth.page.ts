@@ -25,12 +25,13 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/services/auth.service';
-import { errorMessage } from '../../core/utils/error-message';
+import { errorMessage } from '../../shared/utils/error-message';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-invalid.directive';
 
 interface IAuthForm {
   email: FormControl<string>;
@@ -42,7 +43,6 @@ const matchingPasswords: ValidatorFn = (form) =>
   form.get('password')?.value === form.get('confirmPassword')?.value
     ? null
     : { passwordMismatch: true };
-import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-auth-page',
@@ -65,12 +65,12 @@ export class AuthPage implements OnInit {
   readonly success = signal('');
   readonly submitted = signal(false);
   readonly form = computed(() => this.initializeAuthForm());
-  readonly title = computed(() => AUTH_PAGE_TITLES[this.mode()]);
-  readonly description = computed(() => AUTH_PAGE_DESCRIPTIONS[this.mode()]);
-  readonly buttonLabel = computed(() => AUTH_PAGE_BUTTON_LABELS[this.mode()]);
   protected readonly EAuthPageMode = EAuthPageMode;
   private readonly routeData;
   readonly mode = computed(() => this.routeData()['mode'] as EAuthPageMode);
+  readonly title = computed(() => AUTH_PAGE_TITLES[this.mode()]);
+  readonly description = computed(() => AUTH_PAGE_DESCRIPTIONS[this.mode()]);
+  readonly buttonLabel = computed(() => AUTH_PAGE_BUTTON_LABELS[this.mode()]);
   private readonly routeParams;
   readonly token = computed(() => this.routeParams().get('token') ?? '');
 
@@ -129,7 +129,11 @@ export class AuthPage implements OnInit {
         ],
         password: [
           { value: '', disabled: mode === EAuthPageMode.forgot },
-          [Validators.required, Validators.minLength(8), Validators.maxLength(255)],
+          [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.maxLength(255),
+          ],
         ],
         confirmPassword: [
           { value: '', disabled: !registering },
@@ -145,18 +149,12 @@ export class AuthPage implements OnInit {
       () => {
         const params = this.routeParams();
         if (params.has('unavailable')) {
-          this.notifications.error(
-            'ui.sessionUnavailable',
-          );
+          this.notifications.error('ui.sessionUnavailable');
         } else if (params.has('expired')) {
-          this.notifications.info(
-            'ui.yourSessionHasExpiredPleaseSignInAgain',
-          );
+          this.notifications.info('ui.yourSessionHasExpiredPleaseSignInAgain');
         }
         if (this.mode() === EAuthPageMode.reset && !this.token()) {
-          this.notifications.error(
-            'ui.thisLinkIsMissingAResetTokenRequest',
-          );
+          this.notifications.error('ui.thisLinkIsMissingAResetTokenRequest');
         }
       },
       { injector: this.injector },

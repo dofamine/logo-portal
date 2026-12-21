@@ -4,9 +4,9 @@ import { Component, input, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import type { IUser } from '../../../../core/models/user.model';
+import type { IUser } from '../../../../shared/models/user.model';
 import { AdminService } from '../../admin.service';
-import { errorMessage } from '../../../../core/utils/error-message';
+import { errorMessage } from '../../../../shared/utils/error-message';
 
 @Component({
   selector: 'app-invitation-link',

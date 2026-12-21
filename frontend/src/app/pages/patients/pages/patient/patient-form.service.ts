@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { UnsavedChangesService } from '../../../../core/services/unsaved-changes.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { errorMessage } from '../../../../core/utils/error-message';
+import { errorMessage } from '../../../../shared/utils/error-message';
 
 @Injectable()
 export class PatientFormService {

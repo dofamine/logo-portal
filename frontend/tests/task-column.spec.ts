@@ -6,11 +6,11 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskColumnComponent } from '../src/app/pages/tasks/components/task-column/task-column.component';
 import type { ITaskPage } from '../src/app/pages/tasks/tasks.model';
-import type { TasksService } from '../src/app/pages/tasks/tasks.service';
+import type { TasksService } from '../src/app/core/services/tasks.service';
 
 describe('Done column requests', () => {
   let injector: EnvironmentInjector;
@@ -37,7 +37,10 @@ describe('Done column requests', () => {
           injector.get(DestroyRef),
         ),
     );
-    Object.assign(column, { status: signal('done') });
+    Object.assign(column, {
+      status: signal('done'),
+      assigneeId: signal('current-user'),
+    });
     column.ngOnInit();
   });
 
@@ -60,6 +63,7 @@ describe('Done column requests', () => {
       'done',
       expect.objectContaining({ search: 'report' }),
       null,
+      'current-user',
     );
     column['loadMoreTasks']();
     column['loadMoreTasks']();
@@ -68,6 +72,7 @@ describe('Done column requests', () => {
       'done',
       expect.anything(),
       cursor,
+      'current-user',
     );
   });
 
@@ -85,6 +90,33 @@ describe('Done column requests', () => {
       'done',
       expect.objectContaining({ prioritySort: 'asc' }),
       null,
+      'current-user',
+    );
+  });
+
+  it('starts on the first page when the assignee changes and ignores old results', () => {
+    getTasks.mockReturnValueOnce(of({ tasks: [], nextCursor: cursor }));
+    column.refreshTasks();
+    const stale = new Subject<ITaskPage>();
+    getTasks.mockReturnValueOnce(stale);
+    column['loadMoreTasks']();
+    Object.assign(column, { assigneeId: signal('other-user') });
+    column.ngOnChanges({
+      assigneeId: {
+        previousValue: 'current-user',
+        currentValue: 'other-user',
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    });
+    stale.next({ tasks: [], nextCursor: cursor });
+
+    expect(column['nextCursor']()).toBeNull();
+    expect(getTasks).toHaveBeenLastCalledWith(
+      'done',
+      expect.anything(),
+      null,
+      'other-user',
     );
   });
 });

@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   ICreateContact,
   IPatientContact,
-} from '../../../core/models/contact.model';
+} from '../../../shared/models/contact.model';
 import { patientResource } from './patient-resource';
 
 @Injectable()

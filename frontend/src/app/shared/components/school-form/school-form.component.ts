@@ -2,8 +2,8 @@ import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe'
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
-  input,
   computed,
+  input,
   OnChanges,
   output,
   SimpleChanges,
@@ -19,11 +19,12 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
-import { ICreateSchool, ISchool } from '../../../core/models/school.model';
+import { ICreateSchool, ISchool } from '../../models/school.model';
 import { createRequiredTextControl } from '../../forms/required-text-control';
 import { ControlErrorPipe } from '../../pipes/control-error.pipe';
 import { PhoneInputComponent } from '../../forms/phone-input/phone-input.component';
 import { SCHOOL_FIELDS, SCHOOL_TEXT_FIELDS } from './school-form.config';
+import { ScrollToInvalidDirective } from '../../directives/scroll-to-invalid.directive';
 
 interface ISchoolForm {
   name: FormControl<string>;
@@ -33,7 +34,6 @@ interface ISchoolForm {
   email: FormControl<string>;
   notes: FormControl<string>;
 }
-import { ScrollToInvalidDirective } from '../../directives/scroll-to-invalid.directive';
 
 @Component({
   selector: 'app-school-form',

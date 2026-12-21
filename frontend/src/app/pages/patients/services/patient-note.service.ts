@@ -7,7 +7,7 @@ import {
   IPatientNotePage,
   IPatientNoteQuery,
   ISavePatientNote,
-} from '../../../core/models/patient-note.model';
+} from '../../../shared/models/patient-note.model';
 
 @Injectable()
 export class PatientNoteService {

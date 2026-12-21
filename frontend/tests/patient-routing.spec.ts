@@ -18,7 +18,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { unsavedChangesGuard } from '../src/app/core/guards/unsaved-changes.guard';
 import { LanguageService } from '../src/app/core/i18n/language.service';
 import { EPatientFileType } from '../../src/generated/prisma/enums';
-import { PatientModel } from '../src/app/core/models/patient.model';
+import { PatientModel } from '../src/app/shared/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
 import { PatientCareService } from '../src/app/pages/patients/services/patient-care.service';
 import { UnsavedChangesService } from '../src/app/core/services/unsaved-changes.service';

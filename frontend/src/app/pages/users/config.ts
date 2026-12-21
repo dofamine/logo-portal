@@ -1,4 +1,4 @@
-import { EUserStatus, IUser } from '../../core/models/user.model';
+import { EUserStatus, IUser } from '../../shared/models/user.model';
 
 export const USER_STATUS_OPTIONS = [
   { label: 'ui.active', value: EUserStatus.active },

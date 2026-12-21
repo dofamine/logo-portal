@@ -1,17 +1,36 @@
-<section aria-labelledby="my-tasks-title" class="surface-panel tasks-page">
+<section aria-labelledby="task-board-title" class="surface-panel tasks-page">
   <header class="table-heading tasks-heading">
-    <h1 id="my-tasks-title">{{ 'tasks.myTasks' | transloco }}</h1>
-    <p-button (onClick)="openTaskForm()" [disabled]="savingTask()"
-              [label]="'tasks.createTask' | transloco" icon="pi pi-plus" />
+    <h1 id="task-board-title">{{ 'tasks.tasks' | transloco }}</h1>
+    <div class="task-board-actions">
+      <div class="assignee-filter">
+        <label for="board-assignee">{{ 'tasks.assignee' | transloco }}</label>
+        <p-select [ariaLabel]="'tasks.assignee' | transloco"
+                  [filterPlaceholder]="'ui.searchByNameOrEmail' | transloco" [filter]="true"
+                  [formControl]="assigneeControl" [loading]="loadingAssignees()"
+                  [options]="assigneeOptions()" [placeholder]="'tasks.selectAssignee' | transloco"
+                  [readonly]="savingTask()" appendTo="body" filterBy="displayName"
+                  inputId="board-assignee" optionLabel="displayName" optionValue="id" />
+      </div>
+      <p-button (onClick)="openTaskForm()" [disabled]="savingTask()"
+                [label]="'tasks.createTask' | transloco" icon="pi pi-plus" />
+    </div>
   </header>
+  @if (assigneesLoadFailed()) {
+    <div class="assignee-error">
+      <p role="alert">{{ 'tasks.assigneesLoadFailed' | transloco }}</p>
+      <p-button (onClick)="loadAssignees()" [label]="'ui.retry' | transloco" [outlined]="true" />
+    </div>
+  }
   @if (!dialog() && taskError(); as errorKey) {
     <p role="alert">{{ errorKey | transloco }}</p>
   }
   <div cdkDropListGroup cdkScrollable class="task-board">
-    @for (status of statuses; track status) {
-      <app-task-column (editRequested)="openTaskForm($event)" (moved)="moveTask($event)"
-                       (opened)="openTask($event)" [busy]="savingTask()"
-                       [currentUserId]="currentUserId()" [status]="status" />
+    @if (selectedAssigneeId(); as assigneeId) {
+      @for (status of statuses; track status) {
+        <app-task-column (editRequested)="openTaskForm($event)" (moved)="moveTask($event)"
+                         (opened)="openTask($event)" [assigneeId]="assigneeId"
+                         [busy]="savingTask()" [currentUserId]="currentUserId()" [status]="status" />
+      }
     }
   </div>
 </section>
@@ -23,7 +42,8 @@
   } @else {
     <app-task-dialog (closed)="closeTaskDialog()" (deleted)="deleteTask(state.task)"
                      (editRequested)="openTaskForm(state.task)" (moved)="moveTask({ task: state.task, status: $event })"
-                     [canManage]="state.task.createdById === currentUserId()"
+                     [canManage]="canManageTask(state.task)"
+                     [canMove]="state.task.assigneeId === currentUserId()"
                      [error]="taskError()" [saving]="savingTask()"
                      [task]="state.task" />
   }

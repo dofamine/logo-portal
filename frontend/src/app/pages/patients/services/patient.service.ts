@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   IPatientPreview,
   PatientPreviewModel,
-} from '../../../core/models/patient.model';
+} from '../../../shared/models/patient.model';
 
 @Injectable()
 export class PatientService {

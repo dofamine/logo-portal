@@ -1,7 +1,11 @@
 {
   "tasks.editTask": "Modifica attività",
-  "tasks.tasks": "Attività",
+  "tasks.tasks": "Bacheca attività",
   "tasks.myTasks": "Le mie attività",
+  "tasks.openTask": "attività aperta",
+  "tasks.openTasks": "attività aperte",
+  "tasks.urgentTaskCount": "{{ count }} urgente",
+  "tasks.urgentTasksCount": "{{ count }} urgenti",
   "tasks.new": "Nuove",
   "tasks.progress": "In corso",
   "tasks.done": "Completate",

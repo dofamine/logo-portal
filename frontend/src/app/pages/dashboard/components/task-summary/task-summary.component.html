@@ -1,0 +1,71 @@
+<a
+  aria-labelledby="task-summary-title"
+  class="task-summary"
+  routerLink="/task-board"
+>
+  <h2 id="task-summary-title">
+    <i aria-hidden="true" class="pi pi-list-check task-icon"></i>
+    {{ 'tasks.myTasks' | transloco }}
+    <i aria-hidden="true" class="pi pi-arrow-up-right arrow-icon"></i>
+  </h2>
+
+  <div aria-live="polite" class="summary-details">
+    @if (taskSummary(); as summary) {
+      <div class="summary-totals">
+        <div class="open-tasks">
+          <strong>{{ summary.openCount }}</strong>
+          {{
+            (summary.openCount === 1 ? 'tasks.openTask' : 'tasks.openTasks')
+              | transloco
+          }}
+        </div>
+        @if (summary.urgentOpenCount > 0) {
+          <span class="urgent-tasks">
+            {{
+              (summary.urgentOpenCount === 1
+                  ? 'tasks.urgentTaskCount'
+                  : 'tasks.urgentTasksCount'
+              ) | transloco: { count: summary.urgentOpenCount }
+            }}
+          </span>
+        }
+      </div>
+
+      <p-metergroup [value]="taskStatusMeters()" aria-hidden="true">
+        <ng-template #meter let-meter>
+          @if (meter.value > 0) {
+            <span
+              [style.background-color]="meter.color"
+              [style.flex-grow]="meter.value"
+              class="status-segment"
+            ></span>
+          }
+        </ng-template>
+        <ng-template #label></ng-template>
+      </p-metergroup>
+
+      <dl class="status-counts">
+        @for (meter of taskStatusMeters(); track meter.label) {
+          <div class="status-count">
+            <dt>{{ meter.label | transloco }}</dt>
+            <dd>
+              <span
+                [style.background-color]="meter.color"
+                aria-hidden="true"
+                class="status-dot"
+              ></span>
+              {{ meter.value }}
+            </dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="summary-message">
+        {{
+          (taskSummaryLoadFailed() ? 'tasks.loadFailed' : 'tasks.loading')
+            | transloco
+        }}
+      </p>
+    }
+  </div>
+</a>

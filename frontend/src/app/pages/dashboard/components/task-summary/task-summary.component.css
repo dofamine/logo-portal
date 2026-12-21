@@ -1,0 +1,137 @@
+:host {
+    display: block;
+    max-inline-size: 48rem;
+}
+
+.task-summary {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(0.875rem, 3vw, 1.25rem);
+    border: 1px solid var(--portal-border);
+    border-radius: 1rem;
+    background: var(--portal-surface);
+    color: var(--portal-text);
+    text-decoration: none;
+}
+
+.task-summary:hover,
+.task-summary:focus-visible {
+    border-color: var(--portal-accent);
+}
+
+.task-summary:focus-visible {
+    outline: 2px solid var(--portal-accent);
+    outline-offset: 3px;
+}
+
+h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+.task-icon {
+    color: var(--portal-accent);
+}
+
+.arrow-icon {
+    margin-inline-start: auto;
+    color: var(--portal-muted);
+    font-size: 0.875rem;
+}
+
+.summary-details {
+    display: grid;
+    gap: 1rem;
+}
+
+.summary-totals,
+.open-tasks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.summary-totals {
+    justify-content: space-between;
+}
+
+.open-tasks,
+.status-count dt,
+.summary-message {
+    color: var(--portal-muted);
+}
+
+.open-tasks strong {
+    color: var(--portal-text);
+    font-size: 2.25rem;
+    line-height: 1;
+}
+
+.urgent-tasks {
+    padding: 0.2rem 0.55rem;
+    border-radius: 1rem;
+    background: var(--portal-accent-background);
+    color: var(--portal-accent);
+    font-size: 0.875rem;
+}
+
+p-metergroup {
+    --p-metergroup-gap: 0;
+    --p-metergroup-meters-size: 0.625rem;
+    --p-metergroup-meters-background: var(--portal-surface-raised);
+}
+
+p-metergroup:has(.status-segment) {
+    --p-metergroup-meters-background: transparent;
+}
+
+.status-segment {
+    flex-basis: 0;
+    border-radius: 1rem;
+}
+
+.status-segment + .status-segment {
+    margin-inline-start: 0.25rem;
+}
+
+.status-counts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.status-count {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.status-count dt {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.status-count dd {
+    order: -1;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.status-dot {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+}
+
+.summary-message {
+    margin: 0;
+}

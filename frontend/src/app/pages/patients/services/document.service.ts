@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { EPatientFileType } from '@prisma-shared/enums';
-import type { IDocument } from '../../../core/models/document.model';
+import type { IDocument } from '../../../shared/models/document.model';
 
 @Injectable()
 export class DocumentService {

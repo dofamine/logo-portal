@@ -1,12 +1,9 @@
 import { inject } from '@angular/core';
-import {
-  HttpErrorResponse,
-  type HttpInterceptorFn,
-} from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn, } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError } from 'rxjs';
 import { UserService } from '../services/user.service';
-import { isInvalidSession } from '../utils/is-invalid-session';
+import { isInvalidSession } from '../../shared/utils/is-invalid-session';
 
 /** Expired sessions on protected requests return the user to sign in. */
 export const sessionInterceptor: HttpInterceptorFn = (request, next) => {

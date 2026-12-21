@@ -2,7 +2,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
 import { Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { ISchool } from '../../../../../../core/models/school.model';
+import { ISchool } from '../../../../../../shared/models/school.model';
 import { TelHrefPipe } from '../../../../../../shared/pipes/tel-href-pipe';
 
 @Component({

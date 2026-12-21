@@ -1,9 +1,9 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
-import type { ICreateSchool, ISchool } from '../../../core/models/school.model';
+import type { ICreateSchool, ISchool } from '../../models/school.model';
 import { SchoolService } from '../../../core/services/school.service';
-import { errorMessage } from '../../../core/utils/error-message';
+import { errorMessage } from '../../utils/error-message';
 import { SchoolFormComponent } from '../school-form/school-form.component';
 
 @Component({

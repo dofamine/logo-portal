@@ -1,13 +1,13 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { Table, TableModule } from 'primeng/table';
-import { ISchool } from '../../core/models/school.model';
+import { ISchool } from '../../shared/models/school.model';
 import { SchoolService } from '../../core/services/school.service';
-import { errorMessage } from '../../core/utils/error-message';
+import { errorMessage } from '../../shared/utils/error-message';
 import { SchoolDialogComponent } from '../../shared/components/school-dialog/school-dialog.component';
 import { SchoolActionsComponent } from './components/school-actions/school-actions.component';
 import { SchoolPreviewDialogComponent } from './components/school-preview-dialog/school-preview-dialog.component';
@@ -85,12 +85,6 @@ export class SchoolsPage implements OnInit, OnDestroy {
     }
   }
 
-  private initializeFilters(): FormGroup<ISchoolFiltersForm> {
-    return new FormGroup({
-      search: new FormControl('', { nonNullable: true }),
-    });
-  }
-
   clearFilters(table: Table): void {
     this.filtersForm.reset();
     table.clear();
@@ -103,6 +97,12 @@ export class SchoolsPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+  }
+
+  private initializeFilters(): FormGroup<ISchoolFiltersForm> {
+    return new FormGroup({
+      search: new FormControl('', { nonNullable: true }),
+    });
   }
 }
 

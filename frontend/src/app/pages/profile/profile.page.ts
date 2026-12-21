@@ -13,11 +13,11 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DateInputComponent } from '../../shared/forms/date-input/date-input.component';
 import { TextareaModule } from 'primeng/textarea';
-import { IUserProfile } from '../../core/models/profile.model';
+import { IUserProfile } from '../../shared/models/profile.model';
 import { IUnsavedChangesPage } from '../../core/guards/unsaved-changes.guard';
 import { NotificationService } from '../../core/services/notification.service';
 import { UserService } from '../../core/services/user.service';
-import { errorMessage } from '../../core/utils/error-message';
+import { errorMessage } from '../../shared/utils/error-message';
 import { PROFILE_FIELDS } from './config';
 import { IProfileForm } from './profile.model';
 import { FieldErrorPipe } from './field-error.pipe';
@@ -72,17 +72,19 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
     this.form = this.initializeProfileForm();
   }
 
-  ngOnInit(): void {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
-      this.setProfile(data['profile'] as IUserProfile);
-    });
-  }
-
   get hasUnsavedChanges(): boolean {
     return this.fields.some(({ key }) => {
       const control = this.form.controls[key];
       return control.value !== control.defaultValue;
     });
+  }
+
+  ngOnInit(): void {
+    this.route.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        this.setProfile(data['profile'] as IUserProfile);
+      });
   }
 
   async saveChanges(): Promise<void> {

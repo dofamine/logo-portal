@@ -18,6 +18,7 @@ import { ListTasksDto } from './dto/list-tasks.dto.js';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 import {
   type ITaskPage,
+  type ITaskSummary,
   TaskService,
   type TTaskAssignee,
 } from './task.service.js';
@@ -37,6 +38,16 @@ export class TaskController {
   @Get('assignees')
   getAssignees(@SessionUser() user: TSessionUser): Promise<TTaskAssignee[]> {
     return this.taskService.getAssignees(user);
+  }
+
+  @Get('board-assignees')
+  getBoardAssignees(): Promise<TTaskAssignee[]> {
+    return this.taskService.getBoardAssignees();
+  }
+
+  @Get('summary')
+  getTaskSummary(@SessionUser() user: TSessionUser): Promise<ITaskSummary> {
+    return this.taskService.getTaskSummary(user.id);
   }
 
   @Post()

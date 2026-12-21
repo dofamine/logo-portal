@@ -1,9 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { IProfileData, IUserProfile } from '../models/profile.model';
-import { IUser, UserModel } from '../models/user.model';
-import { isInvalidSession } from '../utils/is-invalid-session';
+import { IProfileData, IUserProfile } from '../../shared/models/profile.model';
+import { IUser, UserModel } from '../../shared/models/user.model';
+import { isInvalidSession } from '../../shared/utils/is-invalid-session';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {

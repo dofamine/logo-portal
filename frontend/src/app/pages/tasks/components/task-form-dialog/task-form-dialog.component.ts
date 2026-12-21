@@ -12,8 +12,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { LocalizedLabelsPipe } from '../../../../core/i18n/localized-labels.pipe';
-import { TasksService } from '../../tasks.service';
+import { TasksService } from '../../../../core/services/tasks.service';
 import { createRequiredTextControl } from '../../../../shared/forms/required-text-control';
+import { getTaskAssigneeOption } from '../../task-person';
 import {
   type ICreateTask,
   type ITask,
@@ -65,7 +66,10 @@ export class TaskFormDialogComponent implements OnInit {
 
   ngOnInit(): void {
     const task = this.task();
-    if (task) this.taskForm.patchValue(task);
+    if (task) {
+      this.taskForm.patchValue(task);
+      this.assignees.set([getTaskAssigneeOption(task.assignee)]);
+    }
     void this.loadAssignees();
   }
 
@@ -74,15 +78,14 @@ export class TaskFormDialogComponent implements OnInit {
     this.assigneesLoadFailed.set(false);
     try {
       const people = await this.tasksService.getAssignees();
-      this.assignees.set(
-        people.map(({ id, name, surname, email }) => {
-          const fullName = [name, surname].filter(Boolean).join(' ');
-          return {
-            id,
-            displayName: fullName ? `${fullName} (${email})` : email,
-          };
-        }),
-      );
+      const currentAssignee = this.task()?.assignee;
+      if (
+        currentAssignee &&
+        !people.some(({ id }) => id === currentAssignee.id)
+      ) {
+        people.unshift(currentAssignee);
+      }
+      this.assignees.set(people.map(getTaskAssigneeOption));
     } catch {
       this.assigneesLoadFailed.set(true);
     } finally {

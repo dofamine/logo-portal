@@ -4,6 +4,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
 } from 'class-validator';
 import { EPriority, ETaskStatus } from '../../../generated/prisma/enums.js';
@@ -11,6 +12,12 @@ import { EPriority, ETaskStatus } from '../../../generated/prisma/enums.js';
 export class ListTasksDto {
   @IsEnum(ETaskStatus)
   status: ETaskStatus;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(100)
+  assigneeId?: string;
 
   @IsOptional()
   @IsString()

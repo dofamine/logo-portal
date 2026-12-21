@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { IProfileData } from '../../core/models/profile.model';
+import { IProfileData } from '../../shared/models/profile.model';
 
 export interface IProfileForm {
   name: FormControl<string>;

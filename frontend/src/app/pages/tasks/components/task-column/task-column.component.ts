@@ -3,9 +3,11 @@ import {
   Component,
   DestroyRef,
   input,
+  type OnChanges,
   OnInit,
   output,
   signal,
+  type SimpleChanges,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,6 +30,8 @@ import {
 import { LocalizedDatePipe } from '../../../../core/i18n/localized-date.pipe';
 import { SortButtonComponent } from '../../../../shared/components/sort-button/sort-button.component';
 import { InfiniteScrollDirective } from '../../../../shared/directives/infinite-scroll.directive';
+import { TaskPersonInitialsPipe } from '../../pipes/task-person-initials.pipe';
+import { TaskPersonNamePipe } from '../../pipes/task-person-name.pipe';
 import type {
   ITask,
   ITaskCursor,
@@ -36,7 +40,7 @@ import type {
   TTaskSort,
   TTaskStatus,
 } from '../../tasks.model';
-import { TasksService } from '../../tasks.service';
+import { TasksService } from '../../../../core/services/tasks.service';
 import { TaskPriorityBadgeComponent } from '../task-priority-badge/task-priority-badge.component';
 
 type TTaskRequest = 'search' | 'refresh' | 'page';
@@ -62,13 +66,16 @@ interface ITaskFilterForm {
     InputIconModule,
     LocalizedDatePipe,
     InfiniteScrollDirective,
+    TaskPersonInitialsPipe,
+    TaskPersonNamePipe,
   ],
   templateUrl: './task-column.component.html',
   styleUrl: './task-column.component.css',
 })
-export class TaskColumnComponent implements OnInit {
+export class TaskColumnComponent implements OnInit, OnChanges {
   // Board inputs and actions.
   readonly status = input.required<TTaskStatus>();
+  readonly assigneeId = input.required<string>();
   readonly busy = input.required<boolean>();
   readonly currentUserId = input.required<string | undefined>();
   readonly editRequested = output<ITask>();
@@ -101,6 +108,11 @@ export class TaskColumnComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.taskRequests.next('search'));
     this.clearFilters();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const assignee = changes['assigneeId'];
+    if (assignee && !assignee.firstChange) this.refreshTasks();
   }
 
   refreshTasks(): void {
@@ -139,6 +151,7 @@ export class TaskColumnComponent implements OnInit {
     if (
       !event.isPointerOverContainer ||
       event.previousContainer === event.container ||
+      event.item.data.assigneeId !== this.currentUserId() ||
       this.busy()
     ) {
       return;
@@ -170,6 +183,7 @@ export class TaskColumnComponent implements OnInit {
           this.status(),
           this.filters.getRawValue(),
           this.nextCursor(),
+          this.assigneeId(),
         ),
       ),
       catchError(() => {

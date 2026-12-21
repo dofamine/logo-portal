@@ -5,7 +5,7 @@ import { Component, type OnInit, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { NotificationService } from '../../core/services/notification.service';
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
-import type { ITemplateVariableGroup } from '../../core/models/template-document.model';
+import type { ITemplateVariableGroup } from '../../shared/models/template-document.model';
 import { TemplateDocumentService } from '../../core/services/template-document.service';
 
 @Component({

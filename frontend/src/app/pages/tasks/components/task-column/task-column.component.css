@@ -4,13 +4,42 @@
     gap: 12px;
     height: 100%;
     padding: 12px;
-    border: 1px solid var(--portal-border);
+    border: 1px solid color-mix(in srgb, var(--column-accent) 24%, var(--portal-border));
     border-radius: 10px;
+    background: color-mix(in srgb, var(--column-accent) 6%, var(--portal-surface));
+}
+
+.task-column[data-status='new'] {
+    --column-accent: light-dark(#475569, #a5b4cb);
+    --column-header: light-dark(#e2e8f0, #2b3649);
+}
+
+.task-column[data-status='progress'] {
+    --column-accent: light-dark(#1d4ed8, #93c5fd);
+    --column-header: light-dark(#dbeafe, #203657);
+}
+
+.task-column[data-status='done'] {
+    --column-accent: light-dark(#047857, #6ee7b7);
+    --column-header: light-dark(#d1fae5, #163d32);
+}
+
+.task-column[data-status='canceled'] {
+    --column-accent: light-dark(#a33a26, #fda38c);
+    --column-header: light-dark(#ffe4dc, #4a2d29);
 }
 
 h2 {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.875rem;
+}
+
+h2 span {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 4px 8px;
+    background: var(--column-header);
+    color: var(--column-accent);
 }
 
 .task-filters, .task-list {
@@ -72,8 +101,34 @@ h2 {
     background: transparent;
     color: inherit;
     font: inherit;
-    cursor: grab;
+    cursor: pointer;
     overflow-wrap: anywhere;
+}
+
+.task-card:not(.cdk-drag-disabled) .task-card-content {
+    cursor: grab;
+}
+
+.task-card-footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.task-assignee-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: auto;
+    border-radius: 50%;
+    background: light-dark(#e0e7ff, #30395d);
+    color: light-dark(#3730a3, #c7d2fe);
+    font-size: 0.6875rem;
+    font-weight: 700;
 }
 
 .task-body {

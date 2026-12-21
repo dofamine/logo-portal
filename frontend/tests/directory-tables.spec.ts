@@ -4,7 +4,7 @@ import {
   type EnvironmentInjector,
 } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ISchool } from '../src/app/core/models/school.model';
+import type { ISchool } from '../src/app/shared/models/school.model';
 import { SchoolService } from '../src/app/core/services/school.service';
 import { SchoolsPage } from '../src/app/pages/schools/schools.page';
 
@@ -25,9 +25,7 @@ describe('Schools table loading', () => {
 
   function create(fetch: ReturnType<typeof vi.fn>) {
     injector = createEnvironmentInjector(
-      [
-        { provide: SchoolService, useValue: { getSchools: fetch } },
-      ],
+      [{ provide: SchoolService, useValue: { getSchools: fetch } }],
       null as unknown as EnvironmentInjector,
     );
     page = new SchoolsPage(injector.get(SchoolService));
@@ -43,9 +41,10 @@ describe('Schools table loading', () => {
   it('loads the complete list in one request', async () => {
     let finish!: (schools: (typeof item)[]) => void;
     const fetch = vi.fn(
-      () => new Promise<(typeof item)[]>((resolve) => {
-        finish = resolve;
-      }),
+      () =>
+        new Promise<(typeof item)[]>((resolve) => {
+          finish = resolve;
+        }),
     );
     const page = create(fetch);
     expect(page.items()).toEqual([]);
@@ -68,9 +67,10 @@ describe('Schools table loading', () => {
   it('ignores a response after leaving the page', async () => {
     let finish!: (schools: (typeof item)[]) => void;
     const fetch = vi.fn(
-      () => new Promise<(typeof item)[]>((resolve) => {
-        finish = resolve;
-      }),
+      () =>
+        new Promise<(typeof item)[]>((resolve) => {
+          finish = resolve;
+        }),
     );
     const page = create(fetch);
     page.ngOnDestroy();

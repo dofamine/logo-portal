@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { EActivity } from '@prisma-shared/enums';
-import { IPatientClass } from '../../../core/models/patient.model';
+import { IPatientClass } from '../../../shared/models/patient.model';
 import { optionalPatientRecord, patientResource } from './patient-resource';
 
 export interface IPatientActivityInput {

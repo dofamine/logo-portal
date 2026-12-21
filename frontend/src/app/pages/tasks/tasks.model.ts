@@ -60,6 +60,12 @@ export interface ITaskPage {
   nextCursor: ITaskCursor | null;
 }
 
+export interface ITaskSummary {
+  counts: Record<TTaskStatus, number>;
+  openCount: number;
+  urgentOpenCount: number;
+}
+
 export interface ITaskMove {
   task: ITask;
   status: TTaskStatus;

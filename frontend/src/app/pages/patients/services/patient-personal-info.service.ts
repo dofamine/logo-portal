@@ -6,7 +6,7 @@ import {
   IPatient,
   PatientModel,
   TUpdatePatientPayload,
-} from '../../../core/models/patient.model';
+} from '../../../shared/models/patient.model';
 
 @Injectable()
 export class PatientPersonalInfoService {

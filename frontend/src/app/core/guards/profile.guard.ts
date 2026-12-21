@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { UserService } from '../services/user.service';
-import { EUserRole } from '../models/user.model';
+import { EUserRole } from '../../shared/models/user.model';
 
 export const profileGuard: CanActivateFn = async (route) => {
   const users = inject(UserService);

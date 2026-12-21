@@ -11,7 +11,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { DocumentFilePickerComponent } from '../../../../shared/components/document-file-picker/document-file-picker.component';
-import type { ITemplateDocumentUpload } from '../../../../core/models/template-document.model';
+import type { ITemplateDocumentUpload } from '../../../../shared/models/template-document.model';
 
 interface ITemplateDocumentForm {
   file: FormControl<File | null>;

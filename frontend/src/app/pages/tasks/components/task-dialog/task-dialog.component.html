@@ -14,19 +14,25 @@
     </div>
   </ng-template>
   <p class="task-description">{{ selectedTask.body }}</p>
-  <div class="task-field">
-    <label for="task-status">{{ 'tasks.status' | transloco }}</label>
-    <p-select [formControl]="selectedStatus" [options]="statusOptions | localizedLabels"
-              [readonly]="saving() || confirmingDelete()"
-              appendTo="body" inputId="task-status" optionLabel="label" optionValue="value" />
-  </div>
+  @if (canMove()) {
+    <div class="task-field">
+      <label for="task-status">{{ 'tasks.status' | transloco }}</label>
+      <p-select [formControl]="selectedStatus" [options]="statusOptions | localizedLabels"
+                [readonly]="saving() || confirmingDelete()"
+                appendTo="body" inputId="task-status" optionLabel="label" optionValue="value" />
+    </div>
+  }
   <dl class="task-details">
+    @if (!canMove()) {
+      <dt>{{ 'tasks.status' | transloco }}</dt>
+      <dd>{{ ('tasks.' + selectedTask.status) | transloco }}</dd>
+    }
     <dt>{{ 'tasks.assignee' | transloco }}</dt>
     <dd>{{ selectedTask.assignee.name }} {{ selectedTask.assignee.surname }} ({{ selectedTask.assignee.email }})</dd>
     <dt>{{ 'ui.createdBy' | transloco }}</dt>
     <dd>
       @if (selectedTask.createdBy; as creator) {
-        {{ creator.name }} {{ creator.surname }} ({{ creator.email }})
+        {{ creator | taskPersonName }}
       } @else {
         {{ 'tasks.unknownCreator' | transloco }}
       }
@@ -46,9 +52,11 @@
                 icon="pi pi-trash" severity="danger" />
     }
     <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.close' | transloco" [outlined]="true" />
-    <p-button (onClick)="moved.emit(selectedStatus.value)" [disabled]="selectedStatus.value === selectedTask.status"
-              [label]="'ui.save' | transloco"
-              [loading]="saving()" />
+    @if (canMove()) {
+      <p-button (onClick)="moved.emit(selectedStatus.value)" [disabled]="selectedStatus.value === selectedTask.status"
+                [label]="'ui.save' | transloco"
+                [loading]="saving()" />
+    }
   </ng-template>
 </p-dialog>
 

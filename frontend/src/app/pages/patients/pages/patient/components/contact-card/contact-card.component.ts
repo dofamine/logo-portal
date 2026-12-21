@@ -2,13 +2,19 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
 import { Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { IPatientContact } from '../../../../../../core/models/contact.model';
+import { IPatientContact } from '../../../../../../shared/models/contact.model';
 import { TelHrefPipe } from '../../../../../../shared/pipes/tel-href-pipe';
 import { WhatsappNumberPipe } from '../../../../../../shared/pipes/whatsapp-number-pipe';
 
 @Component({
   selector: 'app-contact-card',
-  imports: [TranslocoPipe, LocalizedDatePipe, ButtonModule, TelHrefPipe, WhatsappNumberPipe],
+  imports: [
+    TranslocoPipe,
+    LocalizedDatePipe,
+    ButtonModule,
+    TelHrefPipe,
+    WhatsappNumberPipe,
+  ],
   templateUrl: './contact-card.component.html',
   styleUrls: [
     '../../../../../../shared/styles/detail-card.css',

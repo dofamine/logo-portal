@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { RedirectCommand, ResolveFn, Router } from '@angular/router';
-import { PatientModel } from '../../../core/models/patient.model';
+import { PatientModel } from '../../../shared/models/patient.model';
 import { PatientPersonalInfoService } from '../services/patient-personal-info.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { errorMessage } from '../../../core/utils/error-message';
+import { errorMessage } from '../../../shared/utils/error-message';
 
 export const patientResolver: ResolveFn<PatientModel | null> = async (
   route,

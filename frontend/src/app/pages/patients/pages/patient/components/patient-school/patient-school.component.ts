@@ -12,9 +12,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
-import { ISchool } from '../../../../../../core/models/school.model';
+import { ISchool } from '../../../../../../shared/models/school.model';
 import { SchoolService } from '../../../../../../core/services/school.service';
-import { errorMessage } from '../../../../../../core/utils/error-message';
+import { errorMessage } from '../../../../../../shared/utils/error-message';
 import { SchoolCardComponent } from '../school-card/school-card.component';
 import { SchoolDialogComponent } from '../../../../../../shared/components/school-dialog/school-dialog.component';
 
@@ -50,7 +50,9 @@ export class PatientSchoolComponent implements OnInit {
   readonly options = computed(() =>
     this.schoolList()?.map((school) => ({
       ...school,
-      displayName: school.plesso ? `${school.name} (${school.plesso})` : school.name,
+      displayName: school.plesso
+        ? `${school.name} (${school.plesso})`
+        : school.name,
     })),
   );
   readonly selectedSchool = computed<ISchool | null>(() => {

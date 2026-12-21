@@ -13,10 +13,10 @@ import { ButtonModule } from 'primeng/button';
 import {
   ICreateContact,
   IPatientContact,
-} from '../../../../../../core/models/contact.model';
+} from '../../../../../../shared/models/contact.model';
 import { PatientContactsService } from '../../../../services/patient-contacts.service';
 import { NotificationService } from '../../../../../../core/services/notification.service';
-import { errorMessage } from '../../../../../../core/utils/error-message';
+import { errorMessage } from '../../../../../../shared/utils/error-message';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { ContactCardComponent } from '../../components/contact-card/contact-card.component';

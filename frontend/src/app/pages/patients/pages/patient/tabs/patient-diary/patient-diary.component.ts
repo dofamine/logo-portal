@@ -22,13 +22,13 @@ import {
   IPatientNoteQuery,
   ISavePatientNote,
   TPatientNoteSort,
-} from '../../../../../../core/models/patient-note.model';
-import { EUserRole } from '../../../../../../core/models/user.model';
+} from '../../../../../../shared/models/patient-note.model';
+import { EUserRole } from '../../../../../../shared/models/user.model';
 import { NotificationService } from '../../../../../../core/services/notification.service';
 import { PatientNoteService } from '../../../../services/patient-note.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { UserService } from '../../../../../../core/services/user.service';
-import { errorMessage } from '../../../../../../core/utils/error-message';
+import { errorMessage } from '../../../../../../shared/utils/error-message';
 import { SortButtonComponent } from '../../../../../../shared/components/sort-button/sort-button.component';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';

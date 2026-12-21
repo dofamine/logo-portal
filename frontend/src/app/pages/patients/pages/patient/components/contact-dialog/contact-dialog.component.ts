@@ -22,7 +22,7 @@ import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import {
   ICreateContact,
   IPatientContact,
-} from '../../../../../../core/models/contact.model';
+} from '../../../../../../shared/models/contact.model';
 import { TContactForm } from './contact-dialog.model';
 import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 

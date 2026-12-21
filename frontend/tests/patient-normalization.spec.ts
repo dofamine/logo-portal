@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   PatientModel,
   PatientPreviewModel,
-} from '../src/app/core/models/patient.model';
+} from '../src/app/shared/models/patient.model';
 import { PatientService } from '../src/app/pages/patients/services/patient.service';
 import { PatientPersonalInfoService } from '../src/app/pages/patients/services/patient-personal-info.service';
 

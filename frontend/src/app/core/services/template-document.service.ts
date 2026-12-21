@@ -5,7 +5,7 @@ import type {
   ITemplateDocument,
   ITemplateDocumentUpload,
   ITemplateVariableGroup,
-} from '../models/template-document.model';
+} from '../../shared/models/template-document.model';
 
 @Injectable()
 export class TemplateDocumentService {

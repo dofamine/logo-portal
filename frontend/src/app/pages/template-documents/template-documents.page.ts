@@ -6,10 +6,10 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
-import { EUserRole } from '../../core/models/user.model';
+import { EUserRole } from '../../shared/models/user.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { UserService } from '../../core/services/user.service';
-import { errorMessage } from '../../core/utils/error-message';
+import { errorMessage } from '../../shared/utils/error-message';
 import { DocumentPreviewService } from '../../core/services/document-preview.service';
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { DocumentSizePipe } from '../../shared/pipes/document-size.pipe';
@@ -17,7 +17,7 @@ import { TemplateDocumentUploadComponent } from './components/template-document-
 import type {
   ITemplateDocument,
   ITemplateDocumentUpload,
-} from '../../core/models/template-document.model';
+} from '../../shared/models/template-document.model';
 import { TemplateDocumentService } from '../../core/services/template-document.service';
 
 @Component({

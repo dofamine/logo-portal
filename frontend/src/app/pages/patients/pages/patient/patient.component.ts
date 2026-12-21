@@ -10,7 +10,7 @@ import {
 import { filter, map } from 'rxjs';
 import { Tabs, TabsModule } from 'primeng/tabs';
 import { TooltipModule } from 'primeng/tooltip';
-import { PatientModel } from '../../../../core/models/patient.model';
+import { PatientModel } from '../../../../shared/models/patient.model';
 
 @Component({
   selector: 'app-patient',
@@ -76,8 +76,6 @@ export class PatientComponent implements OnInit {
 
   private getTitle(): string {
     const patient = this.patient();
-    return patient
-      ? `${patient.name} ${patient.surname}`
-      : '';
+    return patient ? `${patient.name} ${patient.surname}` : '';
   }
 }

@@ -12,7 +12,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { ISavePatientNote } from '../../../../../../../../core/models/patient-note.model';
+import { ISavePatientNote } from '../../../../../../../../shared/models/patient-note.model';
 import { DateInputComponent } from '../../../../../../../../shared/forms/date-input/date-input.component';
 import { createRequiredTextControl } from '../../../../../../../../shared/forms/required-text-control';
 import { dateFormatValidator } from '../../../../../../../../shared/forms/validators/dateFormatValidator';

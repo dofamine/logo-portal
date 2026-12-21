@@ -8,7 +8,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { EUserRole } from '../../../core/models/user.model';
+import { EUserRole } from '../../models/user.model';
 import { UserService } from '../../../core/services/user.service';
 
 const workspaceLinks = [
@@ -26,6 +26,12 @@ const workspaceLinks = [
     icon: 'pi-building',
     adminOnly: false,
   },
+  {
+    path: '/task-board',
+    label: 'tasks.tasks',
+    icon: 'pi-list-check',
+    adminOnly: false,
+  },
 ];
 
 const navigationGroups = [
@@ -39,17 +45,6 @@ const navigationGroups = [
         icon: 'pi-file-word',
       },
       { path: '/documents/variables', label: 'ui.variables', icon: 'pi-list' },
-    ],
-  },
-  {
-    label: 'tasks.tasks',
-    icon: 'pi-list-check',
-    links: [
-      {
-        path: '/task-board/my-tasks',
-        label: 'tasks.myTasks',
-        icon: 'pi-check-square',
-      },
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { IUser } from '../../core/models/user.model';
+import { IUser } from '../../shared/models/user.model';
 
 export interface IUserFiltersForm {
   search: FormControl<string>;

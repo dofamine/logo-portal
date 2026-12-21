@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
-  type EPriority,
+  EPriority,
   ETaskStatus,
   type Prisma,
   Role,
@@ -43,15 +43,47 @@ export interface ITaskPage {
   nextCursor: ITaskCursor | null;
 }
 
+export interface ITaskSummary {
+  counts: Record<ETaskStatus, number>;
+  openCount: number;
+  urgentOpenCount: number;
+}
+
 @Injectable()
 export class TaskService {
   constructor(private readonly prismaService: PrismaService) {}
+
+  async getTaskSummary(userId: string): Promise<ITaskSummary> {
+    const groups = await this.prismaService.task.groupBy({
+      by: ['status', 'priority'],
+      where: { assigneeId: userId },
+      _count: { _all: true },
+    });
+    const counts: ITaskSummary['counts'] = {
+      new: 0,
+      progress: 0,
+      done: 0,
+      canceled: 0,
+    };
+    let urgentOpenCount = 0;
+
+    for (const { status, priority, _count } of groups) {
+      counts[status] += _count._all;
+      const open =
+        status === ETaskStatus.new || status === ETaskStatus.progress;
+      if (open && priority === EPriority.urgent) {
+        urgentOpenCount += _count._all;
+      }
+    }
+
+    return { counts, openCount: counts.new + counts.progress, urgentOpenCount };
+  }
 
   async getTasks(query: ListTasksDto, userId: string): Promise<ITaskPage> {
     const paginated = query.status === ETaskStatus.done;
     const tasks = await this.prismaService.task.findMany({
       where: {
-        assigneeId: userId,
+        assigneeId: query.assigneeId ?? userId,
         status: query.status,
         AND: [
           getTaskSearchFilter(query.search),
@@ -85,10 +117,17 @@ export class TaskService {
     });
   }
 
+  getBoardAssignees(): Promise<TTaskAssignee[]> {
+    return this.prismaService.user.findMany({
+      orderBy: [{ name: 'asc' }, { surname: 'asc' }, { email: 'asc' }],
+      select: personFields,
+    });
+  }
+
   async createTask(payload: CreateTaskDto, user: TSessionUser): Promise<void> {
-    const fields = await this.getTaskFields(payload, user);
+    await this.validateAssignee(payload.assigneeId, user);
     await this.prismaService.task.create({
-      data: { ...fields, createdById: user.id },
+      data: { ...this.getTaskFields(payload), createdById: user.id },
     });
   }
 
@@ -97,10 +136,20 @@ export class TaskService {
     payload: CreateTaskDto,
     user: TSessionUser,
   ): Promise<void> {
-    const data = await this.getTaskFields(payload, user);
+    const owner = { id, createdById: user.id };
+    const task = await this.prismaService.task.findFirst({
+      where: owner,
+      select: { assigneeId: true },
+    });
+    if (!task) throw new NotFoundException('Task not found');
+
+    if (task.assigneeId !== payload.assigneeId) {
+      await this.validateAssignee(payload.assigneeId, user);
+    }
+
     const result = await this.prismaService.task.updateMany({
-      where: { id, createdById: user.id, assigneeId: user.id },
-      data,
+      where: { ...owner, assigneeId: task.assigneeId },
+      data: this.getTaskFields(payload),
     });
     if (!result.count) throw new NotFoundException('Task not found');
   }
@@ -119,28 +168,30 @@ export class TaskService {
 
   async deleteTask(id: string, userId: string): Promise<void> {
     const result = await this.prismaService.task.deleteMany({
-      where: { id, assigneeId: userId, createdById: userId },
+      where: { id, createdById: userId },
     });
     if (!result.count) throw new NotFoundException('Task not found');
   }
 
-  private async getTaskFields(
-    payload: CreateTaskDto,
+  private async validateAssignee(
+    assigneeId: string,
     user: TSessionUser,
-  ): Promise<CreateTaskDto> {
+  ): Promise<void> {
     const assignee = await this.prismaService.user.findFirst({
       where: {
-        AND: [this.getAssigneeFilter(user), { id: payload.assigneeId }],
+        AND: [this.getAssigneeFilter(user), { id: assigneeId }],
       },
       select: { id: true },
     });
     if (!assignee) throw new NotFoundException('Assignee not found');
+  }
 
+  private getTaskFields(payload: CreateTaskDto): CreateTaskDto {
     return {
       title: payload.title.trim(),
       body: payload.body.trim(),
       priority: payload.priority,
-      assigneeId: assignee.id,
+      assigneeId: payload.assigneeId,
     };
   }
 

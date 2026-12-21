@@ -14,8 +14,10 @@ export interface ICreateContact {
   notes: string | null;
 }
 
-export interface IPatientContact
-  extends Omit<ICreateContact, 'residentPlace' | 'livingAddress'> {
+export interface IPatientContact extends Omit<
+  ICreateContact,
+  'residentPlace' | 'livingAddress'
+> {
   id: string;
   createdAt: string;
   residentPlace: string | null;

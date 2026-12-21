@@ -1,5 +1,5 @@
-<section [attr.aria-label]="('tasks.' + status()) | transloco" class="task-column">
-  <h2>{{ ('tasks.' + status()) | transloco }}</h2>
+<section [attr.aria-label]="('tasks.' + status()) | transloco" [attr.data-status]="status()" class="task-column">
+  <h2><span>{{ ('tasks.' + status()) | transloco }}</span></h2>
   <div [formGroup]="filters" class="task-filters">
     <p-iconfield>
       <p-inputicon styleClass="pi pi-search" />
@@ -34,8 +34,9 @@
        appInfiniteScroll
        cdkDropList class="task-list">
     @for (task of tasks(); track task.id) {
+      @let canMove = task.assigneeId === currentUserId();
       @let canEdit = task.createdById === currentUserId();
-      <article [cdkDragData]="task" [cdkDragDisabled]="busy()" cdkDrag class="task-card">
+      <article [cdkDragData]="task" [cdkDragDisabled]="busy() || !canMove" cdkDrag class="task-card">
         <button (click)="opened.emit(task)" [disabled]="busy()" class="task-card-content" type="button">
           <span [class.editable]="canEdit" class="task-heading">
             <strong [title]="task.title">{{ task.title }}</strong>
@@ -43,15 +44,21 @@
           </span>
           <span class="task-body">{{ task.body }}</span>
           <span class="muted">
+            {{ 'ui.createdBy' | transloco }}:
             @if (task.createdBy; as creator) {
-              {{ creator.name }} {{ creator.surname }} ({{ creator.email }})
+              {{ creator | taskPersonName }}
             } @else {
               {{ 'tasks.unknownCreator' | transloco }}
             }
           </span>
-          <time [attr.datetime]="task.createdAt" class="muted">
-            {{ 'ui.created' | transloco }} – {{ task.createdAt | localizedDate: 'medium' }}
-          </time>
+          <span class="task-card-footer">
+            <time [attr.datetime]="task.createdAt" class="muted">
+              {{ 'ui.created' | transloco }} – {{ task.createdAt | localizedDate: 'medium' }}
+            </time>
+            <span [title]="task.assignee | taskPersonName" class="task-assignee-avatar">
+              {{ task.assignee | taskPersonInitials }}
+            </span>
+          </span>
         </button>
         @if (canEdit) {
           <button (click)="editRequested.emit(task)" [attr.aria-label]="'tasks.editTask' | transloco"

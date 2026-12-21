@@ -6,11 +6,11 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
 import { DocumentService } from '../../../../../../services/document.service';
-import { errorMessage } from '../../../../../../../../core/utils/error-message';
+import { errorMessage } from '../../../../../../../../shared/utils/error-message';
 import { TableLoadErrorComponent } from '../../../../../../../../shared/components/table-load-error/table-load-error.component';
 import { DocumentPreviewService } from '../../../../../../../../core/services/document-preview.service';
 import { startDownload } from '../../../../../../../../shared/utils/start-download';
-import type { ITemplateDocument } from '../../../../../../../../core/models/template-document.model';
+import type { ITemplateDocument } from '../../../../../../../../shared/models/template-document.model';
 import { TemplateDocumentService } from '../../../../../../../../core/services/template-document.service';
 
 interface ITemplateDocumentOption {

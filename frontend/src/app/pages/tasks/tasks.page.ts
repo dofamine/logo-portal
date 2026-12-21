@@ -1,21 +1,33 @@
 import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { Component, computed, signal, viewChildren } from '@angular/core';
+import {
+  Component,
+  computed,
+  type OnInit,
+  signal,
+  type Signal,
+  viewChildren,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { TasksService } from '../../core/services/tasks.service';
 import { UserService } from '../../core/services/user.service';
 import { TaskColumnComponent } from './components/task-column/task-column.component';
 import { TaskFormDialogComponent } from './components/task-form-dialog/task-form-dialog.component';
 import { TaskDialogComponent } from './components/task-dialog/task-dialog.component';
+import { getTaskAssigneeOption } from './task-person';
 import {
   type ICreateTask,
   type ITask,
   type ITaskMove,
+  type ITaskPerson,
   taskStatuses,
   type TTaskDialog,
   type TTaskStatus,
 } from './tasks.model';
-import { TasksService } from './tasks.service';
 
 @Component({
   providers: [TasksService],
@@ -24,6 +36,8 @@ import { TasksService } from './tasks.service';
     CdkScrollable,
     TranslocoPipe,
     ButtonModule,
+    ReactiveFormsModule,
+    SelectModule,
     TaskColumnComponent,
     TaskDialogComponent,
     TaskFormDialogComponent,
@@ -31,7 +45,17 @@ import { TasksService } from './tasks.service';
   templateUrl: './tasks.page.html',
   styleUrl: './tasks.page.css',
 })
-export class TasksPage {
+export class TasksPage implements OnInit {
+  // Assignee filter state.
+  protected readonly assigneeControl = new FormControl('', {
+    nonNullable: true,
+  });
+  protected readonly selectedAssigneeId = this.getSelectedAssigneeId();
+  protected readonly assigneeOptions = computed(() =>
+    this.getAssigneeOptions(),
+  );
+  protected readonly loadingAssignees = signal(false);
+  protected readonly assigneesLoadFailed = signal(false);
   // Board and dialog state.
   protected readonly statuses = taskStatuses;
   protected readonly dialog = signal<TTaskDialog | null>(null);
@@ -40,6 +64,7 @@ export class TasksPage {
   protected readonly currentUserId = computed(
     () => this.userService.currentUser()?.id,
   );
+  private readonly assignees = signal<ITaskPerson[]>([]);
   private readonly columns = viewChildren(TaskColumnComponent);
 
   constructor(
@@ -47,8 +72,25 @@ export class TasksPage {
     private readonly userService: UserService,
   ) {}
 
+  ngOnInit(): void {
+    this.assigneeControl.setValue(this.currentUserId() ?? '');
+    void this.loadAssignees();
+  }
+
+  protected async loadAssignees(): Promise<void> {
+    this.loadingAssignees.set(true);
+    this.assigneesLoadFailed.set(false);
+    try {
+      this.assignees.set(await this.tasksService.getBoardAssignees());
+    } catch {
+      this.assigneesLoadFailed.set(true);
+    } finally {
+      this.loadingAssignees.set(false);
+    }
+  }
+
   protected openTaskForm(task: ITask | null = null): void {
-    if (task && task.createdById !== this.currentUserId()) return;
+    if (task && !this.canManageTask(task)) return;
     this.taskError.set(null);
     this.dialog.set({ mode: 'form', task });
   }
@@ -77,12 +119,14 @@ export class TasksPage {
 
     return this.saveTask(
       () => this.tasksService.createTask(payload),
-      payload.assigneeId === this.currentUserId() ? ['new'] : [],
+      payload.assigneeId === this.selectedAssigneeId() ? ['new'] : [],
     );
   }
 
   protected async moveTask({ task, status }: ITaskMove): Promise<void> {
-    if (task.status === status) return;
+    if (task.status === status || task.assigneeId !== this.currentUserId()) {
+      return;
+    }
     await this.saveTask(
       () => this.tasksService.updateTaskStatus(task.id, status),
       [task.status, status],
@@ -94,6 +138,24 @@ export class TasksPage {
       () => this.tasksService.deleteTask(task.id),
       [task.status],
     );
+  }
+
+  protected canManageTask(task: ITask): boolean {
+    return task.createdById === this.currentUserId();
+  }
+
+  private getSelectedAssigneeId(): Signal<string> {
+    return toSignal(this.assigneeControl.valueChanges, { initialValue: '' });
+  }
+
+  private getAssigneeOptions(): ReturnType<typeof getTaskAssigneeOption>[] {
+    const people = this.assignees();
+    const options = people.map(getTaskAssigneeOption);
+    const user = this.userService.currentUser();
+    if (user && !people.some((person) => person.id === user.id)) {
+      options.unshift(getTaskAssigneeOption({ ...user, surname: '' }));
+    }
+    return options;
   }
 
   private async saveTask(

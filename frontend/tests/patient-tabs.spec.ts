@@ -10,8 +10,8 @@ import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPatientContact } from '../src/app/core/models/contact.model';
-import { PatientModel } from '../src/app/core/models/patient.model';
+import type { IPatientContact } from '../src/app/shared/models/contact.model';
+import { PatientModel } from '../src/app/shared/models/patient.model';
 import { NotificationService } from '../src/app/core/services/notification.service';
 import { PatientActivityService } from '../src/app/pages/patients/services/patient-activity.service';
 import {

@@ -1,5 +1,5 @@
 import type { EPatientFileType } from '@prisma-shared/enums';
-import type { IDocument } from '../../../core/models/document.model';
+import type { IDocument } from '../../../shared/models/document.model';
 import { DocumentService } from '../services/document.service';
 import { inject } from '@angular/core';
 import {
@@ -17,11 +17,11 @@ import {
   PatientCareService,
 } from '../services/patient-care.service';
 import { PatientContactsService } from '../services/patient-contacts.service';
-import { IPatientContact } from '../../../core/models/contact.model';
-import { PatientModel } from '../../../core/models/patient.model';
+import { IPatientContact } from '../../../shared/models/contact.model';
+import { PatientModel } from '../../../shared/models/patient.model';
 import { NotificationService } from '../../../core/services/notification.service';
-import { errorMessage } from '../../../core/utils/error-message';
-import { IPatientNotePage } from '../../../core/models/patient-note.model';
+import { errorMessage } from '../../../shared/utils/error-message';
+import { IPatientNotePage } from '../../../shared/models/patient-note.model';
 import { PatientNoteService } from '../services/patient-note.service';
 
 function resolveTab<T>(request: Promise<T>): Promise<T | RedirectCommand> {

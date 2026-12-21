@@ -1,5 +1,5 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
-import { IUser } from '../../../core/models/user.model';
+import { IUser } from '../../../shared/models/user.model';
 import { LanguageService } from '../../../core/i18n/language.service';
 
 @Pipe({

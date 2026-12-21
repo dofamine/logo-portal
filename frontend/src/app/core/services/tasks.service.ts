@@ -7,21 +7,28 @@ import type {
   ITaskFilters,
   ITaskPage,
   ITaskPerson,
+  ITaskSummary,
   TTaskStatus,
-} from './tasks.model';
+} from '../../pages/tasks/tasks.model';
 
 @Injectable()
 export class TasksService {
   constructor(private readonly http: HttpClient) {}
 
+  getTaskSummary(): Observable<ITaskSummary> {
+    return this.http.get<ITaskSummary>('/api/tasks/summary');
+  }
+
   getTasks(
     status: TTaskStatus,
     filters: ITaskFilters,
     cursor: ITaskCursor | null,
+    assigneeId: string,
   ): Observable<ITaskPage> {
     const { search, dateSort, prioritySort } = filters;
     const params = {
       status,
+      assigneeId,
       search: search.trim(),
       dateSort,
       ...(prioritySort ? { prioritySort } : {}),
@@ -32,6 +39,12 @@ export class TasksService {
 
   getAssignees(): Promise<ITaskPerson[]> {
     return firstValueFrom(this.http.get<ITaskPerson[]>('/api/tasks/assignees'));
+  }
+
+  getBoardAssignees(): Promise<ITaskPerson[]> {
+    return firstValueFrom(
+      this.http.get<ITaskPerson[]>('/api/tasks/board-assignees'),
+    );
   }
 
   createTask(payload: ICreateTask): Promise<void> {

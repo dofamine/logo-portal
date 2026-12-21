@@ -1,4 +1,4 @@
-import type { IDocument } from '../../../../../../core/models/document.model';
+import type { IDocument } from '../../../../../../shared/models/document.model';
 
 export type TDocumentAction = 'update' | 'delete' | 'restore';
 export type TDocumentDialogPayload =

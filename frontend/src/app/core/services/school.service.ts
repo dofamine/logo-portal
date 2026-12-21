@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ISchool, ICreateSchool } from '../models/school.model';
+import { ICreateSchool, ISchool } from '../../shared/models/school.model';
 
 @Injectable({ providedIn: 'root' })
 export class SchoolService {

@@ -1,5 +1,5 @@
 import type { FormControl } from '@angular/forms';
-import type { IUser } from '../../../../core/models/user.model';
+import type { IUser } from '../../../../shared/models/user.model';
 import type { TUserAction } from './config';
 
 export interface IUserRoleForm {
