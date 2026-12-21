@@ -75,7 +75,7 @@ interface ITaskFilterForm {
 export class TaskColumnComponent implements OnInit, OnChanges {
   // Board inputs and actions.
   readonly status = input.required<TTaskStatus>();
-  readonly assigneeId = input.required<string>();
+  readonly assigneeIds = input.required<string[]>();
   readonly busy = input.required<boolean>();
   readonly currentUserId = input.required<string | undefined>();
   readonly editRequested = output<ITask>();
@@ -111,8 +111,8 @@ export class TaskColumnComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    const assignee = changes['assigneeId'];
-    if (assignee && !assignee.firstChange) this.refreshTasks();
+    const assignees = changes['assigneeIds'];
+    if (assignees && !assignees.firstChange) this.refreshTasks();
   }
 
   refreshTasks(): void {
@@ -183,7 +183,7 @@ export class TaskColumnComponent implements OnInit, OnChanges {
           this.status(),
           this.filters.getRawValue(),
           this.nextCursor(),
-          this.assigneeId(),
+          this.assigneeIds(),
         ),
       ),
       catchError(() => {

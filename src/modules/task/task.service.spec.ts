@@ -1,7 +1,8 @@
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, ValidationPipe } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
+import { ListTasksDto } from './dto/list-tasks.dto.js';
 import { TaskService } from './task.service.js';
 
 const creator = { id: 'creator', role: 'therapist' } as TSessionUser;
@@ -16,6 +17,7 @@ const payload = {
 
 function createTaskService() {
   const task = {
+    findMany: vi.fn(),
     findFirst: vi.fn(),
     updateMany: vi.fn(),
     deleteMany: vi.fn(),
@@ -24,6 +26,30 @@ function createTaskService() {
   const service = new TaskService({ task, user } as unknown as PrismaService);
   return { service, task, user };
 }
+
+describe('Task board assignee filter', () => {
+  it.each([
+    [{ assigneeIds: ['first', 'second'] }, { in: ['first', 'second'] }],
+    [{ assigneeIds: 'first' }, { in: ['first'] }],
+    [{}, creator.id],
+  ])('filters by %j', async (params, assigneeFilter) => {
+    const { service, task } = createTaskService();
+    task.findMany.mockResolvedValue([]);
+    const pipe = new ValidationPipe({ whitelist: true, transform: true });
+    const query = await pipe.transform(
+      { status: 'done', ...params },
+      { type: 'query', metatype: ListTasksDto },
+    );
+
+    await service.getTasks(query, creator.id);
+
+    expect(task.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ assigneeId: assigneeFilter }),
+      }),
+    );
+  });
+});
 
 describe('Task creator permissions', () => {
   it('lets a creator edit an assigned task while keeping its assignee', async () => {

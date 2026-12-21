@@ -23,12 +23,12 @@ export class TasksService {
     status: TTaskStatus,
     filters: ITaskFilters,
     cursor: ITaskCursor | null,
-    assigneeId: string,
+    assigneeIds: string[],
   ): Observable<ITaskPage> {
     const { search, dateSort, prioritySort } = filters;
     const params = {
       status,
-      assigneeId,
+      assigneeIds,
       search: search.trim(),
       dateSort,
       ...(prioritySort ? { prioritySort } : {}),

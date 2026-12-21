@@ -83,7 +83,7 @@ export class TaskService {
     const paginated = query.status === ETaskStatus.done;
     const tasks = await this.prismaService.task.findMany({
       where: {
-        assigneeId: query.assigneeId ?? userId,
+        assigneeId: query.assigneeIds ? { in: query.assigneeIds } : userId,
         status: query.status,
         AND: [
           getTaskSearchFilter(query.search),

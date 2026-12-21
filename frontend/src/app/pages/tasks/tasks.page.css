@@ -46,7 +46,7 @@
     font-weight: 600;
 }
 
-.assignee-filter p-select {
+.assignee-filter p-multiselect {
     inline-size: 18rem;
     min-inline-size: 0;
 }
@@ -64,6 +64,12 @@
     min-height: 0;
     min-width: 0;
     padding-bottom: 6px;
+}
+
+.task-board-empty {
+    margin: 0;
+    padding: 2rem 1rem;
+    text-align: center;
 }
 
 app-task-column {

@@ -3,13 +3,15 @@
     <h1 id="task-board-title">{{ 'tasks.tasks' | transloco }}</h1>
     <div class="task-board-actions">
       <div class="assignee-filter">
-        <label for="board-assignee">{{ 'tasks.assignee' | transloco }}</label>
-        <p-select [ariaLabel]="'tasks.assignee' | transloco"
-                  [filterPlaceholder]="'ui.searchByNameOrEmail' | transloco" [filter]="true"
-                  [formControl]="assigneeControl" [loading]="loadingAssignees()"
-                  [options]="assigneeOptions()" [placeholder]="'tasks.selectAssignee' | transloco"
-                  [readonly]="savingTask()" appendTo="body" filterBy="displayName"
-                  inputId="board-assignee" optionLabel="displayName" optionValue="id" />
+        <label for="board-assignee">{{ 'tasks.assignees' | transloco }}</label>
+        <p-multiselect [ariaFilterLabel]="'ui.searchByNameOrEmail' | transloco"
+                       [ariaLabel]="'tasks.assignees' | transloco"
+                       [filterPlaceHolder]="'ui.searchByNameOrEmail' | transloco" [filter]="true"
+                       [formControl]="assigneeControl" [loading]="loadingAssignees()"
+                       [maxSelectedLabels]="1" [options]="assigneeOptions()"
+                       [placeholder]="'tasks.selectAssignees' | transloco" [readonly]="savingTask()"
+                       [showClear]="true" [showToggleAll]="false" appendTo="body" filterBy="displayName"
+                       inputId="board-assignee" optionLabel="displayName" optionValue="id" />
       </div>
       <p-button (onClick)="openTaskForm()" [disabled]="savingTask()"
                 [label]="'tasks.createTask' | transloco" icon="pi pi-plus" />
@@ -24,15 +26,18 @@
   @if (!dialog() && taskError(); as errorKey) {
     <p role="alert">{{ errorKey | transloco }}</p>
   }
-  <div cdkDropListGroup cdkScrollable class="task-board">
-    @if (selectedAssigneeId(); as assigneeId) {
+  @let assigneeIds = selectedAssigneeIds();
+  @if (assigneeIds.length) {
+    <div cdkDropListGroup cdkScrollable class="task-board">
       @for (status of statuses; track status) {
         <app-task-column (editRequested)="openTaskForm($event)" (moved)="moveTask($event)"
-                         (opened)="openTask($event)" [assigneeId]="assigneeId"
+                         (opened)="openTask($event)" [assigneeIds]="assigneeIds"
                          [busy]="savingTask()" [currentUserId]="currentUserId()" [status]="status" />
       }
-    }
-  </div>
+    </div>
+  } @else {
+    <p class="muted task-board-empty" role="status">{{ 'tasks.selectAssigneesToViewBoard' | transloco }}</p>
+  }
 </section>
 @if (dialog(); as state) {
   @if (state.mode === 'form') {

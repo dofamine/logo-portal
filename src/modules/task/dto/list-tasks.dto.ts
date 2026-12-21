@@ -1,4 +1,7 @@
+import { Transform } from 'class-transformer';
 import {
+  ArrayNotEmpty,
+  IsArray,
   IsDateString,
   IsEnum,
   IsIn,
@@ -14,10 +17,15 @@ export class ListTasksDto {
   status: ETaskStatus;
 
   @IsOptional()
-  @IsString()
-  @Matches(/\S/)
-  @MaxLength(100)
-  assigneeId?: string;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? [value] : value,
+  )
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  @Matches(/\S/, { each: true })
+  @MaxLength(100, { each: true })
+  assigneeIds?: string[];
 
   @IsOptional()
   @IsString()

@@ -12,7 +12,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { map } from 'rxjs';
 import { TasksService } from '../../core/services/tasks.service';
 import { UserService } from '../../core/services/user.service';
 import { TaskColumnComponent } from './components/task-column/task-column.component';
@@ -37,7 +38,7 @@ import {
     TranslocoPipe,
     ButtonModule,
     ReactiveFormsModule,
-    SelectModule,
+    MultiSelectModule,
     TaskColumnComponent,
     TaskDialogComponent,
     TaskFormDialogComponent,
@@ -47,10 +48,8 @@ import {
 })
 export class TasksPage implements OnInit {
   // Assignee filter state.
-  protected readonly assigneeControl = new FormControl('', {
-    nonNullable: true,
-  });
-  protected readonly selectedAssigneeId = this.getSelectedAssigneeId();
+  protected readonly assigneeControl = new FormControl<string[]>([]);
+  protected readonly selectedAssigneeIds = this.getSelectedAssigneeIds();
   protected readonly assigneeOptions = computed(() =>
     this.getAssigneeOptions(),
   );
@@ -73,7 +72,8 @@ export class TasksPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.assigneeControl.setValue(this.currentUserId() ?? '');
+    const userId = this.currentUserId();
+    this.assigneeControl.setValue(userId ? [userId] : []);
     void this.loadAssignees();
   }
 
@@ -119,7 +119,7 @@ export class TasksPage implements OnInit {
 
     return this.saveTask(
       () => this.tasksService.createTask(payload),
-      payload.assigneeId === this.selectedAssigneeId() ? ['new'] : [],
+      this.selectedAssigneeIds().includes(payload.assigneeId) ? ['new'] : [],
     );
   }
 
@@ -144,8 +144,11 @@ export class TasksPage implements OnInit {
     return task.createdById === this.currentUserId();
   }
 
-  private getSelectedAssigneeId(): Signal<string> {
-    return toSignal(this.assigneeControl.valueChanges, { initialValue: '' });
+  private getSelectedAssigneeIds(): Signal<string[]> {
+    const selection = this.assigneeControl.valueChanges.pipe(
+      map((ids) => ids ?? []),
+    );
+    return toSignal(selection, { initialValue: [] });
   }
 
   private getAssigneeOptions(): ReturnType<typeof getTaskAssigneeOption>[] {
