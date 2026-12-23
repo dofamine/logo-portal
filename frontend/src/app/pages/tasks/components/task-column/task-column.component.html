@@ -43,18 +43,22 @@
             <app-task-priority-badge [priority]="task.priority" />
           </span>
           <span class="task-body">{{ task.body }}</span>
-          <span class="muted">
-            {{ 'ui.createdBy' | transloco }}:
-            @if (task.createdBy; as creator) {
-              {{ creator | taskPersonName }}
-            } @else {
-              {{ 'tasks.unknownCreator' | transloco }}
-            }
-          </span>
+
           <span class="task-card-footer">
-            <time [attr.datetime]="task.createdAt" class="muted">
-              {{ 'ui.created' | transloco }} – {{ task.createdAt | localizedDate: 'medium' }}
+            <div class="task-card-footer-info">
+              <span class="muted">
+            {{ 'ui.createdBy' | transloco }}:
+                @if (task.createdBy; as creator) {
+                  {{ creator | taskPersonName }}
+                } @else {
+                  {{ 'tasks.unknownCreator' | transloco }}
+                }
+          </span>
+              <time [attr.datetime]="task.createdAt" class="muted">
+              {{ 'ui.created' | transloco }}: {{ task.createdAt | localizedDate: 'medium' }}
             </time>
+            </div>
+
             <app-user-avatar [title]="task.assignee | taskPersonName" [user]="task.assignee"
                              class="task-assignee-avatar" />
           </span>

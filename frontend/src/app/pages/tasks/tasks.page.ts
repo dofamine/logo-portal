@@ -13,6 +13,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { MultiselectActionsComponent } from '../../shared/components/multiselect-actions/multiselect-actions.component';
 import { map } from 'rxjs';
 import { TasksService } from '../../core/services/tasks.service';
 import { UserService } from '../../core/services/user.service';
@@ -39,6 +40,7 @@ import {
     ButtonModule,
     ReactiveFormsModule,
     MultiSelectModule,
+    MultiselectActionsComponent,
     TaskColumnComponent,
     TaskDialogComponent,
     TaskFormDialogComponent,

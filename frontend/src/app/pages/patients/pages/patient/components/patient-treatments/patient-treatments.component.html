@@ -12,16 +12,20 @@
       <legend class="sr-only">{{ 'ui.treatmentGroupNumber' | transloco: { number: index + 1 } }}</legend>
       <div class="treatment-field">
         <label [for]="'patient-treatment-' + index">{{ 'ui.treatment' | transloco }}</label>
-        <p-multiselect
-          [inputId]="'patient-treatment-' + index"
-          [invalid]="typesInvalid"
-          [options]="options | localizedLabels"
-          [showHeader]="false"
-          appendTo="body"
-          formControlName="types"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="'ui.selectTreatments' | transloco" />
+        <p-multiselect #treatmentSelect
+                       [inputId]="'patient-treatment-' + index"
+                       [invalid]="typesInvalid"
+                       [options]="options | localizedLabels"
+                       [placeholder]="'ui.selectTreatments' | transloco"
+                       [showHeader]="false"
+                       appendTo="body"
+                       formControlName="types"
+                       optionLabel="label"
+                       optionValue="value">
+          <ng-template #header>
+            <app-multiselect-actions [select]="treatmentSelect" />
+          </ng-template>
+        </p-multiselect>
         @if (typesInvalid) {
           <small class="field-error" role="alert">{{
               types.errors | controlError
@@ -64,7 +68,7 @@
   }
 
   @if (treatments().errors?.['duplicateTreatment']) {
-    <p class="field-error" role="alert" data-invalid-field tabindex="-1">
+    <p class="field-error" data-invalid-field role="alert" tabindex="-1">
       {{ 'ui.duplicateTreatmentGroup' | transloco }}
     </p>
   }
@@ -72,9 +76,9 @@
   <p-button
     (onClick)="add.emit()"
     [disabled]="treatments().disabled || treatments().length >= maxGroups"
+    [label]="'ui.addTreatment' | transloco"
     [outlined]="true"
     icon="pi pi-plus"
-    [label]="'ui.addTreatment' | transloco"
     severity="secondary"
     type="button"
   />

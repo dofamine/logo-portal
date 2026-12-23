@@ -21,6 +21,7 @@ import { TableLoadErrorComponent } from '../../shared/components/table-load-erro
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { MultiselectActionsComponent } from '../../shared/components/multiselect-actions/multiselect-actions.component';
 import { Table, TableModule } from 'primeng/table';
 import { IPatientPreview } from '../../shared/models/patient.model';
 import { PatientService } from './services/patient.service';
@@ -49,6 +50,7 @@ import { EPatientStatus } from '@prisma-shared/enums';
     TableLoadErrorComponent,
     InputTextModule,
     MultiSelectModule,
+    MultiselectActionsComponent,
     TableModule,
     ClipboardModule,
     TagModule,
@@ -62,10 +64,12 @@ export class PatientsPage implements OnInit {
   readonly data = signal<IPatientPreview[]>([]);
   readonly filtersForm: FormGroup<IPatientFiltersForm>;
   readonly statuses = PATIENT_STATUS_OPTIONS;
+  readonly creatorOptions = computed(() => this.getCreatorOptions());
   readonly tablePatients = computed(() => this.getTablePatients());
   // Request state.
   readonly saving = signal(false);
   private readonly selectedPatientStatuses: Signal<EPatientStatus[]>;
+  private readonly selectedCreatorIds: Signal<string[]>;
   private readonly loadState = signal<'idle' | 'loading' | 'loaded' | 'error'>(
     'idle',
   );
@@ -79,9 +83,12 @@ export class PatientsPage implements OnInit {
     private readonly destroyRef: DestroyRef,
   ) {
     this.filtersForm = this.initializePatientFilters();
-    const statusControl = this.filtersForm.controls.status;
-    this.selectedPatientStatuses = toSignal(statusControl.valueChanges, {
-      initialValue: statusControl.value,
+    const { status, creatorIds } = this.filtersForm.controls;
+    this.selectedPatientStatuses = toSignal(status.valueChanges, {
+      initialValue: status.value,
+    });
+    this.selectedCreatorIds = toSignal(creatorIds.valueChanges, {
+      initialValue: creatorIds.value,
     });
   }
 
@@ -157,24 +164,49 @@ export class PatientsPage implements OnInit {
 
   private getTablePatients(): IDataRow[] {
     const statuses = this.selectedPatientStatuses() ?? [];
+    const creatorIds = this.selectedCreatorIds() ?? [];
     const today = new Date();
     const patients = this.data().filter(
-      (patient) => !statuses.length || statuses.includes(patient.status),
+      (patient) =>
+        (!statuses.length || statuses.includes(patient.status)) &&
+        (!creatorIds.length ||
+          creatorIds.includes(patient.createdBy?.id ?? '')),
     );
     return patients.map((patient) => ({
       ...patient,
       ageInMonths: getPatientAgeInMonths(patient.birthday, today),
-      creatorName: [patient.createdBy?.name, patient.createdBy?.surname]
-        .join(' ')
-        .trim(),
+      creatorName: this.getCreatorName(patient.createdBy),
       statusSeverity: PATIENT_STATUS_SEVERITY[patient.status],
       displayName: `${patient.surname} ${patient.name}`.trim(),
     }));
   }
 
+  private getCreatorOptions(): ICreatorOption[] {
+    const options = new Map<string, ICreatorOption>();
+    for (const { createdBy } of this.data()) {
+      if (!createdBy?.id || options.has(createdBy.id)) continue;
+
+      const name = this.getCreatorName(createdBy);
+      const label =
+        name === createdBy.email ? name : `${name} (${createdBy.email})`;
+      options.set(createdBy.id, { label, value: createdBy.id });
+    }
+
+    return [...options.values()].sort((first, second) =>
+      first.label.localeCompare(second.label),
+    );
+  }
+
+  private getCreatorName(creator: IPatientPreview['createdBy']): string {
+    if (!creator) return '';
+
+    return [creator.name, creator.surname].join(' ').trim() || creator.email;
+  }
+
   private initializePatientFilters(): FormGroup<IPatientFiltersForm> {
     return this.formBuilder.group({
       search: '',
+      creatorIds: this.formBuilder.control<string[]>([]),
       status: this.formBuilder.control<EPatientStatus[]>([
         EPatientStatus.active,
         EPatientStatus.pending,
@@ -186,6 +218,12 @@ export class PatientsPage implements OnInit {
 interface IPatientFiltersForm {
   search: FormControl<string>;
   status: FormControl<EPatientStatus[]>;
+  creatorIds: FormControl<string[]>;
+}
+
+interface ICreatorOption {
+  label: string;
+  value: string;
 }
 
 interface IDataRow extends IPatientPreview {

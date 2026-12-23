@@ -1,0 +1,6 @@
+<div class="multiselect-actions">
+  <p-button (onClick)="setSelection($event, true)" [disabled]="actionsDisabled"
+            [fluid]="true" [label]="'ui.all' | transloco" [outlined]="true" type="button" />
+  <p-button (onClick)="setSelection($event, false)" [disabled]="actionsDisabled"
+            [fluid]="true" [label]="'ui.none' | transloco" [outlined]="true" type="button" />
+</div>

@@ -59,22 +59,30 @@
       <tr>
         <th colspan="2"></th>
         <th scope="col">
-          <p-multiselect
-            (onChange)="usersTable.filter($event.value, 'role', 'in')"
-            [ariaLabel]="'ui.filterByRole' | transloco"
-            [formControl]="filtersForm.controls.role"
-            [options]="roles | localizedLabels" [placeholder]="'ui.anyRole' | transloco"
-            [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
-          />
+          <p-multiselect #roleSelect
+                         (onChange)="usersTable.filter($event.value, 'role', 'in')"
+                         [ariaLabel]="'ui.filterByRole' | transloco"
+                         [formControl]="filtersForm.controls.role"
+                         [options]="roles | localizedLabels" [placeholder]="'ui.anyRole' | transloco"
+                         [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
+          >
+            <ng-template #header>
+              <app-multiselect-actions [select]="roleSelect" />
+            </ng-template>
+          </p-multiselect>
         </th>
         <th scope="col">
-          <p-multiselect
-            (onChange)="usersTable.filter($event.value, 'status', 'in')"
-            [ariaLabel]="'ui.filterByStatus' | transloco"
-            [formControl]="filtersForm.controls.status"
-            [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
-            [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
-          />
+          <p-multiselect #statusSelect
+                         (onChange)="usersTable.filter($event.value, 'status', 'in')"
+                         [ariaLabel]="'ui.filterByStatus' | transloco"
+                         [formControl]="filtersForm.controls.status"
+                         [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
+                         [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
+          >
+            <ng-template #header>
+              <app-multiselect-actions [select]="statusSelect" />
+            </ng-template>
+          </p-multiselect>
         </th>
         <th colspan="3"></th>
       </tr>

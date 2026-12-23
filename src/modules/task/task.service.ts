@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
   EPriority,
@@ -16,6 +17,10 @@ import {
 } from './task-query.js';
 
 const donePageSize = 50;
+const closedTaskStatuses: ETaskStatus[] = [
+  ETaskStatus.done,
+  ETaskStatus.canceled,
+];
 const personFields = {
   id: true,
   name: true,
@@ -159,11 +164,40 @@ export class TaskService {
     userId: string,
     status: ETaskStatus,
   ): Promise<void> {
+    const assignedTask = { id, assigneeId: userId };
     const result = await this.prismaService.task.updateMany({
-      where: { id, assigneeId: userId },
-      data: { status },
+      where: { ...assignedTask, status: { not: status } },
+      data: {
+        status,
+        closedAt: closedTaskStatuses.includes(status) ? new Date() : null,
+      },
     });
-    if (!result.count) throw new NotFoundException('Task not found');
+    if (result.count) return;
+
+    const task = await this.prismaService.task.findFirst({
+      where: assignedTask,
+      select: { id: true },
+    });
+    if (!task) throw new NotFoundException('Task not found');
+  }
+
+  @Cron('0 5 1 * *', {
+    name: 'closed_task_cleanup',
+    timeZone: 'UTC',
+    waitForCompletion: true,
+  })
+  async deleteExpiredClosedTasks(): Promise<void> {
+    const cutoff = new Date();
+    const month = cutoff.getUTCMonth();
+    cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1);
+    if (cutoff.getUTCMonth() !== month) cutoff.setUTCDate(0);
+
+    await this.prismaService.task.deleteMany({
+      where: {
+        status: { in: closedTaskStatuses },
+        closedAt: { lt: cutoff },
+      },
+    });
   }
 
   async deleteTask(id: string, userId: string): Promise<void> {

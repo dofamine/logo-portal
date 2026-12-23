@@ -94,7 +94,7 @@ h2 span {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     text-align: start;
-    gap: 5px;
+    gap: 1px;
     width: 100%;
     padding: 10px;
     border: 0;
@@ -111,10 +111,15 @@ h2 span {
 
 .task-card-footer {
     display: flex;
-    align-items: end;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 2px;
+    margin-top: 5px;
+}
+
+.task-card-footer-info {
+    display: flex;
+    flex-direction: column;
 }
 
 .task-assignee-avatar {
@@ -127,6 +132,7 @@ h2 span {
     -webkit-box-orient: vertical;
     overflow: hidden;
     white-space: pre-wrap;
+    margin-bottom: 5px;
 }
 
 .task-card-content .muted {
@@ -137,6 +143,7 @@ h2 span {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-bottom: 5px;
 }
 
 .task-heading.editable {

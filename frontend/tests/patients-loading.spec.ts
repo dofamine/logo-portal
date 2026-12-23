@@ -130,16 +130,50 @@ describe('Patients loading', async () => {
     expect(requests).toHaveLength(1);
   });
 
+  it('filters by multiple creator IDs alongside status and lists each creator once', async () => {
+    const first = {
+      id: 'alice',
+      name: 'Alex',
+      surname: 'Smith',
+      email: 'alice@example.com',
+    };
+    const second = { ...first, id: 'alex', email: 'alex@example.com' };
+    const third = { ...first, id: 'other', email: 'other@example.com' };
+    await finish(0, [
+      new PatientPreviewModel({ id: 'first', createdBy: first }),
+      new PatientPreviewModel({ id: 'second', createdBy: second }),
+      new PatientPreviewModel({ id: 'third', createdBy: third }),
+      new PatientPreviewModel({
+        id: 'deactivated',
+        createdBy: first,
+        status: EPatientStatus.deactivated,
+      }),
+    ]);
+
+    expect(page.creatorOptions().map(({ value }) => value)).toEqual([
+      second.id,
+      first.id,
+      third.id,
+    ]);
+    page.filtersForm.controls.creatorIds.setValue([first.id, second.id]);
+    expect(page.tablePatients().map(({ id }) => id)).toEqual([
+      'first',
+      'second',
+    ]);
+  });
+
   it('resets the filters to their defaults and clears the native table state', () => {
     page.filtersForm.patchValue({
       search: 'Mario',
       status: [EPatientStatus.deactivated],
+      creatorIds: ['creator-1'],
     });
     const clear = vi.fn();
     page['clearFilters']({ clear } as unknown as Table);
     expect(page.filtersForm.getRawValue()).toEqual({
       search: '',
       status: [EPatientStatus.active, EPatientStatus.pending],
+      creatorIds: [],
     });
     expect(clear).toHaveBeenCalledOnce();
     expect(requests).toHaveLength(1);

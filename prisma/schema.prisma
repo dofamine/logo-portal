@@ -303,12 +303,14 @@ model Task {
   createdById String? @map("created_by_id")
   createdBy   User?   @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  closedAt  DateTime? @map("closed_at")
 
   @@index([assigneeId, status, createdAt, id])
   @@index([assigneeId, status, priority, createdAt, id])
   @@index([createdById])
+  @@index([status, closedAt])
   @@map("tasks")
 }
 

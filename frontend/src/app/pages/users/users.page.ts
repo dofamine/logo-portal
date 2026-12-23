@@ -18,6 +18,7 @@ import { TableLoadErrorComponent } from '../../shared/components/table-load-erro
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { MultiselectActionsComponent } from '../../shared/components/multiselect-actions/multiselect-actions.component';
 import { Table, TableModule } from 'primeng/table';
 import { RouterLink } from '@angular/router';
 import { TagModule } from 'primeng/tag';
@@ -44,6 +45,7 @@ import { UserByIdPipe } from './pipes/user-by-id-pipe';
     TableLoadErrorComponent,
     InputTextModule,
     MultiSelectModule,
+    MultiselectActionsComponent,
     TableModule,
     TagModule,
     LastActivePipe,

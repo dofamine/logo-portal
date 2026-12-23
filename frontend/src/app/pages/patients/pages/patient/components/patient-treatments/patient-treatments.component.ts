@@ -5,6 +5,7 @@ import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { MultiselectActionsComponent } from '../../../../../../shared/components/multiselect-actions/multiselect-actions.component';
 import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { MAX_TREATMENT_GROUPS, TREATMENT_OPTIONS } from '../../../../config';
 import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care.component';
@@ -18,6 +19,7 @@ import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care
     ButtonModule,
     InputTextModule,
     MultiSelectModule,
+    MultiselectActionsComponent,
     ControlErrorPipe,
   ],
   templateUrl: './patient-treatments.component.html',

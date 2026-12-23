@@ -4,14 +4,18 @@
     <div class="task-board-actions">
       <div class="assignee-filter">
         <label for="board-assignee">{{ 'tasks.assignees' | transloco }}</label>
-        <p-multiselect [ariaFilterLabel]="'ui.searchByNameOrEmail' | transloco"
+        <p-multiselect #assigneeSelect [ariaFilterLabel]="'ui.searchByNameOrEmail' | transloco"
                        [ariaLabel]="'tasks.assignees' | transloco"
                        [filterPlaceHolder]="'ui.searchByNameOrEmail' | transloco" [filter]="true"
                        [formControl]="assigneeControl" [loading]="loadingAssignees()"
                        [maxSelectedLabels]="1" [options]="assigneeOptions()"
                        [placeholder]="'tasks.selectAssignees' | transloco" [readonly]="savingTask()"
                        [showClear]="true" [showToggleAll]="false" appendTo="body" filterBy="displayName"
-                       inputId="board-assignee" optionLabel="displayName" optionValue="id" />
+                       inputId="board-assignee" optionLabel="displayName" optionValue="id">
+          <ng-template #header>
+            <app-multiselect-actions [select]="assigneeSelect" />
+          </ng-template>
+        </p-multiselect>
       </div>
       <p-button (onClick)="openTaskForm()" [disabled]="savingTask()"
                 [label]="'tasks.createTask' | transloco" icon="pi pi-plus" />

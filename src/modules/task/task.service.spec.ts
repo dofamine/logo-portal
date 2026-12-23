@@ -1,5 +1,5 @@
 import { NotFoundException, ValidationPipe } from '@nestjs/common';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
 import { ListTasksDto } from './dto/list-tasks.dto.js';
@@ -103,5 +103,65 @@ describe('Task creator permissions', () => {
     await expect(service.deleteTask(taskId, assigneeId)).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+});
+
+describe('Closed task retention', () => {
+  const now = new Date('2026-12-01T05:00:00Z');
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['done', now],
+    ['canceled', now],
+    ['progress', null],
+  ] as const)(
+    'sets the closing date when moving to %s',
+    async (status, closedAt) => {
+      const { service, task } = createTaskService();
+      task.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.updateTaskStatus(taskId, assigneeId, status);
+
+      expect(task.updateMany).toHaveBeenCalledExactlyOnceWith({
+        where: { id: taskId, assigneeId, status: { not: status } },
+        data: { status, closedAt },
+      });
+    },
+  );
+
+  it('accepts a repeated status without moving the closing date', async () => {
+    const { service, task } = createTaskService();
+    task.updateMany.mockResolvedValue({ count: 0 });
+    task.findFirst.mockResolvedValue({ id: taskId });
+
+    await expect(
+      service.updateTaskStatus(taskId, assigneeId, 'done'),
+    ).resolves.toBeUndefined();
+    expect(task.updateMany).toHaveBeenCalledTimes(1);
+    expect(task.findFirst).toHaveBeenCalledWith({
+      where: { id: taskId, assigneeId },
+      select: { id: true },
+    });
+  });
+
+  it('deletes only completed and canceled tasks closed more than one year ago', async () => {
+    const { service, task } = createTaskService();
+    task.deleteMany.mockResolvedValue({ count: 2 });
+
+    await service.deleteExpiredClosedTasks();
+
+    expect(task.deleteMany).toHaveBeenCalledExactlyOnceWith({
+      where: {
+        status: { in: ['done', 'canceled'] },
+        closedAt: { lt: new Date('2025-12-01T05:00:00Z') },
+      },
+    });
   });
 });

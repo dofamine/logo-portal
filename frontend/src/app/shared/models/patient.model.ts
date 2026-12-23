@@ -32,7 +32,7 @@ export type TUpdatePatientPayload = Partial<ICreatePatientPayload>;
 export interface IPatientPreview {
   createdBy?: Pick<
     NonNullable<IPatient['createdBy']>,
-    'name' | 'surname' | 'email'
+    'id' | 'name' | 'surname' | 'email'
   >;
   id: string;
   name: string;

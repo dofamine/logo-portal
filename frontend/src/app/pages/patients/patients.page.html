@@ -9,8 +9,7 @@
         (input)="patientsTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
         [attr.aria-label]="'ui.searchPatientsByNameFiscalCodeEmailOr' | transloco"
         [placeholder]="'ui.searchPatients' | transloco"
-        formControlName="search"
-        maxlength="200" pInputText
+        formControlName="search" maxlength="200" pInputText
       />
     </div>
     <p-button
@@ -74,15 +73,33 @@
         <tr>
           <th colspan="2"></th>
           <th scope="col">
-            <p-multiselect
-              (onChange)="patientsTable.first = 0"
-              [ariaLabel]="'ui.filterByStatus' | transloco"
-              [formControl]="filtersForm.controls.status"
-              [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
-              [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
-            />
+            <p-multiselect #statusSelect
+                           (onChange)="patientsTable.first = 0"
+                           [ariaLabel]="'ui.filterByStatus' | transloco"
+                           [formControl]="filtersForm.controls.status"
+                           [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
+                           [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
+            >
+              <ng-template #header>
+                <app-multiselect-actions [select]="statusSelect" />
+              </ng-template>
+            </p-multiselect>
           </th>
-          <th colspan="5"></th>
+          <th colspan="3"></th>
+          <th scope="col">
+            <p-multiselect #creatorSelect (onChange)="patientsTable.first = 0"
+                           [ariaLabel]="'ui.filterByCreator' | transloco"
+                           [formControl]="filtersForm.controls.creatorIds"
+                           [maxSelectedLabels]="1" [options]="creatorOptions()"
+                           [placeholder]="'ui.anyCreator' | transloco"
+                           [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
+            >
+              <ng-template #header>
+                <app-multiselect-actions [select]="creatorSelect" />
+              </ng-template>
+            </p-multiselect>
+          </th>
+          <th></th>
         </tr>
       </ng-template>
 
@@ -120,11 +137,7 @@
           <td class="date-cell">{{ (patient.ageInMonths | patientAge) ?? '—' }}</td>
           <td class="date-cell">{{ (patient.birthday | localizedDate: 'mediumDate' : 'UTC') || '—' }}</td>
           <td class="date-cell">{{ patient.createdAt | localizedDate: 'mediumDate' }}</td>
-          <td>
-            <div class="identity">
-              <span class="muted">{{ patient?.creatorName ?? patient.createdBy?.email ?? "-" }}</span>
-            </div>
-          </td>
+          <td><span class="muted">{{ patient.creatorName || '—' }}</span></td>
           <td>
             <app-patient-actions-menu (action)="onAction(patient, $event)" [disabled]="isDataLoading() || saving()"
                                       [name]="patient.displayName" [status]="patient.status" />
