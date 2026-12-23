@@ -8,33 +8,28 @@
       <input
         (input)="usersTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
         [attr.aria-label]="'ui.searchByNameOrEmail' | transloco"
-        formControlName="search"
+        [placeholder]="'ui.searchByNameOrEmail' | transloco" formControlName="search"
         pInputText
-        [placeholder]="'ui.searchByNameOrEmail' | transloco"
       />
     </div>
     <p-button
       (onClick)="clearFilters(usersTable)"
       [ariaLabel]="'ui.clearFilters' | transloco"
-      [outlined]="true"
+      [label]="'ui.clearFilters' | transloco" [outlined]="true"
       icon="pi pi-filter-slash"
-      [label]="'ui.clearFilters' | transloco"
       styleClass="clear-filters-button"
     />
-    <app-invite-user class="list-primary-action"
-      (invited)="onInviteUser($event)"
-      [disabled]="isDataLoading()"
-      [loading]="inviting()"
+    <app-invite-user (invited)="onInviteUser($event)"
+                     [disabled]="isDataLoading()"
+                     [loading]="inviting()" class="list-primary-action"
     />
   </div>
   <p-table
     #usersTable
-    [globalFilterFields]="['name', 'email']"
-    [loading]="isDataLoading()"
-    [scrollable]="true"
-    [value]="isDataLoadingFailed() ? [] : tableUsers()" [class.table-load-failed]="isDataLoadingFailed()"
-    dataKey="email"
-    scrollHeight="flex"
+    [class.table-load-failed]="isDataLoadingFailed()"
+    [globalFilterFields]="['name', 'email']" [loading]="isDataLoading()"
+    [scrollable]="true" [value]="isDataLoadingFailed() ? [] : tableUsers()"
+    dataKey="email" scrollHeight="flex"
   >
     <ng-template #header>
       <tr>
@@ -61,62 +56,27 @@
         </th>
         <th scope="col"><span class="sr-only">{{ 'ui.actions' | transloco }}</span></th>
       </tr>
-      <tr class="filter-row">
+      <tr>
+        <th colspan="2"></th>
         <th scope="col">
-          <span class="sr-only">{{ 'ui.noUserColumnFilter' | transloco }}</span>
+          <p-multiselect
+            (onChange)="usersTable.filter($event.value, 'role', 'in')"
+            [ariaLabel]="'ui.filterByRole' | transloco"
+            [formControl]="filtersForm.controls.role"
+            [options]="roles | localizedLabels" [placeholder]="'ui.anyRole' | transloco"
+            [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
+          />
         </th>
         <th scope="col">
-          <span class="sr-only">{{ 'ui.noContactsFilter' | transloco }}</span>
+          <p-multiselect
+            (onChange)="usersTable.filter($event.value, 'status', 'in')"
+            [ariaLabel]="'ui.filterByStatus' | transloco"
+            [formControl]="filtersForm.controls.status"
+            [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
+            [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
+          />
         </th>
-        <th scope="col">
-          <p-columnFilter
-            [showClearButton]="false"
-            [showMenu]="false"
-            field="role"
-            matchMode="equals"
-          >
-            <ng-template #filter let-filter="filterCallback">
-              <p-select
-                (onChange)="filter($event.value)"
-                [formControl]="filtersForm.controls.role"
-                [options]="roles | localizedLabels"
-                [showClear]="true"
-                appendTo="body"
-                [ariaLabel]="'ui.filterByRole' | transloco"
-                optionLabel="label"
-                optionValue="value"
-                [placeholder]="'ui.anyRole' | transloco"
-                size="small"
-              />
-            </ng-template>
-          </p-columnFilter>
-        </th>
-        <th scope="col">
-          <p-columnFilter
-            [showClearButton]="false"
-            [showMenu]="false"
-            field="status"
-            matchMode="equals"
-          >
-            <ng-template #filter let-filter="filterCallback">
-              <p-select
-                (onChange)="filter($event.value)"
-                [formControl]="filtersForm.controls.status"
-                [options]="statuses | localizedLabels"
-                [showClear]="true"
-                appendTo="body"
-                [ariaLabel]="'ui.filterByStatus' | transloco"
-                optionLabel="label"
-                optionValue="value"
-                [placeholder]="'ui.anyStatus' | transloco"
-                size="small"
-              />
-            </ng-template>
-          </p-columnFilter>
-        </th>
-        <th scope="col"><span class="sr-only">{{ 'ui.noUserSinceFilter' | transloco }}</span></th>
-        <th scope="col"><span class="sr-only">{{ 'ui.noLastActiveFilter' | transloco }}</span></th>
-        <th scope="col"><span class="sr-only">{{ 'ui.noActionsFilter' | transloco }}</span></th>
+        <th colspan="3"></th>
       </tr>
     </ng-template>
     <ng-template #body let-user>
@@ -128,17 +88,13 @@
             </span>
             <div class="identity">
               @if (user.id) {
-                <a [routerLink]="['/profile', user.id]" class="identity-name"
-                >{{ user.name || user.email }}</a
-                >
+                <a [routerLink]="['/profile', user.id]" class="identity-name">{{ user.name || user.email }}</a>
               } @else {
                 <span class="identity-name">{{ user.name || user.email }}</span>
                 @if (user.invitedBy) {
-                  <a
-                    [routerLink]="['/profile', user.invitedBy]"
-                    class="identity-name"
-                  >{{ (data() | invitedByUser: user.invitedBy) }}</a
-                  >
+                  <a [routerLink]="['/profile', user.invitedBy]" class="identity-name">
+                    {{ data() | invitedByUser: user.invitedBy }}
+                  </a>
                 }
               }
               @if (user.name) {
@@ -165,10 +121,7 @@
         <td class="date-cell">
           {{ (user.createdAt | localizedDate: 'mediumDate') || '—' }}
         </td>
-        <td
-          [title]="(user.lastActiveAt | localizedDate:'medium') || ''"
-          class="date-cell"
-        >
+        <td [title]="(user.lastActiveAt | localizedDate: 'medium') || ''" class="date-cell">
           {{ user.lastActiveAt | lastActive }}
         </td>
         <td>
@@ -186,7 +139,7 @@
       <tr>
         <td class="empty-state" colspan="7">
           @if (isDataLoadingFailed()) {
-            <app-table-load-error [message]="'ui.usersCouldNotBeLoaded'" (retry)="getUsers()" />
+            <app-table-load-error (retry)="getUsers()" [message]="'ui.usersCouldNotBeLoaded'" />
           } @else {
             {{ (isDataLoading() ? 'ui.loadingUsers' : 'ui.thereAreNoUsersFound') | transloco }}
           }

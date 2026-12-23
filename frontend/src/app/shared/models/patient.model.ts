@@ -44,6 +44,7 @@ export interface IPatientPreview {
   activity: EActivity;
   status: EPatientStatus;
   createdAt: string;
+  scheduledDeletionAt: string | null;
   school: { id: string; name: string } | null;
 }
 
@@ -59,6 +60,7 @@ export class PatientPreviewModel implements IPatientPreview {
   activity: EActivity;
   status: EPatientStatus;
   createdAt: string;
+  scheduledDeletionAt: string | null;
   school: IPatientPreview['school'];
 
   constructor(props: Partial<IPatientPreview> = {}) {
@@ -72,6 +74,7 @@ export class PatientPreviewModel implements IPatientPreview {
     this.treatments = props.treatments ?? [];
     this.activity = props.activity ?? EActivity.none;
     this.createdAt = props.createdAt ?? '';
+    this.scheduledDeletionAt = props.scheduledDeletionAt ?? null;
     this.school = props.school ?? null;
     this.status = props.status ?? EPatientStatus.pending;
   }

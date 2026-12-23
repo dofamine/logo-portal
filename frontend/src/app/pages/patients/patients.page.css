@@ -1,24 +1,45 @@
 @import '../../shared/styles/list-page.css';
 
 .identity {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 160px;
 }
+
 .identity a {
-  font-weight: 500;
-  overflow-wrap: anywhere;
+    font-weight: 500;
+    overflow-wrap: anywhere;
 }
+
 .fiscal-code {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
 }
+
 .empty-state {
-  color: var(--portal-muted);
+    color: var(--portal-muted);
 }
-.filter-row input {
-  width: 100%;
+
+.patient-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.scheduled-deletion {
+    opacity: 1;
+}
+
+.scheduled-deletion > td:not(.status-cell),
+.scheduled-deletion .patient-status-tag {
+    opacity: 0.7;
+}
+
+.deletion-tag {
+    --p-tag-danger-background: var(--p-primary-600);
+    --p-tag-danger-color: #fff;
 }

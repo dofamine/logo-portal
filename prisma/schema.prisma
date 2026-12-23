@@ -202,8 +202,8 @@ model PatientFile {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
-  patientId String
-  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
 
   uploadedById String? @map("uploaded_by_id")
   uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
@@ -259,13 +259,15 @@ model Patient {
   phoneNumber    String?          @map("phone_number")
   whatsappNumber String?          @map("whatsapp_number")
 
-  status    EPatientStatus @default(pending)
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
+  status              EPatientStatus @default(pending)
+  scheduledDeletionAt DateTime?      @map("scheduled_deletion_at")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @default(now()) @updatedAt @map("updated_at")
 
   createdBy User   @relation(fields: [userId], references: [id])
   userId    String
 
+  @@index([status, scheduledDeletionAt])
   @@map("patient")
 }
 

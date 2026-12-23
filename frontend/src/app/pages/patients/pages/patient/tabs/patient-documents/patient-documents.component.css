@@ -12,9 +12,6 @@
 td {
   white-space: nowrap;
 }
-.scheduled-deletion {
-  opacity: 0.7;
-}
 .secondary-line {
   display: block;
   margin-top: 0.25rem;

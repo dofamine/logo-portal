@@ -13,7 +13,7 @@ const document = {
   size: 20,
 };
 const contentType = 'application/pdf';
-const original: PatientFile = {
+const original: PatientFile & { patientId: string } = {
   id: 'file',
   patientId: 'patient',
   objectKey: 'patient-files/patient/file',
@@ -265,6 +265,31 @@ describe('PatientFileService uploads', () => {
 });
 
 describe('PatientFileService deletion', () => {
+  it('keeps a failed orphan for the monthly retry and continues removing other orphans', async () => {
+    const { db, service, storage } = setup();
+    const orphan = { ...original, patientId: null };
+    const other = { ...orphan, id: 'other', objectKey: 'other/key' };
+    storage.deleteObject.mockRejectedValueOnce(
+      new Error('S3 temporarily unavailable'),
+    );
+
+    await service.deleteOrphanedFiles([orphan, other]);
+    expect(db.patientFile.deleteMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: other.id, patientId: null },
+    });
+
+    db.patientFile.findMany.mockResolvedValueOnce([orphan]);
+    await service.deleteOrphanedPatientFiles();
+    expect(db.patientFile.findMany).toHaveBeenCalledExactlyOnceWith({
+      where: { patientId: null },
+      select: { id: true, objectKey: true },
+    });
+    expect(storage.deleteObject).toHaveBeenLastCalledWith(orphan.objectKey);
+    expect(db.patientFile.deleteMany).toHaveBeenLastCalledWith({
+      where: { id: orphan.id, patientId: null },
+    });
+  });
+
   it('schedules deletion without removing the object and restores the same file', async () => {
     const { current, db, service, storage } = setup();
     const retentionMs = 30 * 24 * 60 * 60 * 1000;

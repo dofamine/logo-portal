@@ -8,6 +8,7 @@ import {
 import { FormBuilder } from '@angular/forms';
 import type { Table } from 'primeng/table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EPatientStatus } from '../../src/generated/prisma/enums';
 import {
   IPatientPreview,
   PatientPreviewModel,
@@ -100,20 +101,42 @@ describe('Patients loading', async () => {
     expect(requests).toHaveLength(1);
   });
 
-  it('shows an empty treatment summary when the preview has no treatments', async () => {
-    const patient = new PatientPreviewModel({ id: 'p' });
-    await finish(0, [{ ...patient, treatments: undefined }]);
-    expect(page.tablePatients()[0].treatmentTypes).toEqual([]);
+  it('filters by multiple statuses and preserves the scheduled deletion date', async () => {
+    const scheduledDeletionAt = '2036-12-23T12:00:00Z';
+    await finish(0, [
+      new PatientPreviewModel({ id: 'active', status: EPatientStatus.active }),
+      new PatientPreviewModel({
+        id: 'pending',
+        status: EPatientStatus.pending,
+      }),
+      new PatientPreviewModel({
+        id: 'deactivated',
+        status: EPatientStatus.deactivated,
+        scheduledDeletionAt,
+      }),
+    ]);
+    expect(page.tablePatients().map(({ id }) => id)).toEqual([
+      'active',
+      'pending',
+    ]);
+
+    page.filtersForm.controls.status.setValue([EPatientStatus.deactivated]);
+    expect(page.tablePatients()).toMatchObject([
+      { id: 'deactivated', scheduledDeletionAt },
+    ]);
+    expect(requests).toHaveLength(1);
   });
 
-  it('clears both the form controls and the native table state', () => {
-    page.filtersForm.patchValue({ search: 'Mario' });
+  it('resets the filters to their defaults and clears the native table state', () => {
+    page.filtersForm.patchValue({
+      search: 'Mario',
+      status: [EPatientStatus.deactivated],
+    });
     const clear = vi.fn();
     page['clearFilters']({ clear } as unknown as Table);
     expect(page.filtersForm.getRawValue()).toEqual({
       search: '',
-      treatment: null,
-      activity: null,
+      status: [EPatientStatus.active, EPatientStatus.pending],
     });
     expect(clear).toHaveBeenCalledOnce();
     expect(requests).toHaveLength(1);

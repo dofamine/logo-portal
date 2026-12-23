@@ -55,6 +55,7 @@ type UploadData = Pick<
   Prisma.PatientFileUncheckedCreateInput,
   'objectKey' | 'originalFileName' | 'contentType' | 'sizeBytes'
 >;
+type FileObject = Pick<PatientFile, 'id' | 'objectKey'>;
 
 @Injectable()
 export class PatientFileService {
@@ -201,6 +202,7 @@ export class PatientFileService {
   async purgeDue(): Promise<void> {
     const cutoff = new Date();
     const due = {
+      patientId: { not: null },
       OR: [{ purging: true }, { scheduledDeletionAt: { lte: cutoff } }],
     };
     const files = await this.db.patientFile.findMany({
@@ -219,6 +221,28 @@ export class PatientFileService {
       }
     }
     await this.deleteUnusedObjects();
+  }
+
+  @Cron('0 4 1 * *', { timeZone: 'UTC', waitForCompletion: true })
+  async deleteOrphanedPatientFiles(): Promise<void> {
+    const files = await this.db.patientFile.findMany({
+      where: { patientId: null },
+      select: { id: true, objectKey: true },
+    });
+    await this.deleteOrphanedFiles(files);
+  }
+
+  async deleteOrphanedFiles(files: FileObject[]): Promise<void> {
+    for (const file of files) {
+      try {
+        await this.purge(file, { patientId: null });
+      } catch (error) {
+        this.logger.error(
+          'Failed to delete orphaned patient file ' + file.id,
+          error,
+        );
+      }
+    }
   }
 
   private async requirePatient(patientId: string): Promise<void> {
@@ -277,7 +301,7 @@ export class PatientFileService {
       await this.storage.putFromDisk(objectKey, file.path, contentType);
       saved =
         'existing' in target
-          ? await this.saveReplacement(target.existing, data)
+          ? await this.saveReplacement(patientId, target.existing, data)
           : await this.db.patientFile.create({ data: { ...target, ...data } });
     } catch (error) {
       await this.reconcileUpload(objectKey);
@@ -290,10 +314,11 @@ export class PatientFileService {
   }
 
   private saveReplacement(
+    patientId: string,
     existing: PatientFile,
     data: UploadData,
   ): Promise<PatientFile> {
-    const { id, patientId, objectKey } = existing;
+    const { id, objectKey } = existing;
     return this.db.$transaction(async (tx) => {
       const current = await this.lockFile(tx, patientId, id);
       this.requireEditable(current);
@@ -348,11 +373,12 @@ export class PatientFileService {
   }
 
   private async purge(
-    file: Pick<PatientFile, 'id' | 'objectKey'>,
+    file: FileObject,
+    where: Prisma.PatientFileWhereInput = { purging: true },
   ): Promise<void> {
     await this.storage.deleteObject(file.objectKey);
     await this.db.patientFile.deleteMany({
-      where: { id: file.id, purging: true },
+      where: { id: file.id, ...where },
     });
   }
 }

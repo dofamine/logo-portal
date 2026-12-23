@@ -10,7 +10,6 @@ import { NotificationService } from '../../core/services/notification.service';
 import { UpperCasePipe } from '@angular/common';
 import { Component, computed, type OnInit, signal } from '@angular/core';
 import {
-  FormControl,
   FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
@@ -18,7 +17,7 @@ import {
 import { TableLoadErrorComponent } from '../../shared/components/table-load-error/table-load-error.component';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { Table, TableModule } from 'primeng/table';
 import { RouterLink } from '@angular/router';
 import { TagModule } from 'primeng/tag';
@@ -44,7 +43,7 @@ import { UserByIdPipe } from './pipes/user-by-id-pipe';
     ButtonModule,
     TableLoadErrorComponent,
     InputTextModule,
-    SelectModule,
+    MultiSelectModule,
     TableModule,
     TagModule,
     LastActivePipe,
@@ -188,8 +187,8 @@ export class UsersPage implements OnInit {
   private initializeUserFilters(): FormGroup<IUserFiltersForm> {
     return this.formBuilder.group({
       search: '',
-      role: new FormControl<IUser['role'] | null>(null),
-      status: new FormControl<IUser['status'] | null>(null),
+      role: this.formBuilder.control<IUser['role'][]>([]),
+      status: this.formBuilder.control<IUser['status'][]>([]),
     });
   }
 }
