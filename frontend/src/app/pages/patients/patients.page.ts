@@ -27,6 +27,8 @@ import { PatientService } from './services/patient.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { errorMessage } from '../../shared/utils/error-message';
 import { PATIENT_STATUS_OPTIONS, PATIENT_STATUS_SEVERITY } from './config';
+import { getPatientAgeInMonths } from './patient-age';
+import { PatientAgePipe } from './patient-age.pipe';
 import { PatientActionsMenuComponent } from './components/patient-actions-menu/patient-actions-menu.component';
 import type { TPatientAction } from './components/patient-actions-menu/config';
 import { ClipboardModule } from '@angular/cdk/clipboard';
@@ -40,6 +42,7 @@ import { EPatientStatus } from '@prisma-shared/enums';
     TranslocoPipe,
     LocalizedDatePipe,
     LocalizedLabelsPipe,
+    PatientAgePipe,
     RouterLink,
     ReactiveFormsModule,
     ButtonModule,
@@ -154,11 +157,13 @@ export class PatientsPage implements OnInit {
 
   private getTablePatients(): IDataRow[] {
     const statuses = this.selectedPatientStatuses() ?? [];
+    const today = new Date();
     const patients = this.data().filter(
       (patient) => !statuses.length || statuses.includes(patient.status),
     );
     return patients.map((patient) => ({
       ...patient,
+      ageInMonths: getPatientAgeInMonths(patient.birthday, today),
       creatorName: [patient.createdBy?.name, patient.createdBy?.surname]
         .join(' ')
         .trim(),
@@ -184,6 +189,7 @@ interface IPatientFiltersForm {
 }
 
 interface IDataRow extends IPatientPreview {
+  ageInMonths: number | null;
   creatorName: string;
   statusSeverity: (typeof PATIENT_STATUS_SEVERITY)[EPatientStatus];
   displayName: string;

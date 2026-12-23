@@ -128,6 +128,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
         whatsappNumber: profile.whatsappNumber ?? '',
         birthday: profile.birthday?.slice(0, 10) ?? '',
         profession: profile.profession ?? '',
+        areasOfIntervention: profile.areasOfIntervention ?? '',
         aboutMe: profile.aboutMe ?? '',
       },
       { overwriteDefaultValue: true },
@@ -145,6 +146,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
         [dateFormatValidator, dateRangeValidator(DATE_LIMITS.birthday)],
       ],
       profession: ['', Validators.maxLength(150)],
+      areasOfIntervention: ['', Validators.maxLength(500)],
       aboutMe: ['', Validators.maxLength(2000)],
     });
   }

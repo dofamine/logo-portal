@@ -5,6 +5,7 @@ export interface IProfileForm {
   name: FormControl<string>;
   surname: FormControl<string>;
   profession: FormControl<string>;
+  areasOfIntervention: FormControl<string>;
   aboutMe: FormControl<string>;
   phoneNumber: FormControl<string>;
   whatsappNumber: FormControl<string>;

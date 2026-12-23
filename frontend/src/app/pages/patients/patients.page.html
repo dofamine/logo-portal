@@ -10,42 +10,34 @@
         [attr.aria-label]="'ui.searchPatientsByNameFiscalCodeEmailOr' | transloco"
         [placeholder]="'ui.searchPatients' | transloco"
         formControlName="search"
-        maxlength="200"
-        pInputText
+        maxlength="200" pInputText
       />
     </div>
     <p-button
       (onClick)="clearFilters(patientsTable)"
       [ariaLabel]="'ui.clearFilters' | transloco"
       [label]="'ui.clearFilters' | transloco"
-      [outlined]="true"
-      icon="pi pi-filter-slash"
+      [outlined]="true" icon="pi pi-filter-slash"
       styleClass="clear-filters-button"
     />
     <p-button
       [label]="'ui.createPatient' | transloco"
-      class="list-primary-action"
-      icon="pi pi-plus"
+      class="list-primary-action" icon="pi pi-plus"
       routerLink="/patients/new"
     />
   </div>
   <div
     [attr.aria-busy]="isDataLoading()"
     [attr.aria-label]="'ui.patientsTable' | transloco"
-    class="list-scroll"
-    role="region"
-    tabindex="0"
+    class="list-scroll" role="region" tabindex="0"
   >
     <p-table
       #patientsTable
       [class.table-load-failed]="isDataLoadingFailed()"
       [globalFilterFields]="['displayName', 'fiscalCode', 'email']"
-      [loading]="isDataLoading()"
-      [paginator]="true"
-      [rows]="30"
+      [loading]="isDataLoading()" [paginator]="true" [rows]="30"
       [scrollable]="true" [value]="isDataLoadingFailed() ? [] : tablePatients()"
-      dataKey="id"
-      scrollHeight="flex"
+      dataKey="id" scrollHeight="flex"
     >
       <ng-template #header>
         <tr>
@@ -57,13 +49,17 @@
             {{ 'ui.fiscalCode' | transloco }}
             <p-sortIcon field="fiscalCode" />
           </th>
-          <th pSortableColumn="birthday" scope="col">
-            {{ 'ui.birthday' | transloco }}
-            <p-sortIcon field="birthday" />
-          </th>
           <th pSortableColumn="status" scope="col">
             {{ 'ui.status' | transloco }}
             <p-sortIcon field="status" />
+          </th>
+          <th pSortableColumn="ageInMonths" scope="col">
+            {{ 'ui.age' | transloco }}
+            <p-sortIcon field="ageInMonths" />
+          </th>
+          <th pSortableColumn="birthday" scope="col">
+            {{ 'ui.birthday' | transloco }}
+            <p-sortIcon field="birthday" />
           </th>
           <th pSortableColumn="createdAt" scope="col">
             {{ 'ui.patientSince' | transloco }}
@@ -76,22 +72,17 @@
           <th scope="col"><span class="sr-only">{{ 'ui.actions' | transloco }}</span></th>
         </tr>
         <tr>
-          <th colspan="3"></th>
+          <th colspan="2"></th>
           <th scope="col">
             <p-multiselect
               (onChange)="patientsTable.first = 0"
               [ariaLabel]="'ui.filterByStatus' | transloco"
               [formControl]="filtersForm.controls.status"
-              [options]="statuses | localizedLabels"
-              [placeholder]="'ui.anyStatus' | transloco"
-              [showHeader]="false"
-              appendTo="body"
-              optionLabel="label"
-              optionValue="value"
-              size="small"
+              [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
+              [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
             />
           </th>
-          <th colspan="3"></th>
+          <th colspan="5"></th>
         </tr>
       </ng-template>
 
@@ -115,9 +106,6 @@
               }
             </div>
           </td>
-          <td class="date-cell">
-            {{ (patient.birthday | localizedDate: 'mediumDate') || '—' }}
-          </td>
           <td class="status-cell">
             <div class="patient-status">
               <p-tag [severity]="patient.statusSeverity" [value]="('status.' + patient.status) | transloco"
@@ -125,11 +113,12 @@
               @if (patient.scheduledDeletionAt) {
                 <p-tag
                   [value]="'ui.scheduledForDeletionOnDate' | transloco: { date: patient.scheduledDeletionAt | localizedDate: 'MMM y' : 'UTC' }"
-                  class="deletion-tag"
-                  severity="danger" />
+                  class="deletion-tag" severity="danger" />
               }
             </div>
           </td>
+          <td class="date-cell">{{ (patient.ageInMonths | patientAge) ?? '—' }}</td>
+          <td class="date-cell">{{ (patient.birthday | localizedDate: 'mediumDate' : 'UTC') || '—' }}</td>
           <td class="date-cell">{{ patient.createdAt | localizedDate: 'mediumDate' }}</td>
           <td>
             <div class="identity">
@@ -145,7 +134,7 @@
 
       <ng-template #emptymessage>
         <tr>
-          <td class="empty-state" colspan="7">
+          <td class="empty-state" colspan="8">
             @if (isDataLoading()) {
               {{ 'ui.loadingPatients' | transloco }}
             } @else if (isDataLoadingFailed()) {

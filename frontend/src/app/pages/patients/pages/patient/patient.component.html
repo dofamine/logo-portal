@@ -1,6 +1,11 @@
 <article [class.full-height-panel]="fullHeightPanel()" class="surface-panel">
   <header>
-    <h1 id="patient-title">{{ patient() ? title() : ('ui.createNewPatient' | transloco) }}</h1>
+    <h1 id="patient-title">
+      {{ patient() ? title() : ('ui.createNewPatient' | transloco) }}
+      @if (ageInMonths() | patientAge; as age) {
+        <span class="patient-age">({{ age }})</span>
+      }
+    </h1>
   </header>
 
   <p-tabs #tabs

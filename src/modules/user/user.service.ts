@@ -148,6 +148,7 @@ export class UserService {
       phoneNumber,
       birthday,
       profession,
+      areasOfIntervention,
       aboutMe,
       whatsappNumber,
     } = payload;
@@ -162,6 +163,10 @@ export class UserService {
           whatsappNumber,
           birthday: birthday ? new Date(birthday) : null,
           profession,
+          areasOfIntervention:
+            areasOfIntervention === undefined
+              ? undefined
+              : areasOfIntervention.trim() || null,
           aboutMe,
         },
         omit: { password: true },

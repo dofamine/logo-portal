@@ -24,6 +24,13 @@ h1 {
     overflow-wrap: anywhere;
 }
 
+.patient-age {
+    color: var(--portal-muted);
+    font-size: 0.65em;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
 .muted {
     color: var(--portal-muted);
 }

@@ -30,6 +30,11 @@ export class UpdateProfileDto {
   @MaxLength(150)
   profession: string;
 
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MaxLength(500)
+  areasOfIntervention?: string;
+
   @IsString()
   @MaxLength(2000)
   aboutMe: string;

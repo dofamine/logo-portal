@@ -76,7 +76,8 @@ describe('Patients loading', async () => {
     expect(page.isDataLoading()).toBe(false);
   });
 
-  it('provides the display name and preserves dates for native table filtering and sorting', async () => {
+  it('provides the display name, dates and age in complete months for table sorting', async () => {
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
     await finish(0, [
       new PatientPreviewModel({
         id: 'patient',
@@ -91,10 +92,12 @@ describe('Patients loading', async () => {
     ]);
     expect(page.tablePatients()[0]).toMatchObject({
       displayName: 'Rossi Mario',
+      ageInMonths: 322,
       birthday: '2000-01-02',
       createdAt: '2026-11-20T10:00:00Z',
     });
     expect(page.tablePatients()[1]).toMatchObject({
+      ageInMonths: null,
       birthday: '',
       createdAt: '',
     });

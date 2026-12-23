@@ -11,10 +11,18 @@ import { filter, map } from 'rxjs';
 import { Tabs, TabsModule } from 'primeng/tabs';
 import { TooltipModule } from 'primeng/tooltip';
 import { PatientModel } from '../../../../shared/models/patient.model';
+import { getPatientAgeInMonths } from '../../patient-age';
+import { PatientAgePipe } from '../../patient-age.pipe';
 
 @Component({
   selector: 'app-patient',
-  imports: [TranslocoPipe, RouterOutlet, TabsModule, TooltipModule],
+  imports: [
+    TranslocoPipe,
+    PatientAgePipe,
+    RouterOutlet,
+    TabsModule,
+    TooltipModule,
+  ],
   templateUrl: './patient.component.html',
   styleUrl: './patient.component.css',
 })
@@ -24,6 +32,9 @@ export class PatientComponent implements OnInit {
   readonly patient;
   readonly isNewPatient;
   readonly title = computed(() => this.getTitle());
+  readonly ageInMonths = computed(() =>
+    getPatientAgeInMonths(this.patient()?.birthday),
+  );
   readonly fullHeightPanel = computed(() =>
     ['contacts', 'personal-documents', 'medical-documents', 'diary'].includes(
       this.activeTab(),

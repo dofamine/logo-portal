@@ -19,17 +19,18 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  email          String    @unique
-  name           String    @default("")
-  surname        String    @default("")
-  deactivatedAt  DateTime? @map("deactivated_at")
-  lastActiveAt   DateTime? @map("last_active_at")
-  password       String
-  phoneNumber    String?   @map("phone_number")
-  whatsappNumber String?   @map("whatsapp_number")
-  profession     String?
-  aboutMe        String?   @map("about_me")
-  birthday       DateTime?
+  email               String    @unique
+  name                String    @default("")
+  surname             String    @default("")
+  deactivatedAt       DateTime? @map("deactivated_at")
+  lastActiveAt        DateTime? @map("last_active_at")
+  password            String
+  phoneNumber         String?   @map("phone_number")
+  whatsappNumber      String?   @map("whatsapp_number")
+  profession          String?
+  areasOfIntervention String?   @map("areas_of_intervention")
+  aboutMe             String?   @map("about_me")
+  birthday            DateTime?
 
   sessions           Session[]
   invitations        Invitation[]

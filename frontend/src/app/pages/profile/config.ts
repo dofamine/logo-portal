@@ -12,5 +12,11 @@ export const PROFILE_FIELDS: IProfileField[] = [
   },
   { key: 'birthday', label: 'ui.birthday', type: 'birthday', maxLength: 10 },
   { key: 'profession', label: 'ui.profession', type: 'text', maxLength: 150 },
+  {
+    key: 'areasOfIntervention',
+    label: 'ui.areasOfIntervention',
+    type: 'text',
+    maxLength: 500,
+  },
   { key: 'aboutMe', label: 'ui.aboutMe', type: 'textarea', maxLength: 2000 },
 ];
