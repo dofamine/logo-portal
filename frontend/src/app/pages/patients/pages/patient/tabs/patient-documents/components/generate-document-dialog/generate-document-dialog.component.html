@@ -6,6 +6,7 @@
   [modal]="true"
   [style]="{ width: '28rem', maxWidth: '95vw' }"
   [visible]="true"
+  appendTo="body"
 >
   @if (loadingTemplateDocuments()) {
     <p role="status">{{ 'ui.loadingTemplateDocuments' | transloco }}</p>

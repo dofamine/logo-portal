@@ -1,7 +1,7 @@
 <p-dialog (visibleChange)="closed.emit()" [closable]="!saving()" [closeOnEscape]="!saving()"
           [draggable]="false" [header]="(task() ? 'tasks.editTask' : 'tasks.createTask') | transloco" [modal]="true"
           [style]="{ width: 'min(34rem, 95vw)' }"
-          [visible]="true">
+          [visible]="true" appendTo="body">
   <form (ngSubmit)="submitTask()" [formGroup]="taskForm" class="task-form" id="task-form">
     <div class="task-field">
       <label for="task-title">{{ 'tasks.title' | transloco }}</label>

@@ -6,6 +6,7 @@
   [modal]="true"
   [style]="{ width: '32rem', maxWidth: '95vw' }"
   [visible]="true"
+  appendTo="body"
 >
   @let missingFile = form.controls.file.touched && form.controls.file.invalid;
   <form

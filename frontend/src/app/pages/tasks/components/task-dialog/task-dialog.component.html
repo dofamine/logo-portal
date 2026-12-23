@@ -1,8 +1,9 @@
 @let selectedTask = task();
 <p-dialog (visibleChange)="closed.emit()" [attr.aria-label]="selectedTask.title" [closable]="!saving()"
           [closeOnEscape]="!saving() && !confirmingDelete()" [draggable]="false" [modal]="true"
+          [pt]="{ headerActions: { style: { alignSelf: 'flex-start', flex: '0 0 auto' } } }"
           [style]="{ width: 'min(34rem, 95vw)', overflowWrap: 'anywhere' }"
-          [visible]="true">
+          [visible]="true" appendTo="body">
   <ng-template #header>
     <div class="task-preview-heading">
       <span class="p-dialog-title">{{ selectedTask.title }}</span>
@@ -64,7 +65,7 @@
   <p-dialog (visibleChange)="confirmingDelete.set(false)" [closable]="!saving()" [closeOnEscape]="!saving()"
             [draggable]="false" [header]="'tasks.deleteTask' | transloco" [modal]="true"
             [style]="{ width: 'min(26rem, 95vw)', overflowWrap: 'anywhere' }"
-            [visible]="true">
+            [visible]="true" appendTo="body">
     <strong>{{ selectedTask.title }}</strong>
     <p>{{ 'tasks.confirmDelete' | transloco }}</p>
     @if (error(); as errorKey) {

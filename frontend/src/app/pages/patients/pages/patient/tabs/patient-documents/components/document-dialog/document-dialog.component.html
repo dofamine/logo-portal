@@ -3,7 +3,7 @@
           [closeOnEscape]="!savingDocumentChanges()"
           [header]="title() | transloco"
           [modal]="true" [style]="{ width:'fit-content',maxWidth:'95vw' }"
-          [visible]="true">
+          [visible]="true" appendTo="body">
   @let state = dialogPayload();
   <form (ngSubmit)="submitDocumentAction()" [formGroup]="form" appScrollToInvalid class="document-form">
     @if (state.action !== 'upload') {

@@ -11,6 +11,7 @@
   [modal]="true"
   [style]="{ width: '440px', maxWidth: '95vw' }"
   [visible]="!!activeActionType()"
+  appendTo="body"
 >
   <p class="dialog-description">{{ user().email }}</p>
   <form appScrollToInvalid (ngSubmit)="onConfirmAction()" [formGroup]="roleForm">
