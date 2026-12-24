@@ -1,11 +1,16 @@
-import type { EPatientStatus } from '@prisma-shared/enums';
+import type { EPatientStatus, ETreatment } from '@prisma-shared/enums';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 import {
   IPatientPreview,
   PatientPreviewModel,
-} from '../../../shared/models/patient.model';
+} from '../../shared/models/patient.model';
+
+export type TPreferredPatient = Pick<
+  IPatientPreview,
+  'id' | 'name' | 'surname' | 'birthday'
+> & { treatments: ETreatment[] };
 
 export interface IPatientListQuery {
   search: string;
@@ -48,6 +53,19 @@ export class PatientService {
       this.http.patch<void>(`/api/patients/${encodeURIComponent(id)}`, {
         status,
       }),
+    );
+  }
+
+  getPreferredPatients(): Observable<TPreferredPatient[]> {
+    return this.http.get<TPreferredPatient[]>('/api/patients/preferred');
+  }
+
+  setPatientPreference(id: string, preferred: boolean): Promise<void> {
+    return firstValueFrom(
+      this.http.patch<void>(
+        `/api/patients/${encodeURIComponent(id)}/preference`,
+        { preferred },
+      ),
     );
   }
 

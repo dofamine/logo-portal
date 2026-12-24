@@ -30,6 +30,7 @@ export interface ICreatePatientPayload {
 export type TUpdatePatientPayload = Partial<ICreatePatientPayload>;
 
 export interface IPatientPreview {
+  preferred: boolean;
   createdBy?: Pick<
     NonNullable<IPatient['createdBy']>,
     'id' | 'name' | 'surname' | 'email'
@@ -49,6 +50,7 @@ export interface IPatientPreview {
 }
 
 export class PatientPreviewModel implements IPatientPreview {
+  preferred: boolean;
   createdBy: IPatientPreview['createdBy'];
   id: string;
   name: string;
@@ -64,6 +66,7 @@ export class PatientPreviewModel implements IPatientPreview {
   school: IPatientPreview['school'];
 
   constructor(props: Partial<IPatientPreview> = {}) {
+    this.preferred = props.preferred ?? false;
     this.createdBy = props.createdBy;
     this.id = props.id ?? '';
     this.name = props.name?.trim() ?? '';

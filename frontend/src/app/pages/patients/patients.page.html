@@ -12,28 +12,21 @@
       />
     </div>
     <p-button
-      (onClick)="clearFilters()"
-      [ariaLabel]="'ui.clearFilters' | transloco" [label]="'ui.clearFilters' | transloco"
-      [outlined]="true" icon="pi pi-filter-slash"
-      styleClass="clear-filters-button"
+      (onClick)="clearFilters()" [ariaLabel]="'ui.clearFilters' | transloco" [label]="'ui.clearFilters' | transloco"
+      [outlined]="true" icon="pi pi-filter-slash" styleClass="clear-filters-button"
     />
     <p-button
-      [label]="'ui.createPatient' | transloco" class="list-primary-action" icon="pi pi-plus"
-      routerLink="/patients/new"
+      [label]="'ui.createPatient' | transloco" class="list-primary-action" icon="pi pi-plus" routerLink="/patients/new"
     />
   </div>
   <div (loadMore)="loadMorePatients()" [attr.aria-busy]="isDataLoading() || loadingMore()"
        [attr.aria-label]="'ui.patientsTable' | transloco"
        [infiniteScrollDisabled]="!nextCursor() || loadingMore() || loadMoreFailed() || isDataLoading() || saving()"
-       appInfiniteScroll
-       class="list-scroll patients-scroll" role="region" tabindex="0"
+       appInfiniteScroll class="list-scroll patients-scroll" role="region" tabindex="0"
   >
     <p-table
-      (onSort)="sortPatients($event)"
-      [class.table-load-failed]="isDataLoadingFailed()"
-      [lazyLoadOnInit]="false"
-      [lazy]="true"
-      [loading]="isDataLoading()"
+      (onSort)="sortPatients($event)" [class.table-load-failed]="isDataLoadingFailed()"
+      [lazyLoadOnInit]="false" [lazy]="true" [loading]="isDataLoading()"
       [pt]="{ tableContainer: { style: { overflow: 'visible' } } }"
       [rowTrackBy]="getPatientRowKey" [scrollable]="true" [sortField]="sort().field" [sortOrder]="sort().order"
       [value]="tablePatients()" dataKey="id"
@@ -67,8 +60,7 @@
         <tr>
           <th colspan="2"></th>
           <th scope="col">
-            <p-multiselect #statusSelect
-                           [ariaLabel]="'ui.filterByStatus' | transloco"
+            <p-multiselect #statusSelect [ariaLabel]="'ui.filterByStatus' | transloco"
                            [formControl]="filtersForm.controls.status"
                            [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
                            [showHeader]="false" appendTo="body" optionLabel="label" optionValue="value" size="small"
@@ -80,8 +72,7 @@
           </th>
           <th colspan="3"></th>
           <th scope="col">
-            <p-multiselect #creatorSelect
-                           [ariaLabel]="'ui.filterByCreator' | transloco"
+            <p-multiselect #creatorSelect [ariaLabel]="'ui.filterByCreator' | transloco"
                            [formControl]="filtersForm.controls.creatorIds"
                            [maxSelectedLabels]="1" [options]="creatorOptions()"
                            [placeholder]="'ui.anyCreator' | transloco"
@@ -95,11 +86,19 @@
           <th></th>
         </tr>
       </ng-template>
-
       <ng-template #body let-patient>
         <tr [class.scheduled-deletion]="patient.scheduledDeletionAt">
           <td>
-            <div class="identity"><a [routerLink]="['/patients', patient.id]">{{ patient.displayName }}</a></div>
+            <div class="identity">
+              <button (click)="setPatientPreference(patient)"
+                      [attr.aria-label]="'ui.preferredPatient' | transloco: { name: patient.displayName }"
+                      [attr.aria-pressed]="patient.preferred"
+                      [disabled]="saving() || isDataLoading() || loadingMore()" class="preference-star mr-20"
+                      type="button">
+                <i [class]="patient.preferred ? 'pi pi-star-fill' : 'pi pi-star'" aria-hidden="true"></i>
+              </button>
+              <a [routerLink]="['/patients', patient.id]">{{ patient.displayName }}</a>
+            </div>
           </td>
           <td>
             <div class="fiscal-code">

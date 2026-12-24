@@ -41,7 +41,7 @@ import {
   type IPatientListPage,
   type IPatientListQuery,
   PatientService,
-} from './services/patient.service';
+} from '../../core/services/patient.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { errorMessage } from '../../shared/utils/error-message';
 import { PATIENT_STATUS_OPTIONS, PATIENT_STATUS_SEVERITY } from './config';
@@ -181,6 +181,31 @@ export class PatientsPage implements OnInit {
       this.notifications.success('ui.fiscalCodeCopied');
     } else {
       this.notifications.info('ui.selectTheFiscalCodeAndCopyItManually');
+    }
+  }
+
+  protected async setPatientPreference(
+    patient: IPatientPreview,
+  ): Promise<void> {
+    if (this.saving() || this.isDataLoading() || this.loadingMore()) return;
+
+    const preferred = !patient.preferred;
+    this.saving.set(true);
+    try {
+      await this.patients.setPatientPreference(patient.id, preferred);
+      if (this.isDataLoading()) {
+        this.getPatients();
+      } else {
+        this.data.update((patients) =>
+          patients.map((row) =>
+            row.id === patient.id ? { ...row, preferred } : row,
+          ),
+        );
+      }
+    } catch (error) {
+      this.notifications.error(errorMessage(error));
+    } finally {
+      this.saving.set(false);
     }
   }
 

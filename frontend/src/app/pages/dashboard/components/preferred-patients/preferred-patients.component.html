@@ -1,0 +1,31 @@
+<section aria-labelledby="preferred-patients-title" class="preferred-patients">
+  <h2 id="preferred-patients-title">
+    <i aria-hidden="true" class="pi pi-star-fill"></i>
+    {{ 'ui.preferredPatients' | transloco }}
+  </h2>
+
+  @if (patientRows(); as patients) {
+    @if (patients.length) {
+      <ul class="preferred-patient-list">
+        @for (patient of patients; track patient.id) {
+          <li>
+            <a [routerLink]="['/patients', patient.id]">
+              <span class="patient-name">{{ patient.surname }} {{ patient.name }}</span>
+              @let age = patient.ageInMonths | patientAge;
+              @if (age || patient.treatmentNames) {
+                <span
+                  class="patient-details">{{ age }}{{ age && patient.treatmentNames ? ', ' : '' }}{{ patient.treatmentNames }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="list-message">{{ 'ui.noPreferredPatients' | transloco }}</p>
+    }
+  } @else if (preferredPatientsLoadFailed()) {
+    <app-table-load-error (retry)="getPreferredPatients()" message="ui.patientsCouldNotBeLoaded" />
+  } @else {
+    <p class="list-message" role="status">{{ 'ui.loadingPatients' | transloco }}</p>
+  }
+</section>

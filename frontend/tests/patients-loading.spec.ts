@@ -18,7 +18,7 @@ import type {
   IPatientListPage,
   IPatientListQuery,
   PatientService,
-} from '../src/app/pages/patients/services/patient.service';
+} from '../src/app/core/services/patient.service';
 import { PatientsPage } from '../src/app/pages/patients/patients.page';
 
 describe('Patients loading', () => {

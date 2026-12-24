@@ -1,0 +1,69 @@
+:host {
+    display: block;
+    max-inline-size: 48rem;
+}
+
+.preferred-patients {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(0.875rem, 3vw, 1.25rem);
+    border: 1px solid var(--portal-border);
+    border-radius: 1rem;
+    background: var(--portal-surface);
+}
+
+h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+h2 .pi {
+    color: var(--p-primary-color);
+}
+
+.preferred-patient-list {
+    max-block-size: 18rem;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.preferred-patient-list li + li {
+    border-block-start: 1px solid var(--portal-border);
+}
+
+.preferred-patient-list a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.5rem;
+    color: var(--portal-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.patient-name {
+    text-decoration: underline;
+}
+
+.patient-details {
+    color: var(--portal-muted);
+    font-size: 0.875rem;
+}
+
+.preferred-patient-list a:hover,
+.preferred-patient-list a:focus-visible {
+    color: var(--p-primary-color);
+}
+
+.preferred-patient-list a:focus-visible {
+    outline-offset: -2px;
+}
+
+.list-message {
+    margin: 0;
+    color: var(--portal-muted);
+}

@@ -9,7 +9,7 @@ import {
 import {
   type IPatientListQuery,
   PatientService,
-} from '../src/app/pages/patients/services/patient.service';
+} from '../src/app/core/services/patient.service';
 import { PatientPersonalInfoService } from '../src/app/pages/patients/services/patient-personal-info.service';
 
 const response = {

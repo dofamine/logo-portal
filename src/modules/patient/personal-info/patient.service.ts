@@ -2,7 +2,10 @@ import type { Patient, Prisma } from '../../../generated/prisma/client.js';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
-import { EPatientStatus } from '../../../generated/prisma/enums.js';
+import {
+  EPatientStatus,
+  type ETreatment,
+} from '../../../generated/prisma/enums.js';
 import { PatientFileService } from '../files/patient-file.service.js';
 import { patientQuery } from '../patient-query.js';
 import { UpdatePatientDto } from './update-patient.dto.js';
@@ -69,10 +72,17 @@ type PatientPersonalInfo = Prisma.PatientGetPayload<{
 }>;
 
 export interface IPatientPreviewPage {
-  patients: PatientPreview[];
+  patients: (PatientPreview & { preferred: boolean })[];
   nextCursor: string | null;
   creators?: Prisma.UserGetPayload<{ select: typeof creatorSelect }>[];
 }
+
+export type TPreferredPatient = Pick<
+  Patient,
+  'id' | 'name' | 'surname' | 'birthday'
+> & {
+  treatments: ETreatment[];
+};
 
 @Injectable()
 export class PatientService {
@@ -98,13 +108,17 @@ export class PatientService {
 
   async getPatientsPreview(
     query: ListPatientsDto,
+    userId: string,
   ): Promise<IPatientPreviewPage> {
     const patients = this.prismaService.patient.findMany({
       where: getPatientListFilter(query),
       orderBy: getPatientListOrder(query),
       take: patientPageSize + 1,
       ...(query.cursor && { cursor: { id: query.cursor }, skip: 1 }),
-      select: previewSelect,
+      select: {
+        ...previewSelect,
+        preferredBy: { where: { userId }, select: { userId: true } },
+      },
     });
     const [rows, creators] = await Promise.all([
       patients,
@@ -117,11 +131,59 @@ export class PatientService {
     ]);
 
     return {
-      patients: rows.slice(0, patientPageSize),
+      patients: rows
+        .slice(0, patientPageSize)
+        .map(({ preferredBy, ...patient }) => ({
+          ...patient,
+          preferred: preferredBy.length > 0,
+        })),
       nextCursor:
         rows.length > patientPageSize ? rows[patientPageSize - 1].id : null,
       ...(creators && { creators }),
     };
+  }
+
+  async getPreferredPatients(userId: string): Promise<TPreferredPatient[]> {
+    const patients = await this.prismaService.patient.findMany({
+      where: { preferredBy: { some: { userId } } },
+      orderBy: getPatientListOrder({}),
+      select: {
+        id: true,
+        name: true,
+        surname: true,
+        birthday: true,
+        care: {
+          select: {
+            treatments: {
+              orderBy: { id: 'asc' },
+              select: { treatments: true },
+            },
+          },
+        },
+      },
+    });
+
+    return patients.map(({ care, ...patient }) => ({
+      ...patient,
+      treatments: [
+        ...new Set(care?.treatments.flatMap((group) => group.treatments)),
+      ],
+    }));
+  }
+
+  async setPatientPreference(
+    id: string,
+    userId: string,
+    preferred: boolean,
+  ): Promise<void> {
+    const preference = { userId, patientId: id };
+    const update = preferred
+      ? this.prismaService.patientPreference.createMany({
+          data: preference,
+          skipDuplicates: true,
+        })
+      : this.prismaService.patientPreference.deleteMany({ where: preference });
+    await patientQuery(update, 'Patient');
   }
 
   getPatientPersonalInfo(id: string): Promise<PatientPersonalInfo> {

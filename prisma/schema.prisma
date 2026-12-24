@@ -37,11 +37,12 @@ model User {
   passwordResetToken PasswordResetToken?
   role               Role                @default(therapist)
   patients           Patient[]
+  preferredPatients  PatientPreference[]
   uploadedFiles      PatientFile[]
   uploadedTemplates  TemplateDocument[]
   clinicalNotes      PatientNote[]
-  assignedTasks Task[] @relation("TaskAssignee")
-  createdTasks  Task[] @relation("TaskCreator")
+  assignedTasks      Task[]              @relation("TaskAssignee")
+  createdTasks       Task[]              @relation("TaskCreator")
 
   @@map("users")
 }
@@ -209,8 +210,8 @@ model PatientFile {
   uploadedById String? @map("uploaded_by_id")
   uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
 
-  scheduledDeletionAt DateTime?                 @map("scheduled_deletion_at")
-  purging             Boolean                   @default(false)
+  scheduledDeletionAt DateTime? @map("scheduled_deletion_at")
+  purging             Boolean   @default(false)
 
   @@index([scheduledDeletionAt])
   @@index([patientId, createdAt])
@@ -256,9 +257,10 @@ model Patient {
   clinicalNotes  PatientNote[]
   activity       PatientActivity?
   care           PatientCare?
+  preferredBy    PatientPreference[]
   notes          String?
-  phoneNumber    String?          @map("phone_number")
-  whatsappNumber String?          @map("whatsapp_number")
+  phoneNumber    String?             @map("phone_number")
+  whatsappNumber String?             @map("whatsapp_number")
 
   status              EPatientStatus @default(pending)
   scheduledDeletionAt DateTime?      @map("scheduled_deletion_at")
@@ -270,6 +272,17 @@ model Patient {
 
   @@index([status, scheduledDeletionAt])
   @@map("patient")
+}
+
+model PatientPreference {
+  userId    String  @map("user_id")
+  patientId String  @map("patient_id")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@id([userId, patientId])
+  @@index([patientId])
+  @@map("patient_preference")
 }
 
 model PatientNote {

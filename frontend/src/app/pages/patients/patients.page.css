@@ -13,9 +13,39 @@
 
 .identity {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
     min-width: 160px;
+}
+
+.mr-20 {
+    margin-right: 20px;
+}
+
+.preference-star {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--p-primary-color);
+    cursor: pointer;
+}
+
+.preference-star:hover:not(:disabled) {
+    background: var(--portal-accent-background);
+}
+
+.preference-star:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.preference-star:disabled {
+    cursor: default;
 }
 
 .identity a {
