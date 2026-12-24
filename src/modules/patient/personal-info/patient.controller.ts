@@ -9,8 +9,10 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
-import { PatientService } from './patient.service.js';
+import { type IPatientPreviewPage, PatientService } from './patient.service.js';
+import { ListPatientsDto } from './list-patients.dto.js';
 import { CreatePatientDto } from './create-patient.dto.js';
 import { SessionUser } from '../../../core/decorators/session-user.decorator.js';
 import type { TSessionUser } from '../../../shared/types/session-user.js';
@@ -29,8 +31,8 @@ export class PatientController {
   }
 
   @Get()
-  getPatients() {
-    return this.patientService.getPatientsPreview();
+  getPatients(@Query() query: ListPatientsDto): Promise<IPatientPreviewPage> {
+    return this.patientService.getPatientsPreview(query);
   }
 
   @Get(':id')

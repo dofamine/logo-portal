@@ -1,21 +1,46 @@
 import type { EPatientStatus } from '@prisma-shared/enums';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map, type Observable } from 'rxjs';
 import {
   IPatientPreview,
   PatientPreviewModel,
 } from '../../../shared/models/patient.model';
 
+export interface IPatientListQuery {
+  search: string;
+  statuses: EPatientStatus[];
+  creatorIds: string[];
+  sortField: string;
+  sortOrder: 'asc' | 'desc';
+}
+
+export interface IPatientListPage {
+  patients: IPatientPreview[];
+  nextCursor: string | null;
+  creators?: NonNullable<IPatientPreview['createdBy']>[];
+}
+
 @Injectable()
 export class PatientService {
   constructor(private readonly http: HttpClient) {}
 
-  async getPatients(): Promise<PatientPreviewModel[]> {
-    const patients = await firstValueFrom(
-      this.http.get<IPatientPreview[]>('/api/patients'),
-    );
-    return patients.map((patient) => new PatientPreviewModel(patient));
+  getPatients(
+    query: IPatientListQuery,
+    cursor: string | null,
+  ): Observable<IPatientListPage> {
+    return this.http
+      .get<IPatientListPage>('/api/patients', {
+        params: { ...query, ...(cursor && { cursor }) },
+      })
+      .pipe(
+        map((page) => ({
+          ...page,
+          patients: page.patients.map(
+            (patient) => new PatientPreviewModel(patient),
+          ),
+        })),
+      );
   }
 
   setPatientStatus(id: string, status: EPatientStatus): Promise<void> {

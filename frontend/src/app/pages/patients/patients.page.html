@@ -6,37 +6,37 @@
     <div class="search-field">
       <i aria-hidden="true" class="pi pi-search"></i>
       <input
-        (input)="patientsTable.filterGlobal(filtersForm.controls.search.value.trim(), 'contains')"
         [attr.aria-label]="'ui.searchPatientsByNameFiscalCodeEmailOr' | transloco"
         [placeholder]="'ui.searchPatients' | transloco"
         formControlName="search" maxlength="200" pInputText
       />
     </div>
     <p-button
-      (onClick)="clearFilters(patientsTable)"
-      [ariaLabel]="'ui.clearFilters' | transloco"
-      [label]="'ui.clearFilters' | transloco"
+      (onClick)="clearFilters()"
+      [ariaLabel]="'ui.clearFilters' | transloco" [label]="'ui.clearFilters' | transloco"
       [outlined]="true" icon="pi pi-filter-slash"
       styleClass="clear-filters-button"
     />
     <p-button
-      [label]="'ui.createPatient' | transloco"
-      class="list-primary-action" icon="pi pi-plus"
+      [label]="'ui.createPatient' | transloco" class="list-primary-action" icon="pi pi-plus"
       routerLink="/patients/new"
     />
   </div>
-  <div
-    [attr.aria-busy]="isDataLoading()"
-    [attr.aria-label]="'ui.patientsTable' | transloco"
-    class="list-scroll" role="region" tabindex="0"
+  <div (loadMore)="loadMorePatients()" [attr.aria-busy]="isDataLoading() || loadingMore()"
+       [attr.aria-label]="'ui.patientsTable' | transloco"
+       [infiniteScrollDisabled]="!nextCursor() || loadingMore() || loadMoreFailed() || isDataLoading() || saving()"
+       appInfiniteScroll
+       class="list-scroll patients-scroll" role="region" tabindex="0"
   >
     <p-table
-      #patientsTable
+      (onSort)="sortPatients($event)"
       [class.table-load-failed]="isDataLoadingFailed()"
-      [globalFilterFields]="['displayName', 'fiscalCode', 'email']"
-      [loading]="isDataLoading()" [paginator]="true" [rows]="30"
-      [scrollable]="true" [value]="isDataLoadingFailed() ? [] : tablePatients()"
-      dataKey="id" scrollHeight="flex"
+      [lazyLoadOnInit]="false"
+      [lazy]="true"
+      [loading]="isDataLoading()"
+      [pt]="{ tableContainer: { style: { overflow: 'visible' } } }"
+      [rowTrackBy]="getPatientRowKey" [scrollable]="true" [sortField]="sort().field" [sortOrder]="sort().order"
+      [value]="tablePatients()" dataKey="id"
     >
       <ng-template #header>
         <tr>
@@ -44,10 +44,7 @@
             {{ 'ui.patient' | transloco }}
             <p-sortIcon field="displayName" />
           </th>
-          <th pSortableColumn="fiscalCode" scope="col">
-            {{ 'ui.fiscalCode' | transloco }}
-            <p-sortIcon field="fiscalCode" />
-          </th>
+          <th scope="col">{{ 'ui.fiscalCode' | transloco }}</th>
           <th pSortableColumn="status" scope="col">
             {{ 'ui.status' | transloco }}
             <p-sortIcon field="status" />
@@ -64,17 +61,13 @@
             {{ 'ui.patientSince' | transloco }}
             <p-sortIcon field="createdAt" />
           </th>
-          <th pSortableColumn="creatorName" scope="col">
-            {{ 'ui.createdBy' | transloco }}
-            <p-sortIcon field="creatorName" />
-          </th>
+          <th scope="col">{{ 'ui.createdBy' | transloco }}</th>
           <th scope="col"><span class="sr-only">{{ 'ui.actions' | transloco }}</span></th>
         </tr>
         <tr>
           <th colspan="2"></th>
           <th scope="col">
             <p-multiselect #statusSelect
-                           (onChange)="patientsTable.first = 0"
                            [ariaLabel]="'ui.filterByStatus' | transloco"
                            [formControl]="filtersForm.controls.status"
                            [options]="statuses | localizedLabels" [placeholder]="'ui.anyStatus' | transloco"
@@ -87,7 +80,7 @@
           </th>
           <th colspan="3"></th>
           <th scope="col">
-            <p-multiselect #creatorSelect (onChange)="patientsTable.first = 0"
+            <p-multiselect #creatorSelect
                            [ariaLabel]="'ui.filterByCreator' | transloco"
                            [formControl]="filtersForm.controls.creatorIds"
                            [maxSelectedLabels]="1" [options]="creatorOptions()"
@@ -106,9 +99,7 @@
       <ng-template #body let-patient>
         <tr [class.scheduled-deletion]="patient.scheduledDeletionAt">
           <td>
-            <div class="identity">
-              <a [routerLink]="['/patients', patient.id]">{{ patient.displayName }}</a>
-            </div>
+            <div class="identity"><a [routerLink]="['/patients', patient.id]">{{ patient.displayName }}</a></div>
           </td>
           <td>
             <div class="fiscal-code">
@@ -139,7 +130,7 @@
           <td class="date-cell">{{ patient.createdAt | localizedDate: 'mediumDate' }}</td>
           <td><span class="muted">{{ patient.creatorName || '—' }}</span></td>
           <td>
-            <app-patient-actions-menu (action)="onAction(patient, $event)" [disabled]="isDataLoading() || saving()"
+            <app-patient-actions-menu (action)="onAction(patient, $event)" [disabled]="saving() || loadingMore()"
                                       [name]="patient.displayName" [status]="patient.status" />
           </td>
         </tr>
@@ -159,5 +150,10 @@
         </tr>
       </ng-template>
     </p-table>
+    @if (loadingMore()) {
+      <p class="page-status" role="status">{{ 'ui.loadingMorePatients' | transloco }}</p>
+    } @else if (loadMoreFailed()) {
+      <app-table-load-error (retry)="loadMorePatients()" [message]="'ui.morePatientsCouldNotBeLoaded'" />
+    }
   </div>
 </section>

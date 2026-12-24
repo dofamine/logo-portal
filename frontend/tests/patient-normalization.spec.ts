@@ -1,12 +1,15 @@
 import '@angular/compiler';
 import type { HttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   PatientModel,
   PatientPreviewModel,
 } from '../src/app/shared/models/patient.model';
-import { PatientService } from '../src/app/pages/patients/services/patient.service';
+import {
+  type IPatientListQuery,
+  PatientService,
+} from '../src/app/pages/patients/services/patient.service';
 import { PatientPersonalInfoService } from '../src/app/pages/patients/services/patient-personal-info.service';
 
 const response = {
@@ -88,15 +91,28 @@ describe('patient API normalization', () => {
     expect(saved).toMatchObject({ id: 'patient/1', notes: 'Follow up' });
   });
 
-  it('normalizes the full list while preserving school summaries', async () => {
+  it('normalizes a patient page and preserves its cursor and school summaries', async () => {
     const school = { id: 'school-1', name: 'School' };
-    const http = { get: vi.fn(() => of([{ ...response, school }])) };
-    const patients = await new PatientService(
-      http as unknown as HttpClient,
-    ).getPatients();
-    expect(http.get).toHaveBeenCalledWith('/api/patients');
-    expect(patients[0]).toBeInstanceOf(PatientPreviewModel);
-    expect(patients[0]).toMatchObject({
+    const query: IPatientListQuery = {
+      search: '',
+      statuses: [],
+      creatorIds: [],
+      sortField: 'displayName',
+      sortOrder: 'asc',
+    };
+    const http = {
+      get: vi.fn(() =>
+        of({ patients: [{ ...response, school }], nextCursor: 'next' }),
+      ),
+    };
+    const service = new PatientService(http as unknown as HttpClient);
+    const page = await firstValueFrom(service.getPatients(query, 'previous'));
+    expect(http.get).toHaveBeenCalledWith('/api/patients', {
+      params: { ...query, cursor: 'previous' },
+    });
+    expect(page.nextCursor).toBe('next');
+    expect(page.patients[0]).toBeInstanceOf(PatientPreviewModel);
+    expect(page.patients[0]).toMatchObject({
       name: 'Jane',
       birthday: '2000-01-02',
       email: '',

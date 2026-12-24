@@ -7,9 +7,20 @@ import {
   DestroyRef,
   OnInit,
   signal,
-  type Signal,
+  viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  merge,
+  type Observable,
+  of,
+  Subject,
+  switchMap,
+  timer,
+} from 'rxjs';
 import {
   FormControl,
   FormGroup,
@@ -22,9 +33,15 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { MultiselectActionsComponent } from '../../shared/components/multiselect-actions/multiselect-actions.component';
-import { Table, TableModule } from 'primeng/table';
+import { InfiniteScrollDirective } from '../../shared/directives/infinite-scroll.directive';
+import { TableModule } from 'primeng/table';
+import type { SortMeta } from 'primeng/api';
 import { IPatientPreview } from '../../shared/models/patient.model';
-import { PatientService } from './services/patient.service';
+import {
+  type IPatientListPage,
+  type IPatientListQuery,
+  PatientService,
+} from './services/patient.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { errorMessage } from '../../shared/utils/error-message';
 import { PATIENT_STATUS_OPTIONS, PATIENT_STATUS_SEVERITY } from './config';
@@ -51,6 +68,7 @@ import { EPatientStatus } from '@prisma-shared/enums';
     InputTextModule,
     MultiSelectModule,
     MultiselectActionsComponent,
+    InfiniteScrollDirective,
     TableModule,
     ClipboardModule,
     TagModule,
@@ -64,17 +82,22 @@ export class PatientsPage implements OnInit {
   readonly data = signal<IPatientPreview[]>([]);
   readonly filtersForm: FormGroup<IPatientFiltersForm>;
   readonly statuses = PATIENT_STATUS_OPTIONS;
+  readonly sort = signal<SortMeta>({ field: 'displayName', order: 1 });
   readonly creatorOptions = computed(() => this.getCreatorOptions());
   readonly tablePatients = computed(() => this.getTablePatients());
+  readonly nextCursor = signal<string | null>(null);
+  readonly isDataLoading = signal(false);
+
   // Request state.
   readonly saving = signal(false);
-  private readonly selectedPatientStatuses: Signal<EPatientStatus[]>;
-  private readonly selectedCreatorIds: Signal<string[]>;
-  private readonly loadState = signal<'idle' | 'loading' | 'loaded' | 'error'>(
-    'idle',
+  readonly isDataLoadingFailed = signal(false);
+  readonly loadingMore = signal(false);
+  readonly loadMoreFailed = signal(false);
+  private readonly creators = signal<NonNullable<IPatientListPage['creators']>>(
+    [],
   );
-  readonly isDataLoading = computed(() => this.loadState() === 'loading');
-  readonly isDataLoadingFailed = computed(() => this.loadState() === 'error');
+  private readonly viewport = viewChild(InfiniteScrollDirective);
+  private readonly pageRequests = new Subject<TPatientPageRequest>();
 
   constructor(
     private readonly patients: PatientService,
@@ -83,42 +106,46 @@ export class PatientsPage implements OnInit {
     private readonly destroyRef: DestroyRef,
   ) {
     this.filtersForm = this.initializePatientFilters();
-    const { status, creatorIds } = this.filtersForm.controls;
-    this.selectedPatientStatuses = toSignal(status.valueChanges, {
-      initialValue: status.value,
-    });
-    this.selectedCreatorIds = toSignal(creatorIds.valueChanges, {
-      initialValue: creatorIds.value,
-    });
   }
 
   ngOnInit(): void {
-    void this.getPatients();
+    this.pageRequests
+      .pipe(
+        switchMap((request) => this.getPatientPage(request)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((page) => this.setPatientPage(page));
+
+    const { search, status, creatorIds } = this.filtersForm.controls;
+    search.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.pageRequests.next('search'));
+    merge(status.valueChanges, creatorIds.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.getPatients());
+    this.getPatients();
   }
 
-  async getPatients(): Promise<void> {
-    if (this.destroyRef.destroyed || this.isDataLoading()) return;
-    this.loadState.set('loading');
+  getPatients(): void {
+    this.pageRequests.next('first');
+  }
 
-    try {
-      const patients = await this.patients.getPatients();
-      if (this.destroyRef.destroyed) return;
-
-      this.data.set(patients);
-      this.loadState.set('loaded');
-    } catch (error) {
-      if (this.destroyRef.destroyed) return;
-
-      this.loadState.set('error');
-      this.notifications.error(errorMessage(error));
-    }
+  loadMorePatients(): void {
+    if (
+      !this.nextCursor() ||
+      this.loadingMore() ||
+      this.isDataLoading() ||
+      this.saving()
+    )
+      return;
+    this.pageRequests.next('next');
   }
 
   async onAction(
     patient: IPatientPreview,
     action: TPatientAction,
   ): Promise<void> {
-    if (this.saving() || this.isDataLoading()) return;
+    if (this.saving() || this.isDataLoading() || this.loadingMore()) return;
 
     this.saving.set(true);
 
@@ -141,7 +168,7 @@ export class PatientsPage implements OnInit {
           break;
       }
 
-      await this.getPatients();
+      this.getPatients();
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {
@@ -157,22 +184,80 @@ export class PatientsPage implements OnInit {
     }
   }
 
-  protected clearFilters(table: Table): void {
-    this.filtersForm.reset();
-    table.clear();
+  protected sortPatients(sort: SortMeta): void {
+    const current = this.sort();
+    if (sort.field === current.field && sort.order === current.order) return;
+
+    this.sort.set(sort);
+    this.getPatients();
+  }
+
+  protected getPatientRowKey(_index: number, patient: IPatientPreview): string {
+    return patient.id;
+  }
+
+  protected clearFilters(): void {
+    this.filtersForm.reset(undefined, { emitEvent: false });
+    this.sort.set({ field: 'displayName', order: 1 });
+    this.getPatients();
+  }
+
+  private getPatientPage(
+    request: TPatientPageRequest,
+  ): Observable<IPatientListPage> {
+    const next = request === 'next';
+    const cursor = next ? this.nextCursor() : null;
+    if (!next) {
+      this.data.set([]);
+      this.nextCursor.set(null);
+      this.viewport()?.reset();
+    }
+
+    const loading = next ? this.loadingMore : this.isDataLoading;
+    loading.set(true);
+    this.isDataLoadingFailed.set(false);
+    this.loadMoreFailed.set(false);
+
+    return (request === 'search' ? timer(250) : of(0)).pipe(
+      switchMap(() =>
+        this.patients.getPatients(this.getPatientQuery(), cursor),
+      ),
+      catchError((error: unknown) => {
+        (next ? this.loadMoreFailed : this.isDataLoadingFailed).set(true);
+        this.notifications.error(errorMessage(error));
+        return EMPTY;
+      }),
+      finalize(() => loading.set(false)),
+    );
+  }
+
+  private setPatientPage(page: IPatientListPage): void {
+    this.data.update((patients) => {
+      const loadedIds = new Set(patients.map(({ id }) => id));
+      return [
+        ...patients,
+        ...page.patients.filter(({ id }) => !loadedIds.has(id)),
+      ];
+    });
+    this.nextCursor.set(page.nextCursor);
+    if (page.creators) this.creators.set(page.creators);
+  }
+
+  private getPatientQuery(): IPatientListQuery {
+    const { search, status, creatorIds } = this.filtersForm.getRawValue();
+    const sort = this.sort();
+    return {
+      search: search.trim(),
+      statuses: status ?? [],
+      creatorIds: creatorIds ?? [],
+      sortField: sort.field,
+      sortOrder: sort.order === -1 ? 'desc' : 'asc',
+    };
   }
 
   private getTablePatients(): IDataRow[] {
-    const statuses = this.selectedPatientStatuses() ?? [];
-    const creatorIds = this.selectedCreatorIds() ?? [];
     const today = new Date();
-    const patients = this.data().filter(
-      (patient) =>
-        (!statuses.length || statuses.includes(patient.status)) &&
-        (!creatorIds.length ||
-          creatorIds.includes(patient.createdBy?.id ?? '')),
-    );
-    return patients.map((patient) => ({
+    return this.data().map((patient) => ({
       ...patient,
       ageInMonths: getPatientAgeInMonths(patient.birthday, today),
       creatorName: this.getCreatorName(patient.createdBy),
@@ -182,19 +267,14 @@ export class PatientsPage implements OnInit {
   }
 
   private getCreatorOptions(): ICreatorOption[] {
-    const options = new Map<string, ICreatorOption>();
-    for (const { createdBy } of this.data()) {
-      if (!createdBy?.id || options.has(createdBy.id)) continue;
-
-      const name = this.getCreatorName(createdBy);
-      const label =
-        name === createdBy.email ? name : `${name} (${createdBy.email})`;
-      options.set(createdBy.id, { label, value: createdBy.id });
-    }
-
-    return [...options.values()].sort((first, second) =>
-      first.label.localeCompare(second.label),
-    );
+    return this.creators()
+      .map((creator) => {
+        const name = this.getCreatorName(creator);
+        const label =
+          name === creator.email ? name : `${name} (${creator.email})`;
+        return { label, value: creator.id };
+      })
+      .sort((first, second) => first.label.localeCompare(second.label));
   }
 
   private getCreatorName(creator: IPatientPreview['createdBy']): string {
@@ -214,6 +294,8 @@ export class PatientsPage implements OnInit {
     });
   }
 }
+
+type TPatientPageRequest = 'first' | 'next' | 'search';
 
 interface IPatientFiltersForm {
   search: FormControl<string>;

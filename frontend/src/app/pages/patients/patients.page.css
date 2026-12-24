@@ -1,5 +1,16 @@
 @import '../../shared/styles/list-page.css';
 
+.patients-scroll {
+    display: block;
+    overflow: auto;
+}
+
+.page-status {
+    padding: 1rem;
+    text-align: center;
+    color: var(--portal-muted);
+}
+
 .identity {
     display: flex;
     flex-direction: column;

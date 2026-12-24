@@ -7,6 +7,19 @@ import { PatientFileService } from '../files/patient-file.service.js';
 import { patientQuery } from '../patient-query.js';
 import { UpdatePatientDto } from './update-patient.dto.js';
 import { CreatePatientDto } from './create-patient.dto.js';
+import type { ListPatientsDto } from './list-patients.dto.js';
+import {
+  getPatientListFilter,
+  getPatientListOrder,
+} from './patient-list-query.js';
+
+const patientPageSize = 30;
+const creatorSelect = {
+  id: true,
+  name: true,
+  surname: true,
+  email: true,
+} as const;
 
 const personalInfoSelect = {
   name: true,
@@ -36,11 +49,12 @@ const personalInfoSelect = {
 } satisfies Prisma.PatientSelect;
 
 const previewSelect = {
-  createdBy: { select: { id: true, name: true, surname: true, email: true } },
+  createdBy: { select: creatorSelect },
   id: true,
   name: true,
   surname: true,
   fiscalCode: true,
+  email: true,
   birthday: true,
   status: true,
   createdAt: true,
@@ -53,6 +67,12 @@ type PatientPreview = Prisma.PatientGetPayload<{
 type PatientPersonalInfo = Prisma.PatientGetPayload<{
   select: typeof personalInfoSelect;
 }>;
+
+export interface IPatientPreviewPage {
+  patients: PatientPreview[];
+  nextCursor: string | null;
+  creators?: Prisma.UserGetPayload<{ select: typeof creatorSelect }>[];
+}
 
 @Injectable()
 export class PatientService {
@@ -76,10 +96,32 @@ export class PatientService {
     );
   }
 
-  async getPatientsPreview(): Promise<PatientPreview[]> {
-    return this.prismaService.patient.findMany({
+  async getPatientsPreview(
+    query: ListPatientsDto,
+  ): Promise<IPatientPreviewPage> {
+    const patients = this.prismaService.patient.findMany({
+      where: getPatientListFilter(query),
+      orderBy: getPatientListOrder(query),
+      take: patientPageSize + 1,
+      ...(query.cursor && { cursor: { id: query.cursor }, skip: 1 }),
       select: previewSelect,
     });
+    const [rows, creators] = await Promise.all([
+      patients,
+      query.cursor
+        ? undefined
+        : this.prismaService.user.findMany({
+            where: { patients: { some: {} } },
+            select: creatorSelect,
+          }),
+    ]);
+
+    return {
+      patients: rows.slice(0, patientPageSize),
+      nextCursor:
+        rows.length > patientPageSize ? rows[patientPageSize - 1].id : null,
+      ...(creators && { creators }),
+    };
   }
 
   getPatientPersonalInfo(id: string): Promise<PatientPersonalInfo> {
