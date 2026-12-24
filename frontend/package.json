@@ -17,6 +17,8 @@
     "@angular/service-worker": "~21.2.0",
     "@jsverse/transloco": "^8.4.1",
     "@primeuix/themes": "^2.0.3",
+    "ag-charts-angular": "^15.0.0",
+    "ag-charts-community": "^15.0.0",
     "docx-preview": "^0.4.1",
     "primeicons": "^7.0.0",
     "primeng": "^21.1.10",

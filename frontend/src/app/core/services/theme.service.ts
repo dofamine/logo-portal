@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Inject, Injectable, signal } from '@angular/core';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly darkTheme = signal(true);
   readonly dark = this.darkTheme.asReadonly();

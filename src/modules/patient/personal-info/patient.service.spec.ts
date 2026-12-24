@@ -63,7 +63,11 @@ describe('PatientService', () => {
     const remove = vi.fn().mockResolvedValue({ id: 'p' });
     const prisma = {
       patient: { delete: remove },
-      $queryRaw: vi.fn().mockResolvedValueOnce([]).mockResolvedValueOnce(files),
+      $queryRaw: vi
+        .fn()
+        .mockResolvedValueOnce([{ capture_patient_years: false }])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce(files),
     };
     const deleteOrphanedFiles = vi.fn();
     const commit = vi.fn();
@@ -87,9 +91,10 @@ describe('PatientService', () => {
     expect(commit).toHaveBeenCalledBefore(deleteOrphanedFiles);
   });
 
-  it('keeps the first deletion date until activation and starts a fresh term on deactivation', async () => {
+  it('keeps deactivation dates through reactivation and starts a fresh retention term on deactivation', async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date('2028-02-29T12:00:00Z'));
+    const firstDeactivationAt = new Date('2028-02-29T12:00:00Z');
+    vi.setSystemTime(firstDeactivationAt);
     const prisma = {
       $queryRaw: vi.fn(),
       patient: {
@@ -109,30 +114,36 @@ describe('PatientService', () => {
     });
     await expect(service.updatePatient('p', { status })).resolves.toMatchObject(
       {
+        deactivatedAt: firstDeactivationAt,
         scheduledDeletionAt: new Date('2038-02-28T12:00:00Z'),
       },
     );
 
-    vi.setSystemTime(new Date('2030-07-12T12:00:00Z'));
+    const secondDeactivationAt = new Date('2030-07-12T12:00:00Z');
+    vi.setSystemTime(secondDeactivationAt);
     const scheduledDeletionAt = new Date('2038-02-28T12:00:00Z');
     prisma.patient.findUniqueOrThrow.mockResolvedValue({
       status,
+      deactivatedAt: firstDeactivationAt,
       scheduledDeletionAt,
     });
     await expect(service.updatePatient('p', { status })).resolves.toMatchObject(
-      { scheduledDeletionAt },
+      { deactivatedAt: firstDeactivationAt, scheduledDeletionAt },
     );
     await expect(
       service.updatePatient('p', { status: EPatientStatus.active }),
     ).resolves.toMatchObject({
+      deactivatedAt: firstDeactivationAt,
       scheduledDeletionAt: null,
     });
 
     prisma.patient.findUniqueOrThrow.mockResolvedValue({
       status: EPatientStatus.active,
+      deactivatedAt: firstDeactivationAt,
     });
     await expect(service.updatePatient('p', { status })).resolves.toMatchObject(
       {
+        deactivatedAt: secondDeactivationAt,
         scheduledDeletionAt: new Date('2040-07-12T12:00:00Z'),
       },
     );

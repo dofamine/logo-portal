@@ -14,7 +14,7 @@ import {
   type TPreferredPatient,
 } from '../../../../core/services/patient.service';
 import { TableLoadErrorComponent } from '../../../../shared/components/table-load-error/table-load-error.component';
-import { TREATMENT_LABELS } from '../../../patients/config';
+import { TREATMENT_LABELS } from '../../../../shared/constants/patient-treatments';
 import { getPatientAgeInMonths } from '../../../patients/patient-age';
 import { PatientAgePipe } from '../../../patients/patient-age.pipe';
 

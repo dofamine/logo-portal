@@ -1,6 +1,5 @@
 :host {
     display: block;
-    max-inline-size: 48rem;
 }
 
 .preferred-patients {
@@ -25,7 +24,7 @@ h2 .pi {
 }
 
 .preferred-patient-list {
-    max-block-size: 18rem;
+    max-block-size: 21.6rem;
     overflow: auto;
     margin: 0;
     padding: 0;

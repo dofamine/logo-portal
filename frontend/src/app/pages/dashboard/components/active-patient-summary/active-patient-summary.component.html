@@ -1,0 +1,20 @@
+<section [attr.aria-label]="'ui.activePatientSummary' | transloco">
+  @if (patientCards(); as cards) {
+    @let locale = languageService.locale();
+    <dl class="patient-counts">
+      @for (card of cards; track card.label) {
+        <div [style.--patient-count-accent]="card.color" class="patient-count">
+          <dt>{{ card.label | transloco }}</dt>
+          <dd>
+            <strong>{{ card.count | number: '1.0-0' : locale }}</strong>
+            <span class="patient-share">{{ card.share | percent: '1.0-1' : locale }}</span>
+          </dd>
+        </div>
+      }
+    </dl>
+  } @else if (activePatientSummaryLoadFailed()) {
+    <app-table-load-error (retry)="getActivePatientSummary()" message="ui.patientsCouldNotBeLoaded" />
+  } @else {
+    <p class="summary-message" role="status">{{ 'ui.loadingPatients' | transloco }}</p>
+  }
+</section>

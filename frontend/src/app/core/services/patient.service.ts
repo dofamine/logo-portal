@@ -26,6 +26,19 @@ export interface IPatientListPage {
   creators?: NonNullable<IPatientPreview['createdBy']>[];
 }
 
+export interface IActivePatientSummary {
+  total: number;
+  treatments: { treatment: ETreatment; count: number }[];
+}
+
+export type TPatientYearHistoryKind = 'active' | 'created' | 'deactivated';
+
+export interface IPatientYear {
+  year: number;
+  total: number;
+  treatments: Partial<Record<ETreatment, number>>;
+}
+
 @Injectable()
 export class PatientService {
   constructor(private readonly http: HttpClient) {}
@@ -58,6 +71,18 @@ export class PatientService {
 
   getPreferredPatients(): Observable<TPreferredPatient[]> {
     return this.http.get<TPreferredPatient[]>('/api/patients/preferred');
+  }
+
+  getActivePatientSummary(): Observable<IActivePatientSummary> {
+    return this.http.get<IActivePatientSummary>('/api/patients/active-summary');
+  }
+
+  getPatientYearHistory(
+    kind: TPatientYearHistoryKind,
+  ): Observable<IPatientYear[]> {
+    return this.http.get<IPatientYear[]>(
+      `/api/patients/statistics/${kind}-history`,
+    );
   }
 
   setPatientPreference(id: string, preferred: boolean): Promise<void> {

@@ -263,6 +263,7 @@ model Patient {
   whatsappNumber String?             @map("whatsapp_number")
 
   status              EPatientStatus @default(pending)
+  deactivatedAt       DateTime?      @map("deactivated_at")
   scheduledDeletionAt DateTime?      @map("scheduled_deletion_at")
   createdAt           DateTime       @default(now()) @map("created_at")
   updatedAt           DateTime       @default(now()) @updatedAt @map("updated_at")
@@ -283,6 +284,14 @@ model PatientPreference {
   @@id([userId, patientId])
   @@index([patientId])
   @@map("patient_preference")
+}
+
+model PatientActivitySnapshot {
+  snapshotDate DateTime @id @map("snapshot_date") @db.Date
+  total        Int?
+  treatments   Json?
+
+  @@map("patient_avtivity_snapshot")
 }
 
 model PatientNote {

@@ -1,0 +1,34 @@
+<section [attr.aria-label]="labels().title | transloco" class="patient-history">
+  <h2>{{ labels().title | transloco }}</h2>
+
+  @if (patientHistory(); as history) {
+    <div class="series-controls">
+      <span class="series-option">
+        <span aria-hidden="true" class="series-color total-color"></span>
+        {{ labels().total | transloco }}
+      </span>
+      <fieldset [attr.aria-label]="'ui.treatments' | transloco" class="treatment-options">
+        @for (treatment of treatmentOptions; track treatment.value) {
+          <label class="series-option">
+            <input #checkbox (change)="setTreatmentVisibility(treatment.value, checkbox.checked)"
+                   [checked]="selectedTreatments().has(treatment.value)"
+                   type="checkbox" />
+            <span [style.background-color]="treatment.color" aria-hidden="true" class="series-color"></span>
+            {{ treatment.label | transloco }}
+          </label>
+        }
+      </fieldset>
+    </div>
+
+    <div class="chart-scroll">
+      <ag-charts [options]="chartOptions()" [style.min-inline-size.px]="history.length * 110" />
+    </div>
+    @if (labels().description; as description) {
+      <p class="history-message">{{ description | transloco }}</p>
+    }
+  } @else if (patientHistoryLoadFailed()) {
+    <app-table-load-error (retry)="getPatientHistory()" message="ui.patientsCouldNotBeLoaded" />
+  } @else {
+    <p class="history-message" role="status">{{ 'ui.loadingPatients' | transloco }}</p>
+  }
+</section>

@@ -1,6 +1,6 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
-import { ThemeService } from './theme.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../../core/services/user.service';
@@ -8,7 +8,6 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 
 @Component({
-  providers: [ThemeService],
   selector: 'app-header',
   imports: [TranslocoPipe, RouterLink, ButtonModule, UserMenuComponent],
   templateUrl: './header.component.html',

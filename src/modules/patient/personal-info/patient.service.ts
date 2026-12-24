@@ -240,15 +240,28 @@ export class PatientService {
       await this.lockPatient(prisma, id);
       const current = await prisma.patient.findUniqueOrThrow({
         where: { id },
-        select: { status: true, scheduledDeletionAt: true },
+        select: {
+          status: true,
+          deactivatedAt: true,
+          scheduledDeletionAt: true,
+        },
       });
+      const now = new Date();
 
       return prisma.patient.update({
         where: { id },
         data: {
           ...personalInfo,
           status,
-          scheduledDeletionAt: this.getPatientDeletionDate(status, current),
+          deactivatedAt:
+            status === EPatientStatus.deactivated && current.status !== status
+              ? now
+              : current.deactivatedAt,
+          scheduledDeletionAt: this.getPatientDeletionDate(
+            status,
+            current,
+            now,
+          ),
         },
         select: personalInfoSelect,
       });
@@ -258,12 +271,13 @@ export class PatientService {
   private getPatientDeletionDate(
     status: EPatientStatus,
     current: Pick<Patient, 'status' | 'scheduledDeletionAt'>,
+    now: Date,
   ): Date | null {
     if (status !== EPatientStatus.deactivated) return null;
     if (current.status === status && current.scheduledDeletionAt)
       return current.scheduledDeletionAt;
 
-    const date = new Date();
+    const date = new Date(now);
     const month = date.getUTCMonth();
     date.setUTCFullYear(date.getUTCFullYear() + 10);
     if (date.getUTCMonth() !== month) date.setUTCDate(0);
@@ -309,6 +323,7 @@ export class PatientService {
     prisma: Prisma.TransactionClient,
     id: string,
   ): Promise<void> {
+    await prisma.$queryRaw`SELECT capture_patient_years()`;
     await prisma.$queryRaw`SELECT id FROM patient WHERE id = ${id} FOR UPDATE`;
   }
 }
