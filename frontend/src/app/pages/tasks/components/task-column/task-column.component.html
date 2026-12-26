@@ -36,7 +36,8 @@
     @for (task of tasks(); track task.id) {
       @let canMove = task.assigneeId === currentUserId();
       @let canEdit = task.createdById === currentUserId();
-      <article [cdkDragData]="task" [cdkDragDisabled]="busy() || !canMove" cdkDrag class="task-card">
+      <article [cdkDragData]="task" [cdkDragDisabled]="busy() || !canMove" [cdkDragStartDelay]="taskDragStartDelay"
+               cdkDrag class="task-card">
         <button (click)="opened.emit(task)" [disabled]="busy()" class="task-card-content" type="button">
           <span [class.editable]="canEdit" class="task-heading">
             <strong [title]="task.title">{{ task.title }}</strong>

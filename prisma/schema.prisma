@@ -43,6 +43,7 @@ model User {
   clinicalNotes      PatientNote[]
   assignedTasks      Task[]              @relation("TaskAssignee")
   createdTasks       Task[]              @relation("TaskCreator")
+  taskComments       TaskComment[]
 
   @@map("users")
 }
@@ -325,15 +326,34 @@ model Task {
   createdById String? @map("created_by_id")
   createdBy   User?   @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
-  closedAt  DateTime? @map("closed_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at")
+  closedAt  DateTime?     @map("closed_at")
+  comments  TaskComment[]
 
   @@index([assigneeId, status, createdAt, id])
   @@index([assigneeId, status, priority, createdAt, id])
   @@index([createdById])
   @@index([status, closedAt])
   @@map("tasks")
+}
+
+model TaskComment {
+  id         String   @id @default(cuid())
+  body       String   @db.Text
+  authorName String   @map("author_name")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  taskId String @map("task_id")
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  authorId String? @map("author_id")
+  author   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([taskId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([authorId])
+  @@map("task_comments")
 }
 
 enum ETreatment {

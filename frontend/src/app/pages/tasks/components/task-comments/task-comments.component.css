@@ -1,0 +1,63 @@
+:host {
+    display: block;
+}
+
+hr {
+    margin: 20px 0 16px;
+    border: 0;
+    border-top: 1px solid var(--portal-border);
+}
+
+.comments-heading, .comment-header, .comment-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.comments-heading {
+    justify-content: space-between;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.comments-list {
+    display: grid;
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comment + .comment {
+    padding-top: 12px;
+    border-top: 1px solid var(--portal-border);
+}
+
+.comment-header .comment-actions {
+    margin-inline-start: auto;
+}
+
+.comment-header time, .empty-comments {
+    color: var(--portal-muted);
+    font-size: 0.875rem;
+}
+
+.comment-body {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+form {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+form .comment-actions {
+    justify-content: flex-end;
+}

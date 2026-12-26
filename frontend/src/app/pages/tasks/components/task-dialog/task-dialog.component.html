@@ -43,6 +43,7 @@
     <dt>{{ 'ui.lastUpdated' | transloco }}</dt>
     <dd>{{ selectedTask.updatedAt | localizedDate: 'medium' }}</dd>
   </dl>
+  <app-task-comments [taskId]="selectedTask.id" />
   @if (!confirmingDelete() && error(); as errorKey) {
     <p role="alert">{{ errorKey | transloco }}</p>
   }

@@ -1,0 +1,76 @@
+<hr />
+<section aria-labelledby="task-comments-heading">
+  <div class="comments-heading">
+    <h2 id="task-comments-heading">{{ 'tasks.comments' | transloco }}</h2>
+    @if (currentUserId() && !editor()) {
+      <p-button (onClick)="openCommentEditor()"
+                [disabled]="loadingComments() || commentsLoadFailed() || !!deletingCommentId()"
+                [label]="'tasks.addComment' | transloco" [outlined]="true" icon="pi pi-plus" size="small" />
+    }
+  </div>
+
+  @if (editor() && !editor()?.comment) {
+    <ng-container *ngTemplateOutlet="commentFormTemplate" />
+  }
+  @if (loadingComments()) {
+    <p role="status">{{ 'tasks.loadingComments' | transloco }}</p>
+  } @else if (commentsLoadFailed()) {
+    <p role="alert">{{ 'tasks.commentsLoadFailed' | transloco }}</p>
+    <p-button (onClick)="loadTaskComments()" [label]="'ui.retry' | transloco" [outlined]="true" size="small" />
+  } @else {
+    <ul class="comments-list">
+      @for (comment of comments(); track comment.id) {
+        <li class="comment">
+          <div class="comment-header">
+            <strong>{{ comment.authorName }}</strong>
+            <time [attr.datetime]="comment.updatedAt">{{ comment.updatedAt | localizedDate: 'medium' }}</time>
+            @if (comment.authorId === currentUserId() && !editor() && !deletingCommentId()) {
+              <div class="comment-actions">
+                <p-button (onClick)="openCommentEditor(comment)" [ariaLabel]="'tasks.editComment' | transloco"
+                          [text]="true" icon="pi pi-pencil" size="small" />
+                <p-button (onClick)="confirmCommentDeletion(comment.id)" [ariaLabel]="'tasks.deleteComment' | transloco"
+                          [text]="true" icon="pi pi-trash" severity="danger" size="small" />
+              </div>
+            }
+          </div>
+          @if (editor()?.comment?.id === comment.id) {
+            <ng-container *ngTemplateOutlet="commentFormTemplate" />
+          } @else {
+            <p class="comment-body">{{ comment.body }}</p>
+          }
+          @if (deletingCommentId() === comment.id) {
+            <p>{{ 'tasks.confirmDeleteComment' | transloco }}</p>
+            @if (commentError(); as errorKey) {
+              <p role="alert">{{ errorKey | transloco }}</p>
+            }
+            <div class="comment-actions">
+              <p-button (onClick)="closeCommentAction()" [disabled]="savingComment()" [label]="'ui.cancel' | transloco"
+                        [outlined]="true" size="small" />
+              <p-button (onClick)="deleteTaskComment(comment.id)" [label]="'ui.delete' | transloco"
+                        [loading]="savingComment()" severity="danger" size="small" />
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="empty-comments">{{ 'tasks.noComments' | transloco }}</li>
+      }
+    </ul>
+  }
+</section>
+
+<ng-template #commentFormTemplate>
+  <form (ngSubmit)="submitTaskComment()" [formGroup]="commentForm">
+    <label for="task-comment-body">{{ 'tasks.comment' | transloco }}</label>
+    <textarea [readOnly]="savingComment()" formControlName="body" id="task-comment-body"
+              maxlength="20000" pTextarea required rows="4"></textarea>
+    @if (commentError(); as errorKey) {
+      <p role="alert">{{ errorKey | transloco }}</p>
+    }
+    <div class="comment-actions">
+      <p-button (onClick)="closeCommentAction()" [disabled]="savingComment()" [label]="'ui.cancel' | transloco"
+                [outlined]="true" size="small" type="button" />
+      <p-button [disabled]="commentForm.invalid" [label]="'tasks.submitComment' | transloco"
+                [loading]="savingComment()" size="small" type="submit" />
+    </div>
+  </form>
+</ng-template>

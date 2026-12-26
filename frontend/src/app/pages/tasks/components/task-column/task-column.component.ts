@@ -81,6 +81,7 @@ export class TaskColumnComponent implements OnInit, OnChanges {
   readonly editRequested = output<ITask>();
   readonly opened = output<ITask>();
   readonly moved = output<ITaskMove>();
+  protected readonly taskDragStartDelay = { mouse: 0, touch: 300 };
 
   // Filters and page state.
   protected readonly filters = this.createTaskFilters();

@@ -12,6 +12,7 @@ import {
   taskStatusOptions,
   type TTaskStatus,
 } from '../../tasks.model';
+import { TaskCommentsComponent } from '../task-comments/task-comments.component';
 import { TaskPriorityBadgeComponent } from '../task-priority-badge/task-priority-badge.component';
 
 @Component({
@@ -26,6 +27,7 @@ import { TaskPriorityBadgeComponent } from '../task-priority-badge/task-priority
     LocalizedLabelsPipe,
     TaskPriorityBadgeComponent,
     TaskPersonNamePipe,
+    TaskCommentsComponent,
   ],
   templateUrl: './task-dialog.component.html',
   styleUrl: './task-dialog.component.css',
