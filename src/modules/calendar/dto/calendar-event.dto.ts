@@ -16,6 +16,7 @@ import {
 } from 'class-validator';
 import {
   ECalendarEventType,
+  ECalendarReminderOffset,
   ECalendarRepeat,
   ETreatment,
 } from '../../../generated/prisma/enums.js';
@@ -67,6 +68,12 @@ export class CalendarEventDto extends CalendarTimingDto {
   @IsOptional()
   @IsEnum(ETreatment)
   treatment: ETreatment | null = null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(ECalendarReminderOffset, { each: true })
+  reminderOffsets?: ECalendarReminderOffset[];
 
   @IsEnum(ECalendarRepeat)
   repeat: ECalendarRepeat = ECalendarRepeat.none;

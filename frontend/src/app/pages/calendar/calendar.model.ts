@@ -1,4 +1,8 @@
-import { ECalendarEventType, type ETreatment } from '@prisma-shared/enums';
+import {
+  ECalendarEventType,
+  ECalendarReminderOffset,
+  type ETreatment,
+} from '@prisma-shared/enums';
 
 export type TCalendarRepeat = 'none' | 'daily' | 'weekly';
 export type TCalendarResponse = 'pending' | 'confirmed' | 'declined';
@@ -27,6 +31,7 @@ interface ICalendarEventFields extends ICalendarTiming {
   repeat: TCalendarRepeat;
   eventType: ECalendarEventType;
   treatment: ETreatment | null;
+  reminderOffsets: ECalendarReminderOffset[];
 }
 
 export interface ICalendarOccurrence extends ICalendarEventFields {
@@ -57,6 +62,16 @@ export const calendarRepeatOptions: {
   { value: 'none', label: 'calendar.noRepeat' },
   { value: 'daily', label: 'calendar.daily' },
   { value: 'weekly', label: 'calendar.weekly' },
+];
+
+export const calendarReminderOptions = [
+  { value: ECalendarReminderOffset.weekBefore, label: 'calendar.weekBefore' },
+  { value: ECalendarReminderOffset.dayBefore, label: 'calendar.dayBefore' },
+  { value: ECalendarReminderOffset.hourBefore, label: 'calendar.hourBefore' },
+  {
+    value: ECalendarReminderOffset.fifteenMinutesBefore,
+    label: 'calendar.fifteenMinutesBefore',
+  },
 ];
 
 export function getCalendarPersonName({

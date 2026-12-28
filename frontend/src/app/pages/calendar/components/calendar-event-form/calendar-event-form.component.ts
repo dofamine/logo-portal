@@ -7,7 +7,11 @@ import {
 } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ECalendarEventType, type ETreatment } from '@prisma-shared/enums';
+import {
+  ECalendarEventType,
+  type ECalendarReminderOffset,
+  type ETreatment,
+} from '@prisma-shared/enums';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -30,6 +34,7 @@ import {
 } from '../../calendar.constants';
 import {
   calendarEventTypeOptions,
+  calendarReminderOptions,
   calendarRepeatOptions,
   getCalendarPersonName,
   type ICalendarEventForm,
@@ -59,6 +64,7 @@ interface IEventForm {
   repeat: FormControl<TCalendarRepeat>;
   patientIds: FormControl<string[]>;
   guestIds: FormControl<string[]>;
+  reminderOffsets: FormControl<ECalendarReminderOffset[]>;
 }
 
 @Component({
@@ -113,6 +119,7 @@ export class CalendarEventFormComponent implements OnInit {
   protected readonly repeatOptions = calendarRepeatOptions;
   protected readonly eventTypeOptions = calendarEventTypeOptions;
   protected readonly treatmentOptions = TREATMENT_OPTIONS;
+  protected readonly reminderOptions = calendarReminderOptions;
   protected readonly timeReference = createCalendarPickerTime(12);
   protected readonly timePickerStepMinutes = calendarTimePickerStepMinutes;
   protected readonly titleMaxLength = calendarTitleMaxLength;
@@ -160,6 +167,7 @@ export class CalendarEventFormComponent implements OnInit {
       repeat,
       patientIds,
       guestIds,
+      reminderOffsets,
     } = this.form.getRawValue();
     this.submitted.emit({
       title,
@@ -169,6 +177,7 @@ export class CalendarEventFormComponent implements OnInit {
       repeat,
       patientIds,
       guestIds,
+      reminderOffsets,
       ...timing,
     });
   }
@@ -193,6 +202,9 @@ export class CalendarEventFormComponent implements OnInit {
       repeat: new FormControl<TCalendarRepeat>('none', { nonNullable: true }),
       patientIds: new FormControl<string[]>([], { nonNullable: true }),
       guestIds: new FormControl<string[]>([], { nonNullable: true }),
+      reminderOffsets: new FormControl<ECalendarReminderOffset[]>([], {
+        nonNullable: true,
+      }),
     };
     return new FormGroup(controls, {
       validators: [

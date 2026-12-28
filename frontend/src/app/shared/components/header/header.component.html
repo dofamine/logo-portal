@@ -26,7 +26,8 @@
       <option aria-label="English" lang="en" value="en">🇬🇧 EN</option>
       <option aria-label="Italiano" lang="it" value="it">🇮🇹 IT</option>
     </select>
-    @if (userService.currentUser()) {
+    @if (userService.currentUser(); as user) {
+      <app-calendar-alert-settings [userId]="user.id" />
       @defer (on immediate) {
         <app-user-menu />
       }

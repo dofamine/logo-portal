@@ -2,12 +2,14 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   Component,
   computed,
+  DestroyRef,
   input,
+  type OnInit,
   signal,
   type Signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   type CalendarOptions,
   type DateSelectInfo,
@@ -22,8 +24,9 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ECalendarEventType, EPatientStatus } from '@prisma-shared/enums';
 import { ButtonModule } from 'primeng/button';
-import { map } from 'rxjs';
+import { interval, map, merge } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
+import { CalendarRefreshService } from '../../core/services/calendar-refresh.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
 import {
@@ -37,6 +40,7 @@ import {
   compactCalendarViews,
   upcomingCalendarOptions,
 } from './calendar.config';
+import { calendarRefreshIntervalMs } from './calendar.constants';
 import {
   getCalendarDay,
   getCalendarDefaultTiming,
@@ -87,7 +91,7 @@ const emptyDirectory: ICalendarOptions = { patients: [], guests: [] };
     '[class.upcoming-calendar]': 'upcomingList()',
   },
 })
-export class CalendarPage {
+export class CalendarPage implements OnInit {
   // Calendar and event loading.
   readonly patient = input<
     (ICalendarPerson & { status: EPatientStatus }) | null
@@ -121,6 +125,8 @@ export class CalendarPage {
     protected readonly themeService: ThemeService,
     breakpointObserver: BreakpointObserver,
     private readonly unsavedChangesService: UnsavedChangesService,
+    private readonly calendarRefreshService: CalendarRefreshService,
+    private readonly destroyRef: DestroyRef,
   ) {
     this.compactToolbar = toSignal(
       breakpointObserver
@@ -129,6 +135,15 @@ export class CalendarPage {
       { initialValue: breakpointObserver.isMatched(MOBILE_WORKSPACE_QUERY) },
     );
     this.baseOptions = this.createCalendarOptions();
+  }
+
+  ngOnInit(): void {
+    merge(
+      this.calendarRefreshService.refreshRequested$,
+      interval(calendarRefreshIntervalMs),
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reloadEvents());
   }
 
   canLeave(): boolean | Promise<boolean> {
@@ -430,6 +445,7 @@ export class CalendarPage {
             ? ECalendarEventType.therapy
             : ECalendarEventType.meeting),
         treatment: event?.treatment ?? null,
+        reminderOffsets: event?.reminderOffsets ?? [],
         repeat: scope === 'occurrence' ? 'none' : (event?.repeat ?? 'none'),
         patientIds: patients.map(({ id }) => id),
         guestIds: guests.map(({ id }) => id),

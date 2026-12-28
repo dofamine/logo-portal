@@ -59,10 +59,12 @@ export function getCalendarUser({
   };
 }
 
-export function getPersonalEventFilter(
+export function getCalendarEventFilter(
   range: TCalendarRange,
   userId: string,
+  patientId?: string,
 ): Prisma.CalendarEventWhereInput {
+  const personalAccess = getPersonalEventAccess(userId);
   return {
     cancelled: false,
     startAt: { lt: range.endAt },
@@ -73,16 +75,43 @@ export function getPersonalEventFilter(
           { repeat: { not: ECalendarRepeat.none } },
         ],
       },
+      patientId
+        ? getPatientEventAccess(patientId, personalAccess)
+        : personalAccess,
+    ],
+  };
+}
+
+export function getPersonalEventAccess(
+  userId: string,
+): Prisma.CalendarEventWhereInput {
+  return {
+    OR: [
+      { organizerId: userId },
       {
-        OR: [
-          { organizerId: userId },
-          {
-            guests: {
-              some: { userId, status: { not: ECalendarResponse.declined } },
-            },
-          },
-        ],
+        guests: {
+          some: { userId, status: { not: ECalendarResponse.declined } },
+        },
       },
+    ],
+  };
+}
+
+function getPatientEventAccess(
+  patientId: string,
+  personalAccess: Prisma.CalendarEventWhereInput,
+): Prisma.CalendarEventWhereInput {
+  return {
+    OR: [
+      {
+        patients: {
+          some: {
+            patientId,
+            patient: { status: { in: selectablePatientStatuses } },
+          },
+        },
+      },
+      { ...personalAccess, patients: { some: { patientId } } },
     ],
   };
 }

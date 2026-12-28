@@ -5,11 +5,18 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../../core/services/user.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { CalendarAlertSettingsComponent } from '../calendar-alert-settings/calendar-alert-settings.component';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 
 @Component({
   selector: 'app-header',
-  imports: [TranslocoPipe, RouterLink, ButtonModule, UserMenuComponent],
+  imports: [
+    TranslocoPipe,
+    RouterLink,
+    ButtonModule,
+    CalendarAlertSettingsComponent,
+    UserMenuComponent,
+  ],
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {

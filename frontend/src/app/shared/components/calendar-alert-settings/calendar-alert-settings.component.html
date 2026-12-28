@@ -1,0 +1,41 @@
+<p-button
+  (onClick)="settings.toggle($event)"
+  [ariaLabel]="'calendar.alertSound' | transloco"
+  [icon]="preferences().enabled && !muted() ? 'pi pi-bell' : 'pi pi-bell-slash'"
+  [rounded]="true"
+  [text]="true"
+  [title]="'calendar.alertSound' | transloco"
+  severity="secondary"
+/>
+<p-popover #settings [ariaLabel]="'calendar.alertSound' | transloco" appendTo="body">
+  <div class="sound-settings">
+    <strong>{{ 'calendar.alertSound' | transloco }}</strong>
+    @if (preferences().enabled) {
+      @if (muted()) {
+        <span>{{ 'calendar.soundMutedUntil' | transloco: { time: (preferences().mutedUntil | date: 'short') } }}</span>
+        <p-button (onClick)="unmuteSound()" [label]="'calendar.unmuteSound' | transloco" size="small" />
+      }
+      @for (option of muteOptions; track option.duration) {
+        <p-button
+          (onClick)="muteSound(option.duration)"
+          [label]="option.label | transloco"
+          [text]="true"
+          severity="secondary"
+          size="small"
+        />
+      }
+      <p-button
+        (onClick)="disableSound()"
+        [label]="'calendar.disableSound' | transloco"
+        [text]="true"
+        severity="secondary"
+        size="small"
+      />
+    } @else {
+      <p-button (onClick)="enableSound()" [label]="'calendar.enableSound' | transloco" size="small" />
+      @if (soundUnavailable()) {
+        <span role="status">{{ 'calendar.soundUnavailable' | transloco }}</span>
+      }
+    }
+  </div>
+</p-popover>

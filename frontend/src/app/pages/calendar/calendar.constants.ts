@@ -4,6 +4,7 @@ export const calendarDatePipeTimeZone = '+0100';
 export const calendarCetOffsetMs = 60 * 60 * 1000;
 export const calendarDayMs = 24 * calendarCetOffsetMs;
 export const calendarWeekStartsOn = 1;
+export const calendarRefreshIntervalMs = 60_000;
 
 export const calendarDefaultDurationMinutes = 30;
 export const calendarDefaultDurationMs =

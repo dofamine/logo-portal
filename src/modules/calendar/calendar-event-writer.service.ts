@@ -22,7 +22,7 @@ import type {
 } from './dto/calendar-event.dto.js';
 
 const eventParticipantFields = {
-  guests: { select: { userId: true, status: true } },
+  guests: { select: { userId: true, status: true, invitedAt: true } },
   patients: { select: { patientId: true } },
 } as const satisfies Prisma.CalendarEventInclude;
 
@@ -32,7 +32,12 @@ type TEventWithParticipants = Prisma.CalendarEventGetPayload<{
 type TEventTiming = ReturnType<typeof getCalendarTiming>;
 type TEventFields = Pick<
   CalendarEvent,
-  'title' | 'description' | 'repeat' | 'eventType' | 'treatment'
+  | 'title'
+  | 'description'
+  | 'repeat'
+  | 'eventType'
+  | 'treatment'
+  | 'reminderOffsets'
 > &
   TEventTiming;
 
@@ -89,8 +94,8 @@ export class CalendarEventWriterService {
   ): Promise<void> {
     await this.prismaService.$transaction(async (prisma) => {
       const target = await this.getTarget(prisma, id, scope, userId);
-      const fields = this.getEventFields(payload);
       const event = target.singleOccurrence ? target.source : target.root;
+      const fields = this.getEventFields(payload, event.reminderOffsets);
       const changes = this.getParticipantChanges(payload, event);
       await this.validateParticipants(
         prisma,
@@ -275,27 +280,36 @@ export class CalendarEventWriterService {
     allDay,
     eventType,
     treatment,
+    reminderOffsets,
   }: TEventFields): Omit<TEventFields, 'repeat'> {
-    return { title, description, startAt, endAt, allDay, eventType, treatment };
+    return {
+      title,
+      description,
+      startAt,
+      endAt,
+      allDay,
+      eventType,
+      treatment,
+      reminderOffsets,
+    };
   }
 
   private getOccurrenceParticipants(
     source: TEventWithParticipants,
     participants?: TParticipantSelection,
   ): Pick<Prisma.CalendarEventUncheckedCreateInput, 'guests' | 'patients'> {
-    const guestStatuses = new Map(
-      source.guests.map(({ userId, status }) => [userId, status]),
+    const invitedGuests = new Map(
+      source.guests.map((guest) => [guest.userId, guest]),
     );
-    const guestIds = participants?.guestIds ?? [...guestStatuses.keys()];
+    const guestIds = participants?.guestIds ?? [...invitedGuests.keys()];
     const patientIds =
       participants?.patientIds ??
       source.patients.map(({ patientId }) => patientId);
     return {
       guests: {
-        create: guestIds.map((userId) => ({
-          userId,
-          status: guestStatuses.get(userId),
-        })),
+        create: guestIds.map(
+          (userId) => invitedGuests.get(userId) ?? { userId },
+        ),
       },
       patients: { create: patientIds.map((patientId) => ({ patientId })) },
     };
@@ -315,7 +329,10 @@ export class CalendarEventWriterService {
     return timing.allDay ? getCalendarDayStart(shifted) : new Date(shifted);
   }
 
-  private getEventFields(payload: CalendarEventDto): TEventFields {
+  private getEventFields(
+    payload: CalendarEventDto,
+    existingOffsets: CalendarEvent['reminderOffsets'] = [],
+  ): TEventFields {
     const { eventType = ECalendarEventType.meeting, treatment = null } =
       payload;
     if ((eventType === ECalendarEventType.therapy) !== (treatment !== null)) {
@@ -328,6 +345,7 @@ export class CalendarEventWriterService {
       description: payload.description.trim(),
       eventType,
       treatment,
+      reminderOffsets: payload.reminderOffsets ?? existingOffsets,
       repeat: payload.repeat,
     };
   }

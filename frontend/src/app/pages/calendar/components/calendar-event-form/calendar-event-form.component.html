@@ -103,6 +103,17 @@
         </ng-template>
       </p-multiselect>
     </div>
+    <div class="field">
+      <label for="calendar-reminders">{{ 'calendar.reminders' | transloco }}</label>
+      <p-multiselect #reminderSelect [options]="reminderOptions | localizedLabels"
+                     [placeholder]="'calendar.noReminders' | transloco"
+                     [showHeader]="false" appendTo="body" formControlName="reminderOffsets"
+                     inputId="calendar-reminders" optionLabel="label" optionValue="value">
+        <ng-template #header>
+          <app-multiselect-actions [select]="reminderSelect" />
+        </ng-template>
+      </p-multiselect>
+    </div>
     @if (optionsFailed()) {
       <div class="options-error" role="alert">
         <p class="form-error">{{ 'calendar.optionsFailed' | transloco }}</p>

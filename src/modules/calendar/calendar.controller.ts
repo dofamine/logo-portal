@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -14,6 +15,10 @@ import {
 import { SessionUser } from '../../core/decorators/session-user.decorator.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
 import { CalendarEventWriterService } from './calendar-event-writer.service.js';
+import {
+  CalendarAlertService,
+  type ICalendarAlert,
+} from './alerts/calendar-alert.service.js';
 import {
   CalendarService,
   type ICalendarOccurrence,
@@ -32,7 +37,14 @@ export class CalendarController {
   constructor(
     private readonly calendarService: CalendarService,
     private readonly calendarEventWriterService: CalendarEventWriterService,
+    private readonly calendarAlertService: CalendarAlertService,
   ) {}
+
+  @Get('alerts')
+  @Header('Cache-Control', 'no-store')
+  getAlerts(@SessionUser() user: TSessionUser): Promise<ICalendarAlert[]> {
+    return this.calendarAlertService.getAlerts(user.id);
+  }
 
   @Get('options')
   getOptions(@SessionUser() user: TSessionUser): Promise<ICalendarOptions> {

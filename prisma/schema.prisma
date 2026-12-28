@@ -333,25 +333,33 @@ enum ECalendarEventType {
   therapy
 }
 
+enum ECalendarReminderOffset {
+  weekBefore
+  dayBefore
+  hourBefore
+  fifteenMinutesBefore
+}
+
 model CalendarEvent {
-  id              String                 @id @default(cuid())
-  title           String                 @db.VarChar(200)
-  description     String                 @default("") @db.Text
-  eventType       ECalendarEventType     @default(meeting) @map("event_type")
+  id              String                    @id @default(cuid())
+  title           String                    @db.VarChar(200)
+  description     String                    @default("") @db.Text
+  eventType       ECalendarEventType        @default(meeting) @map("event_type")
   treatment       ETreatment?
-  startAt         DateTime               @map("start_at")
-  endAt           DateTime               @map("end_at")
-  allDay          Boolean                @map("all_day")
-  repeat          ECalendarRepeat        @default(none)
-  cancelled       Boolean                @default(false)
-  occurrenceIndex Int?                   @map("occurrence_index")
-  seriesId        String?                @map("series_id")
-  series          CalendarEvent?         @relation("CalendarOccurrences", fields: [seriesId], references: [id], onDelete: Cascade)
-  exceptions      CalendarEvent[]        @relation("CalendarOccurrences")
-  organizerId     String                 @map("organizer_id")
-  organizer       User                   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  startAt         DateTime                  @map("start_at")
+  endAt           DateTime                  @map("end_at")
+  allDay          Boolean                   @map("all_day")
+  repeat          ECalendarRepeat           @default(none)
+  cancelled       Boolean                   @default(false)
+  occurrenceIndex Int?                      @map("occurrence_index")
+  seriesId        String?                   @map("series_id")
+  series          CalendarEvent?            @relation("CalendarOccurrences", fields: [seriesId], references: [id], onDelete: Cascade)
+  exceptions      CalendarEvent[]           @relation("CalendarOccurrences")
+  organizerId     String                    @map("organizer_id")
+  organizer       User                      @relation(fields: [organizerId], references: [id], onDelete: Cascade)
   guests          CalendarEventGuest[]
   patients        CalendarEventPatient[]
+  reminderOffsets ECalendarReminderOffset[] @default([]) @map("reminder_offsets")
 
   @@unique([seriesId, occurrenceIndex])
   @@index([organizerId, startAt])
@@ -359,11 +367,12 @@ model CalendarEvent {
 }
 
 model CalendarEventGuest {
-  eventId String            @map("event_id")
-  userId  String            @map("user_id")
-  status  ECalendarResponse @default(pending)
-  event   CalendarEvent     @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId   String            @map("event_id")
+  userId    String            @map("user_id")
+  status    ECalendarResponse @default(pending)
+  invitedAt DateTime?         @default(now()) @map("invited_at")
+  event     CalendarEvent     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([eventId, userId])
   @@index([userId, status])

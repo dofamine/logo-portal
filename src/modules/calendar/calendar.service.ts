@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
   type ECalendarEventType,
+  type ECalendarReminderOffset,
   ECalendarRepeat,
   ECalendarResponse,
   type ETreatment,
@@ -18,11 +19,11 @@ import {
   calendarPeople,
   calendarPersonFields,
   calendarUserFields,
+  getCalendarEventFilter,
   getCalendarRange,
   getCalendarUser,
   getEventTiming,
   getOccurrenceIndexes,
-  getPersonalEventFilter,
   selectablePatientStatuses,
   type TCalendarEventWithPeople,
   type TCalendarPerson,
@@ -54,6 +55,7 @@ export interface ICalendarOccurrence {
   description: string;
   eventType: ECalendarEventType;
   treatment: ETreatment | null;
+  reminderOffsets: ECalendarReminderOffset[];
   repeat: ECalendarRepeat;
   organizer: TCalendarPerson;
   patients: TCalendarPerson[];
@@ -101,12 +103,7 @@ export class CalendarService {
       );
     }
     const events = await this.prismaService.calendarEvent.findMany({
-      where: {
-        ...getPersonalEventFilter(range, userId),
-        ...(query.patientId && {
-          patients: { some: { patientId: query.patientId } },
-        }),
-      },
+      where: getCalendarEventFilter(range, userId, query.patientId),
       include: {
         ...calendarPeople,
         exceptions: { select: { occurrenceIndex: true } },
@@ -178,6 +175,7 @@ export class CalendarService {
       description: event.description,
       eventType: event.eventType,
       treatment: event.treatment,
+      reminderOffsets: event.reminderOffsets,
       repeat: event.repeat,
       organizer: getCalendarUser(event.organizer),
       patients: event.patients.map(({ patient }) => patient),

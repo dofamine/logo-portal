@@ -1,20 +1,23 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { AdminController } from './admin.controller';
-import { AdminService } from './admin.service';
+import { Test } from '@nestjs/testing';
+import { AdminController } from './admin.controller.js';
+import { AdminService } from './admin.service.js';
 
 describe('AdminController', () => {
-  let controller: AdminController;
-
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+  it('returns the users supplied by AdminService', async () => {
+    const users = [{ id: 'user-1', name: 'Alice' }];
+    const getUsers = vi.fn().mockResolvedValue(users);
+    const module = await Test.createTestingModule({
       controllers: [AdminController],
-      providers: [AdminService],
+      providers: [{ provide: AdminService, useValue: { getUsers } }],
     }).compile();
 
-    controller = module.get<AdminController>(AdminController);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+    try {
+      await expect(module.get(AdminController).getUsers()).resolves.toEqual(
+        users,
+      );
+      expect(getUsers).toHaveBeenCalledOnce();
+    } finally {
+      await module.close();
+    }
   });
 });
