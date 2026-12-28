@@ -1,0 +1,122 @@
+<p-dialog (visibleChange)="closed.emit()" [closable]="!saving()" [closeOnEscape]="!saving()" [draggable]="false"
+          [header]="(editing() ? 'calendar.editEvent' : 'calendar.addEvent') | transloco" [modal]="true"
+          [style]="{ width: 'min(38rem, 95vw)' }"
+          [visible]="true"
+          appendTo="body">
+  <form (ngSubmit)="submitEvent()" [formGroup]="form" class="event-form" id="calendar-event-form">
+    <div class="field">
+      <label for="calendar-title">{{ 'calendar.eventTitle' | transloco }} *</label>
+      <input [maxlength]="titleMaxLength" formControlName="title" id="calendar-title" pInputText required />
+    </div>
+    <div class="field">
+      <label for="calendar-event-type">{{ 'calendar.eventType' | transloco }}</label>
+      <p-select [options]="eventTypeOptions | localizedLabels" appendTo="body"
+                formControlName="eventType" inputId="calendar-event-type" optionLabel="label"
+                optionValue="value" />
+    </div>
+    @if (isTherapy()) {
+      <div class="field">
+        <label for="calendar-treatment">{{ 'ui.treatment' | transloco }} *</label>
+        <p-select [options]="treatmentOptions | localizedLabels" [placeholder]="'calendar.selectTreatment' | transloco"
+                  [required]="true"
+                  appendTo="body" formControlName="treatment"
+                  inputId="calendar-treatment" optionLabel="label" optionValue="value" />
+      </div>
+    }
+    <div class="field">
+      <label for="calendar-description">{{ 'calendar.description' | transloco }}</label>
+      <textarea [maxlength]="descriptionMaxLength" formControlName="description" id="calendar-description" pTextarea
+                rows="3"></textarea>
+    </div>
+    <div class="all-day">
+      <p-checkbox [binary]="true" formControlName="allDay" inputId="calendar-all-day" />
+      <label for="calendar-all-day">{{ 'calendar.allDay' | transloco }}</label>
+    </div>
+    <div class="date-fields">
+      <div class="field">
+        <label for="calendar-start">{{ 'calendar.startDate' | transloco }} *</label>
+        <p-datepicker [firstDayOfWeek]="weekStartsOn" [showIcon]="true" appendTo="body"
+                      dateFormat="dd/mm/yy" formControlName="startDate" inputId="calendar-start" />
+      </div>
+      @if (!allDay()) {
+        <div class="field">
+          <label for="calendar-start-time">{{ 'calendar.startTime' | transloco }} *</label>
+          <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
+                        appendTo="body" formControlName="startTime"
+                        hourFormat="24" inputId="calendar-start-time" />
+        </div>
+      }
+      <div class="field">
+        <label for="calendar-end">{{ 'calendar.endDate' | transloco }} *</label>
+        <p-datepicker [firstDayOfWeek]="weekStartsOn" [showIcon]="true" appendTo="body"
+                      dateFormat="dd/mm/yy" formControlName="endDate" inputId="calendar-end" />
+      </div>
+      @if (!allDay()) {
+        <div class="field">
+          <label for="calendar-end-time">{{ 'calendar.endTime' | transloco }} *</label>
+          <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
+                        appendTo="body" formControlName="endTime"
+                        hourFormat="24" inputId="calendar-end-time" />
+        </div>
+      }
+    </div>
+    @if (form.hasError('invalidRange')) {
+      <p class="form-error" role="alert">{{ 'calendar.invalidRange' | transloco }}</p>
+    }
+    @if (!allDay()) {
+      <p class="form-note">{{ 'calendar.timeZone' | transloco }}</p>
+    }
+    @if (editScope() !== 'occurrence') {
+      <div class="field">
+        <label for="calendar-repeat">{{ 'calendar.repeat' | transloco }}</label>
+        <p-select [options]="repeatOptions | localizedLabels" appendTo="body" formControlName="repeat"
+                  inputId="calendar-repeat" optionLabel="label" optionValue="value" />
+        @if (editScope() === 'series' && form.controls.repeat.value !== initial().repeat) {
+          <p class="form-note">{{ 'calendar.repeatChange' | transloco }}</p>
+        }
+      </div>
+    }
+    @if (!patientCalendar()) {
+      <div class="field">
+        <label for="calendar-patients">{{ 'ui.patients' | transloco }}</label>
+        <p-multiselect #patientSelect [filter]="true" [loading]="loading()"
+                       [options]="patientOptions()"
+                       [placeholder]="'calendar.selectPatients' | transloco" [showToggleAll]="false" appendTo="body"
+                       formControlName="patientIds"
+                       inputId="calendar-patients" optionLabel="label" optionValue="id">
+          <ng-template #header>
+            <app-multiselect-actions [select]="patientSelect" />
+          </ng-template>
+        </p-multiselect>
+      </div>
+    }
+    <div class="field">
+      <label
+        for="calendar-guests">{{ (patientCalendar() ? 'calendar.therapists' : 'calendar.guests') | transloco }}</label>
+      <p-multiselect #guestSelect [filter]="true" [loading]="loading()" [options]="guestOptions()"
+                     [placeholder]="(patientCalendar() ? 'calendar.selectTherapists' : 'calendar.selectGuests') | transloco"
+                     [showToggleAll]="false" appendTo="body" formControlName="guestIds"
+                     inputId="calendar-guests"
+                     optionLabel="label" optionValue="id">
+        <ng-template #header>
+          <app-multiselect-actions [select]="guestSelect" />
+        </ng-template>
+      </p-multiselect>
+    </div>
+    @if (optionsFailed()) {
+      <div class="options-error" role="alert">
+        <p class="form-error">{{ 'calendar.optionsFailed' | transloco }}</p>
+        <p-button (onClick)="retryOptions.emit()" [label]="'ui.retry' | transloco" [text]="true" />
+      </div>
+    }
+    @if (error(); as errorKey) {
+      <p class="form-error" role="alert">{{ errorKey | transloco }}</p>
+    }
+  </form>
+  <ng-template #footer>
+    <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.close' | transloco" [outlined]="true" />
+    <button [disabled]="saving() || form.invalid" form="calendar-event-form" pButton type="submit">
+      {{ 'ui.save' | transloco }}
+    </button>
+  </ng-template>
+</p-dialog>

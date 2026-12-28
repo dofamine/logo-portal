@@ -36,17 +36,25 @@
         value="contacts"
       >{{ 'ui.contacts' | transloco }}
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? ('ui.createPatientToEnablePersonalDocuments' | transloco) : ''"
+      <p-tab [disabled]="isNewPatient()"
+             [pTooltip]="isNewPatient() ? ('ui.createPatientToEnablePersonalDocuments' | transloco) : ''"
              tooltipPosition="top" value="personal-documents">
         {{ 'ui.personalDocuments' | transloco }}
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableMedicalDocuments' | transloco) : ''"
+      <p-tab [disabled]="isNewPatient()"
+             [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableMedicalDocuments' | transloco) : ''"
              tooltipPosition="top" value="medical-documents">
         {{ 'ui.medicalDocuments' | transloco }}
       </p-tab>
-      <p-tab [disabled]="isNewPatient()" [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableDiarioClinico' | transloco) : ''"
+      <p-tab [disabled]="isNewPatient()"
+             [pTooltip]="isNewPatient() ? ('ui.createPatientToEnableDiarioClinico' | transloco) : ''"
              tooltipPosition="top" value="diary">
         {{ 'ui.diarioClinico' | transloco }}
+      </p-tab>
+      <p-tab [disabled]="isNewPatient()"
+             [pTooltip]="isNewPatient() ? ('calendar.createPatientToEnableCalendar' | transloco) : ''"
+             tooltipPosition="top" value="calendar">
+        {{ 'calendar.title' | transloco }}
       </p-tab>
     </p-tablist>
     <p-tabpanels>

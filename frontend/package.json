@@ -15,14 +15,17 @@
     "@angular/platform-browser": "~21.2.0",
     "@angular/router": "~21.2.0",
     "@angular/service-worker": "~21.2.0",
+    "@fullcalendar/angular": "^7.2.0",
     "@jsverse/transloco": "^8.4.1",
     "@primeuix/themes": "^2.0.3",
     "ag-charts-angular": "^15.0.0",
     "ag-charts-community": "^15.0.0",
     "docx-preview": "^0.4.1",
+    "fullcalendar": "^7.2.0",
     "primeicons": "^7.0.0",
     "primeng": "^21.1.10",
     "rxjs": "~7.8.2",
+    "temporal-polyfill": "^1.0.9",
     "tslib": "^2.8.1"
   },
   "devDependencies": {

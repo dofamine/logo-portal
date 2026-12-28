@@ -1,0 +1,206 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
+import {
+  type ECalendarEventType,
+  ECalendarRepeat,
+  ECalendarResponse,
+  type ETreatment,
+} from '../../generated/prisma/enums.js';
+import type {
+  CalendarEventsQueryDto,
+  CalendarResponseDto,
+} from './dto/calendar-event.dto.js';
+import {
+  calendarPeople,
+  calendarPersonFields,
+  calendarUserFields,
+  getCalendarRange,
+  getCalendarUser,
+  getEventTiming,
+  getOccurrenceIndexes,
+  getPersonalEventFilter,
+  selectablePatientStatuses,
+  type TCalendarEventWithPeople,
+  type TCalendarPerson,
+} from './calendar-event.js';
+import {
+  CALENDAR_DAY_MS,
+  CALENDAR_MAX_RANGE_DAYS,
+} from './calendar.constants.js';
+
+const directoryOrder = [
+  { surname: 'asc' },
+  { name: 'asc' },
+  { id: 'asc' },
+] as const;
+
+export interface ICalendarOptions {
+  patients: TCalendarPerson[];
+  guests: TCalendarPerson[];
+}
+
+export interface ICalendarOccurrence {
+  id: string;
+  seriesId: string | null;
+  index: number;
+  start: Date;
+  end: Date;
+  allDay: boolean;
+  title: string;
+  description: string;
+  eventType: ECalendarEventType;
+  treatment: ETreatment | null;
+  repeat: ECalendarRepeat;
+  organizer: TCalendarPerson;
+  patients: TCalendarPerson[];
+  guests: { person: TCalendarPerson; status: ECalendarResponse }[];
+  editable: boolean;
+  response: ECalendarResponse | null;
+}
+
+type TOccurrenceDates = Pick<
+  ICalendarOccurrence,
+  'index' | 'start' | 'end' | 'allDay'
+>;
+
+@Injectable()
+export class CalendarService {
+  constructor(private readonly prismaService: PrismaService) {}
+
+  async getOptions(userId: string): Promise<ICalendarOptions> {
+    const [patients, guests] = await Promise.all([
+      this.prismaService.patient.findMany({
+        where: { status: { in: selectablePatientStatuses } },
+        select: calendarPersonFields,
+        orderBy: [...directoryOrder],
+      }),
+      this.prismaService.user.findMany({
+        where: { id: { not: userId }, deactivatedAt: null },
+        select: calendarUserFields,
+        orderBy: [...directoryOrder],
+      }),
+    ]);
+    return { patients, guests: guests.map(getCalendarUser) };
+  }
+
+  async getOccurrences(
+    query: CalendarEventsQueryDto,
+    userId: string,
+  ): Promise<ICalendarOccurrence[]> {
+    const range = getCalendarRange(query);
+    if (
+      range.endAt.getTime() - range.startAt.getTime() >
+      CALENDAR_MAX_RANGE_DAYS * CALENDAR_DAY_MS
+    ) {
+      throw new BadRequestException(
+        `Calendar range must be at most ${CALENDAR_MAX_RANGE_DAYS} days`,
+      );
+    }
+    const events = await this.prismaService.calendarEvent.findMany({
+      where: {
+        ...getPersonalEventFilter(range, userId),
+        ...(query.patientId && {
+          patients: { some: { patientId: query.patientId } },
+        }),
+      },
+      include: {
+        ...calendarPeople,
+        exceptions: { select: { occurrenceIndex: true } },
+      },
+    });
+
+    return events.flatMap((event) => {
+      const indexes = getOccurrenceIndexes(
+        event,
+        range,
+        new Set(event.exceptions.map(({ occurrenceIndex }) => occurrenceIndex)),
+      );
+      if (!indexes.length) return [];
+      const details = this.getOccurrenceDetails(event, userId);
+      return indexes.map((index) => ({
+        ...details,
+        ...this.getOccurrenceDates(event, index),
+      }));
+    });
+  }
+
+  async getSeries(id: string, userId: string): Promise<ICalendarOccurrence> {
+    const event = await this.prismaService.calendarEvent.findFirst({
+      where: { id, organizerId: userId, seriesId: null },
+      include: calendarPeople,
+    });
+    if (!event) throw new NotFoundException('Event not found');
+    return {
+      ...this.getOccurrenceDetails(event, userId),
+      ...this.getOccurrenceDates(event, 0),
+    };
+  }
+
+  async updateGuestResponse(
+    id: string,
+    userId: string,
+    payload: CalendarResponseDto,
+  ): Promise<void> {
+    await this.prismaService.$transaction(async (prisma) => {
+      const invitation = await prisma.calendarEventGuest.findUnique({
+        where: { eventId_userId: { eventId: id, userId } },
+        select: { event: { select: { seriesId: true } } },
+      });
+      if (!invitation) throw new NotFoundException('Invitation not found');
+      const seriesId = invitation.event.seriesId;
+      await prisma.$queryRaw`SELECT id FROM calendar_events WHERE id = ${seriesId ?? id} FOR UPDATE`;
+      const result = await prisma.calendarEventGuest.updateMany({
+        where: { eventId: id, userId, event: { cancelled: false } },
+        data: { status: payload.status },
+      });
+      if (!result.count) throw new NotFoundException('Invitation not found');
+      if (!seriesId) {
+        await prisma.calendarEventGuest.updateMany({
+          where: { userId, event: { seriesId: id, cancelled: false } },
+          data: { status: payload.status },
+        });
+      }
+    });
+  }
+
+  private getOccurrenceDetails(
+    event: TCalendarEventWithPeople,
+    userId: string,
+  ): Omit<ICalendarOccurrence, keyof TOccurrenceDates> {
+    return {
+      id: event.id,
+      seriesId: event.seriesId,
+      title: event.title,
+      description: event.description,
+      eventType: event.eventType,
+      treatment: event.treatment,
+      repeat: event.repeat,
+      organizer: getCalendarUser(event.organizer),
+      patients: event.patients.map(({ patient }) => patient),
+      guests: event.guests.map(({ user, status }) => ({
+        person: getCalendarUser(user),
+        status,
+      })),
+      editable: event.organizerId === userId,
+      response:
+        event.guests.find(({ user }) => user.id === userId)?.status ?? null,
+    };
+  }
+
+  private getOccurrenceDates(
+    event: TCalendarEventWithPeople,
+    index: number,
+  ): TOccurrenceDates {
+    const { startAt, endAt, allDay } = getEventTiming(event, index);
+    return {
+      index: event.occurrenceIndex ?? index,
+      start: startAt,
+      end: endAt,
+      allDay,
+    };
+  }
+}

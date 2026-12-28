@@ -1,0 +1,258 @@
+import { Component, computed, input, type OnInit, output } from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ECalendarEventType, type ETreatment } from '@prisma-shared/enums';
+import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
+import { DatePickerModule } from 'primeng/datepicker';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { SelectModule } from 'primeng/select';
+import { TextareaModule } from 'primeng/textarea';
+import { LocalizedLabelsPipe } from '../../../../core/i18n/localized-labels.pipe';
+import { MultiselectActionsComponent } from '../../../../shared/components/multiselect-actions/multiselect-actions.component';
+import { TREATMENT_OPTIONS } from '../../../../shared/constants/patient-treatments';
+import { createRequiredTextControl } from '../../../../shared/forms/required-text-control';
+import {
+  calendarAllDayEndHour,
+  calendarDefaultStartHour,
+  calendarDescriptionMaxLength,
+  calendarTimePickerStepMinutes,
+  calendarTitleMaxLength,
+  calendarWeekStartsOn,
+} from '../../calendar.constants';
+import {
+  calendarEventTypeOptions,
+  calendarRepeatOptions,
+  getCalendarPersonName,
+  type ICalendarEventForm,
+  type ICalendarOptions,
+  type ICalendarPerson,
+  type ICalendarTiming,
+  type TCalendarRepeat,
+  type TCalendarScope,
+} from '../../calendar.model';
+import {
+  createCalendarPickerTime,
+  getCalendarInstant,
+  getCalendarPickerDate,
+  getCalendarPickerTime,
+} from '../../calendar-time';
+
+interface IEventForm {
+  title: FormControl<string>;
+  description: FormControl<string>;
+  eventType: FormControl<ECalendarEventType>;
+  treatment: FormControl<ETreatment | null>;
+  startDate: FormControl<Date | null>;
+  endDate: FormControl<Date | null>;
+  startTime: FormControl<Date | null>;
+  endTime: FormControl<Date | null>;
+  allDay: FormControl<boolean>;
+  repeat: FormControl<TCalendarRepeat>;
+  patientIds: FormControl<string[]>;
+  guestIds: FormControl<string[]>;
+}
+
+@Component({
+  selector: 'app-calendar-event-form',
+  imports: [
+    ReactiveFormsModule,
+    TranslocoPipe,
+    LocalizedLabelsPipe,
+    ButtonModule,
+    CheckboxModule,
+    DatePickerModule,
+    DialogModule,
+    InputTextModule,
+    MultiSelectModule,
+    MultiselectActionsComponent,
+    SelectModule,
+    TextareaModule,
+  ],
+  templateUrl: './calendar-event-form.component.html',
+  styleUrl: './calendar-event-form.component.css',
+})
+export class CalendarEventFormComponent implements OnInit {
+  // Dialog data and actions.
+  readonly initial = input.required<ICalendarEventForm>();
+  readonly selectedPeople = input.required<ICalendarOptions>();
+  readonly options = input.required<ICalendarOptions>();
+  readonly editing = input(false);
+  readonly patientCalendar = input(false);
+  readonly editScope = input<TCalendarScope | null>(null);
+  readonly loading = input(false);
+  readonly optionsFailed = input(false);
+  readonly saving = input(false);
+  readonly error = input<string | null>(null);
+  readonly closed = output<void>();
+  readonly retryOptions = output<void>();
+  readonly submitted = output<ICalendarEventForm>();
+
+  // Form state and dropdown labels.
+  protected readonly form = this.createForm();
+  protected readonly allDay = toSignal(this.form.controls.allDay.valueChanges, {
+    initialValue: false,
+  });
+  protected readonly patientOptions = computed(() =>
+    this.getPeopleOptions(
+      this.options().patients,
+      this.selectedPeople().patients,
+    ),
+  );
+  protected readonly guestOptions = computed(() =>
+    this.getPeopleOptions(this.options().guests, this.selectedPeople().guests),
+  );
+  protected readonly repeatOptions = calendarRepeatOptions;
+  protected readonly eventTypeOptions = calendarEventTypeOptions;
+  protected readonly treatmentOptions = TREATMENT_OPTIONS;
+  protected readonly timeReference = createCalendarPickerTime(12);
+  protected readonly timePickerStepMinutes = calendarTimePickerStepMinutes;
+  protected readonly titleMaxLength = calendarTitleMaxLength;
+  protected readonly descriptionMaxLength = calendarDescriptionMaxLength;
+  protected readonly weekStartsOn = calendarWeekStartsOn;
+  private readonly eventType = toSignal(
+    this.form.controls.eventType.valueChanges,
+    {
+      initialValue: ECalendarEventType.meeting,
+    },
+  );
+  protected readonly isTherapy = computed(
+    () => this.eventType() === ECalendarEventType.therapy,
+  );
+
+  get hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  ngOnInit(): void {
+    const { start, end, ...fields } = this.initial();
+    this.form.patchValue({
+      ...fields,
+      startDate: getCalendarPickerDate(start),
+      endDate: getCalendarPickerDate(end, fields.allDay),
+      startTime: fields.allDay
+        ? createCalendarPickerTime(calendarDefaultStartHour)
+        : getCalendarPickerTime(start),
+      endTime: fields.allDay
+        ? createCalendarPickerTime(calendarAllDayEndHour)
+        : getCalendarPickerTime(end),
+    });
+  }
+
+  protected submitEvent(): void {
+    this.form.markAllAsTouched();
+    const timing = this.getTiming();
+    if (this.form.invalid || !timing || this.saving()) return;
+
+    const {
+      title,
+      description,
+      eventType,
+      treatment,
+      repeat,
+      patientIds,
+      guestIds,
+    } = this.form.getRawValue();
+    this.submitted.emit({
+      title,
+      description,
+      eventType,
+      treatment: eventType === ECalendarEventType.therapy ? treatment : null,
+      repeat,
+      patientIds,
+      guestIds,
+      ...timing,
+    });
+  }
+
+  private createForm(): FormGroup<IEventForm> {
+    const controls: IEventForm = {
+      title: createRequiredTextControl(calendarTitleMaxLength),
+      description: new FormControl('', {
+        nonNullable: true,
+        validators: Validators.maxLength(calendarDescriptionMaxLength),
+      }),
+      eventType: new FormControl<ECalendarEventType>(
+        ECalendarEventType.meeting,
+        { nonNullable: true },
+      ),
+      treatment: new FormControl<ETreatment | null>(null),
+      startDate: new FormControl(null, Validators.required),
+      endDate: new FormControl(null, Validators.required),
+      startTime: new FormControl(null),
+      endTime: new FormControl(null),
+      allDay: new FormControl(false, { nonNullable: true }),
+      repeat: new FormControl<TCalendarRepeat>('none', { nonNullable: true }),
+      patientIds: new FormControl<string[]>([], { nonNullable: true }),
+      guestIds: new FormControl<string[]>([], { nonNullable: true }),
+    };
+    return new FormGroup(controls, {
+      validators: [
+        () => this.validateTiming(controls),
+        () => this.validateTreatment(controls),
+      ],
+    });
+  }
+
+  private validateTreatment({
+    eventType,
+    treatment,
+  }: IEventForm): { treatmentRequired: true } | null {
+    return eventType.value === ECalendarEventType.therapy && !treatment.value
+      ? { treatmentRequired: true }
+      : null;
+  }
+
+  private validateTiming(controls: IEventForm): { invalidRange: true } | null {
+    if (!controls.startDate.value || !controls.endDate.value) return null;
+    return this.getTiming(controls) ? null : { invalidRange: true };
+  }
+
+  private getTiming(controls = this.form.controls): ICalendarTiming | null {
+    const { startDate, endDate, startTime, endTime, allDay } = controls;
+    const isAllDay = allDay.value;
+    if (
+      !startDate.value ||
+      !endDate.value ||
+      (!isAllDay && (!startTime.value || !endTime.value))
+    )
+      return null;
+
+    const start = getCalendarInstant(
+      startDate.value,
+      isAllDay ? null : startTime.value,
+    );
+    const end = getCalendarInstant(
+      endDate.value,
+      isAllDay ? null : endTime.value,
+      isAllDay,
+    );
+    if (!(start < end)) return null;
+    return {
+      start: start.toISOString(),
+      end: end.toISOString(),
+      allDay: isAllDay,
+    };
+  }
+
+  private getPeopleOptions(
+    available: ICalendarPerson[],
+    selected: ICalendarPerson[],
+  ): { id: string; label: string }[] {
+    const people = new Map(
+      [...selected, ...available].map((person) => [person.id, person]),
+    );
+    return [...people.values()].map((person) => ({
+      id: person.id,
+      label: getCalendarPersonName(person),
+    }));
+  }
+}

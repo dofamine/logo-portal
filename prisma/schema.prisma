@@ -35,15 +35,17 @@ model User {
   sessions           Session[]
   invitations        Invitation[]
   passwordResetToken PasswordResetToken?
-  role               Role                @default(therapist)
+  role               Role                 @default(therapist)
   patients           Patient[]
   preferredPatients  PatientPreference[]
   uploadedFiles      PatientFile[]
   uploadedTemplates  TemplateDocument[]
   clinicalNotes      PatientNote[]
-  assignedTasks      Task[]              @relation("TaskAssignee")
-  createdTasks       Task[]              @relation("TaskCreator")
+  assignedTasks      Task[]               @relation("TaskAssignee")
+  createdTasks       Task[]               @relation("TaskCreator")
   taskComments       TaskComment[]
+  calendarEvents     CalendarEvent[]
+  calendarInvites    CalendarEventGuest[]
 
   @@map("users")
 }
@@ -259,9 +261,10 @@ model Patient {
   activity       PatientActivity?
   care           PatientCare?
   preferredBy    PatientPreference[]
+  calendarEvents CalendarEventPatient[]
   notes          String?
-  phoneNumber    String?             @map("phone_number")
-  whatsappNumber String?             @map("whatsapp_number")
+  phoneNumber    String?                @map("phone_number")
+  whatsappNumber String?                @map("whatsapp_number")
 
   status              EPatientStatus @default(pending)
   deactivatedAt       DateTime?      @map("deactivated_at")
@@ -311,6 +314,71 @@ model PatientNote {
   @@index([patientId, therapyDate(sort: Desc), id(sort: Desc)])
   @@index([createdById])
   @@map("patient_note")
+}
+
+enum ECalendarRepeat {
+  none
+  daily
+  weekly
+}
+
+enum ECalendarResponse {
+  pending
+  confirmed
+  declined
+}
+
+enum ECalendarEventType {
+  meeting
+  therapy
+}
+
+model CalendarEvent {
+  id              String                 @id @default(cuid())
+  title           String                 @db.VarChar(200)
+  description     String                 @default("") @db.Text
+  eventType       ECalendarEventType     @default(meeting) @map("event_type")
+  treatment       ETreatment?
+  startAt         DateTime               @map("start_at")
+  endAt           DateTime               @map("end_at")
+  allDay          Boolean                @map("all_day")
+  repeat          ECalendarRepeat        @default(none)
+  cancelled       Boolean                @default(false)
+  occurrenceIndex Int?                   @map("occurrence_index")
+  seriesId        String?                @map("series_id")
+  series          CalendarEvent?         @relation("CalendarOccurrences", fields: [seriesId], references: [id], onDelete: Cascade)
+  exceptions      CalendarEvent[]        @relation("CalendarOccurrences")
+  organizerId     String                 @map("organizer_id")
+  organizer       User                   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  guests          CalendarEventGuest[]
+  patients        CalendarEventPatient[]
+
+  @@unique([seriesId, occurrenceIndex])
+  @@index([organizerId, startAt])
+  @@map("calendar_events")
+}
+
+model CalendarEventGuest {
+  eventId String            @map("event_id")
+  userId  String            @map("user_id")
+  status  ECalendarResponse @default(pending)
+  event   CalendarEvent     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId, status])
+  @@map("calendar_event_guests")
+}
+
+model CalendarEventPatient {
+  eventId   String        @map("event_id")
+  patientId String        @map("patient_id")
+  event     CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  patient   Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, patientId])
+  @@index([patientId])
+  @@map("calendar_event_patients")
 }
 
 model Task {

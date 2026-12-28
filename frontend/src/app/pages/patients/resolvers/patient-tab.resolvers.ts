@@ -60,6 +60,10 @@ export const personalInfoResolver: ResolveFn<IPatientPersonalInfoRouteData> = (
 export const activityResolver: ResolveFn<IPatientActivity | null> = (route) =>
   resolveTab(inject(PatientActivityService).get(patientId(route)));
 
+export const patientCalendarResolver: ResolveFn<PatientModel | null> = (
+  route,
+) => (route.parent?.data['patient'] as PatientModel | undefined) ?? null;
+
 export const careResolver: ResolveFn<IPatientCare | null> = (route) =>
   resolveTab(inject(PatientCareService).get(patientId(route)));
 

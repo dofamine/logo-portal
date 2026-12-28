@@ -1,0 +1,28 @@
+<p-dialog (visibleChange)="closed.emit()" [closable]="!busy()" [closeOnEscape]="!busy()" [draggable]="false"
+          [header]="('calendar.' + action() + 'Event') | transloco"
+          [modal]="true" [style]="{ width: 'min(24rem, 95vw)' }"
+          [visible]="true" appendTo="body">
+  @if (recurring()) {
+    <div class="scope-options">
+      <div>
+        <p-radiobutton [(ngModel)]="scope" inputId="calendar-this" name="calendar-scope" value="occurrence" />
+        <label for="calendar-this">{{ 'calendar.thisOccurrence' | transloco }}</label>
+      </div>
+      <div>
+        <p-radiobutton [(ngModel)]="scope" inputId="calendar-series" name="calendar-scope" value="series" />
+        <label for="calendar-series">{{ 'calendar.entireSeries' | transloco }}</label>
+      </div>
+    </div>
+  } @else {
+    <p class="scope-message">{{ 'calendar.deleteQuestion' | transloco }}</p>
+  }
+  @if (error(); as errorKey) {
+    <p class="scope-error" role="alert">{{ errorKey | transloco }}</p>
+  }
+  <ng-template #footer>
+    <p-button (onClick)="closed.emit()" [disabled]="busy()" [label]="'ui.close' | transloco" [outlined]="true" />
+    <p-button (onClick)="submitScope()"
+              [disabled]="busy()" [label]="(action() === 'delete' ? 'ui.delete' : 'calendar.continue') | transloco"
+              [severity]="action() === 'delete' ? 'danger' : 'primary'" />
+  </ng-template>
+</p-dialog>

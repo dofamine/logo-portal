@@ -59,6 +59,13 @@ export const privateRoutes: Routes = [
           import('../pages/tasks/tasks.routes').then((m) => m.tasksRoutes),
       },
       {
+        path: 'calendar',
+        loadChildren: () =>
+          import('../pages/calendar/calendar.routes').then(
+            (m) => m.calendarRoutes,
+          ),
+      },
+      {
         path: 'documents',
         loadChildren: () =>
           import('../pages/documents/documents.routes').then(

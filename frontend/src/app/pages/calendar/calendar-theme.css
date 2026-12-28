@@ -1,0 +1,34 @@
+@import '@fullcalendar/angular/skeleton.css';
+@import '@fullcalendar/angular/themes/pulse/theme.css';
+@import '@fullcalendar/angular/themes/pulse/palettes/red.css';
+
+.portal-calendar {
+    --fc-pulse-primary: var(--p-primary-color);
+    --fc-pulse-primary-over: var(--p-primary-hover-color);
+    --fc-pulse-primary-down: var(--p-primary-active-color);
+    --fc-pulse-primary-foreground: var(--p-primary-contrast-color);
+    --fc-pulse-tertiary: var(--p-primary-color);
+    --fc-pulse-tertiary-over: var(--p-primary-hover-color);
+    --fc-pulse-tertiary-down: var(--p-primary-active-color);
+    --fc-pulse-tertiary-foreground: var(--p-primary-contrast-color);
+    --fc-pulse-event: var(--p-primary-color);
+    --fc-pulse-event-contrast: var(--p-primary-contrast-color);
+    --fc-pulse-highlight: color-mix(in srgb, var(--p-primary-color) 20%, transparent);
+    --fc-pulse-now: var(--p-primary-color);
+    --fc-pulse-background: var(--portal-surface);
+    --fc-pulse-foreground: var(--portal-text);
+    --fc-pulse-muted-foreground: var(--portal-muted);
+    --fc-pulse-border: var(--portal-border);
+    --fc-pulse-strong-border: var(--portal-border);
+}
+
+.portal-calendar .calendar-event-action-required:has(.calendar-action-badge-row) {
+    position: relative;
+}
+
+@media (max-width: 600px) {
+    .portal-calendar .calendar-range-title {
+        font-size: 1.05rem;
+        white-space: normal;
+    }
+}

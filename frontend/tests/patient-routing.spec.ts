@@ -63,6 +63,7 @@ describe('patient routing', () => {
       'medical-documents',
       'contacts',
       'diary',
+      'calendar',
     ]);
     expect(
       tabs.find((tab) => tab.path === 'personal-documents')?.data?.[

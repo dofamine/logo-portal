@@ -1,0 +1,21 @@
+.scope-options,
+.scope-options > div {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.scope-options {
+    flex-direction: column;
+}
+
+.scope-options > div {
+    align-items: center;
+}
+
+.scope-message {
+    margin: 0;
+}
+
+.scope-error {
+    color: var(--portal-accent);
+}

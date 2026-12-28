@@ -1,0 +1,58 @@
+@if (eventsLoadFailed()) {
+  <div class="calendar-error" role="alert">
+    <span>{{ 'calendar.eventsLoadFailed' | transloco }}</span>
+    <p-button (onClick)="reloadEvents()" [label]="'ui.retry' | transloco" [text]="true" />
+  </div>
+}
+@if (pageError(); as errorKey) {
+  <p class="calendar-error" role="alert">{{ errorKey | transloco }}</p>
+}
+
+<div [attr.data-color-scheme]="themeService.dark() ? 'dark' : 'light'" class="calendar-grid">
+  <full-calendar [options]="options()">
+    <ng-template #toolbarElementContent>
+      @let addEventLabel = 'calendar.addEvent' | transloco;
+      <p-button (onClick)="createEvent()" [ariaLabel]="addEventLabel"
+                [disabled]="!canCreateEvent()"
+                [label]="compactToolbar() ? undefined : addEventLabel" icon="pi pi-plus" />
+    </ng-template>
+    <ng-template #eventContent let-info>
+      @let actionRequired = info.event.extendedProps['actionRequired'];
+      @let rowEvent = info.event.allDay || info.view.type === 'dayGridMonth' || info.view.type === 'listWeek';
+      @if (info.timeText) {
+        <div [class]="info.timeClass">{{ info.timeText }}</div>
+      }
+      <div [class.calendar-invitation-title]="actionRequired && (info.isShort || rowEvent)"
+           [class]="info.titleClass">
+        {{ info.event.title }}
+      </div>
+      @if (actionRequired) {
+        @let badgeLabel = 'calendar.actionRequired' | transloco;
+        <span [class.calendar-action-badge-compact]="info.isNarrow || (info.isShort && !rowEvent)"
+              [class.calendar-action-badge-row]="rowEvent"
+              [title]="badgeLabel"
+              class="calendar-action-badge">{{ badgeLabel }}</span>
+      }
+    </ng-template>
+  </full-calendar>
+</div>
+
+@if (scopePrompt(); as prompt) {
+  <app-calendar-scope-dialog
+    (chosen)="applyScope($event)" (closed)="closeScope()" [action]="prompt.action" [busy]="saving()"
+    [error]="actionError()" [recurring]="isRecurring(prompt.event)" />
+} @else if (editor(); as form) {
+  <app-calendar-event-form
+    (closed)="closeDialogs()" (retryOptions)="loadDirectory()"
+    (submitted)="submitEvent($event)"
+    [editScope]="form.event && isRecurring(form.event) ? form.scope ?? null : null" [editing]="!!form.event"
+    [error]="actionError()"
+    [initial]="form.initial" [loading]="loadingDirectory()" [optionsFailed]="directoryLoadFailed()"
+    [options]="directory()"
+    [patientCalendar]="patient() !== null" [saving]="saving()" [selectedPeople]="form.selectedPeople" />
+} @else if (selectedEvent(); as event) {
+  <app-calendar-event-details (closed)="closeDialogs()" (deleted)="deleteEvent(event)" (edited)="editEvent(event)"
+                              (responded)="respondToEvent(event, $event)"
+                              [busy]="saving()" [error]="actionError()"
+                              [event]="event" [patientCalendar]="patient() !== null" />
+}

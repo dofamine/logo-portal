@@ -36,9 +36,13 @@ export class PatientComponent implements OnInit {
     getPatientAgeInMonths(this.patient()?.birthday),
   );
   readonly fullHeightPanel = computed(() =>
-    ['contacts', 'personal-documents', 'medical-documents', 'diary'].includes(
-      this.activeTab(),
-    ),
+    [
+      'contacts',
+      'personal-documents',
+      'medical-documents',
+      'diary',
+      'calendar',
+    ].includes(this.activeTab()),
   );
 
   constructor(

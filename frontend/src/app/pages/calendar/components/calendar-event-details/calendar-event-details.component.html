@@ -1,0 +1,79 @@
+<p-dialog (visibleChange)="closed.emit()" [closable]="!busy()" [closeOnEscape]="!busy()" [draggable]="false"
+          [header]="event().title"
+          [modal]="true" [style]="{ width: 'min(34rem, 95vw)' }" [visible]="true"
+          appendTo="body">
+  @let item = event();
+  @let format = item.allDay ? 'EEE, d MMM yyyy' : 'EEE, d MMM yyyy · HH:mm';
+  @let locale = languageService.locale();
+  <p class="event-date">
+    {{ item.start | date: format : timeZone : locale }}
+    @if (showEnd()) {
+      – {{ end() | date: format : timeZone : locale }}
+    }
+  </p>
+  <p class="event-note">
+    {{ (item.allDay ? 'calendar.allDay' : 'calendar.timeZone') | transloco }}
+    @if (item.repeat !== 'none') {
+      · {{ ('calendar.' + item.repeat) | transloco }}
+    }
+  </p>
+  @if (patientCalendar()) {
+    <p class="event-note">{{ 'calendar.confirmed' | transloco }}</p>
+  } @else if (item.response === 'pending') {
+    <p class="event-note">{{ 'calendar.pending' | transloco }}</p>
+  }
+  @if (item.description) {
+    <p class="event-description">{{ item.description }}</p>
+  }
+  <dl>
+    <dt>{{ 'calendar.eventType' | transloco }}</dt>
+    <dd>
+      {{ ('calendar.' + item.eventType) | transloco }}
+      @if (item.treatment; as treatment) {
+        · {{ treatmentLabels[treatment] | transloco }}
+      }
+    </dd>
+    <dt>{{ 'calendar.organizer' | transloco }}</dt>
+    <dd>{{ personName(item.organizer) }}</dd>
+    @if (item.patients.length) {
+      <dt>{{ 'ui.patients' | transloco }}</dt>
+      <dd>
+        <ul>
+          @for (person of item.patients; track person.id) {
+            <li>{{ personName(person) }}</li>
+          }
+        </ul>
+      </dd>
+    }
+    @if (item.guests.length) {
+      <dt>{{ (patientCalendar() ? 'calendar.therapists' : 'calendar.guests') | transloco }}</dt>
+      <dd>
+        <ul>
+          @for (guest of item.guests; track guest.person.id) {
+            <li>{{ personName(guest.person) }} <span>· {{ ('calendar.' + guest.status) | transloco }}</span></li>
+          }
+        </ul>
+      </dd>
+    }
+  </dl>
+  @if (error(); as errorKey) {
+    <p class="event-error" role="alert">{{ errorKey | transloco }}</p>
+  }
+  <ng-template #footer>
+    @if (item.editable) {
+      <p-button (onClick)="deleted.emit()" [disabled]="busy()" [label]="'ui.delete' | transloco" [text]="true"
+                severity="danger" />
+      <p-button (onClick)="edited.emit()" [disabled]="busy()" [label]="'calendar.editEvent' | transloco" />
+    } @else if (!patientCalendar() && item.response) {
+      <p-button (onClick)="responded.emit('declined')"
+                [disabled]="busy()"
+                [label]="(item.repeat === 'none' ? 'calendar.decline' : 'calendar.declineSeries') | transloco"
+                [outlined]="true" severity="secondary" />
+      @if (item.response === 'pending') {
+        <p-button (onClick)="responded.emit('confirmed')"
+                  [disabled]="busy()"
+                  [label]="(item.repeat === 'none' ? 'calendar.confirm' : 'calendar.confirmSeries') | transloco" />
+      }
+    }
+  </ng-template>
+</p-dialog>

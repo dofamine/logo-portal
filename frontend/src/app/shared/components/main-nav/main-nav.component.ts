@@ -32,6 +32,12 @@ const workspaceLinks = [
     icon: 'pi-list-check',
     adminOnly: false,
   },
+  {
+    path: '/calendar',
+    label: 'calendar.title',
+    icon: 'pi-calendar',
+    adminOnly: false,
+  },
 ];
 
 const navigationGroups = [

@@ -8,6 +8,7 @@ import {
   contactsResolver,
   documentsResolver,
   notesResolver,
+  patientCalendarResolver,
   patientId,
   personalInfoResolver,
 } from './resolvers/patient-tab.resolvers';
@@ -140,6 +141,16 @@ export const patientsRoutes: Routes = [
             (m) => m.PatientDiaryComponent,
           ),
         resolve: { notes: notesResolver },
+        canDeactivate: [unsavedChangesGuard],
+        runGuardsAndResolvers: patientChanged,
+      },
+      {
+        path: 'calendar',
+        loadComponent: () =>
+          import('./pages/patient/tabs/patient-calendar/patient-calendar.component').then(
+            (m) => m.PatientCalendarComponent,
+          ),
+        resolve: { calendarPatient: patientCalendarResolver },
         canDeactivate: [unsavedChangesGuard],
         runGuardsAndResolvers: patientChanged,
       },

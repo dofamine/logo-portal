@@ -1,0 +1,435 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import {
+  Component,
+  computed,
+  input,
+  signal,
+  type Signal,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  type CalendarOptions,
+  type DateSelectInfo,
+  type EventApi,
+  type EventChangeInfo,
+  type EventClickInfo,
+  type EventInput,
+  type EventSourceFuncInfo,
+  FullCalendarComponent,
+  FullCalendarModule,
+} from '@fullcalendar/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ECalendarEventType, EPatientStatus } from '@prisma-shared/enums';
+import { ButtonModule } from 'primeng/button';
+import { map } from 'rxjs';
+import { LanguageService } from '../../core/i18n/language.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
+import {
+  TREATMENT_COLORS,
+  TREATMENT_CONTRAST_COLORS,
+} from '../../shared/constants/patient-treatments';
+import { MOBILE_WORKSPACE_QUERY } from '../../shared/constants/workspace-breakpoints';
+import {
+  calendarOptions,
+  compactCalendarViewButtons,
+  compactCalendarViews,
+} from './calendar.config';
+import {
+  getCalendarDay,
+  getCalendarDefaultTiming,
+  getCalendarSelectionTiming,
+} from './calendar-time';
+import type {
+  ICalendarEventForm,
+  ICalendarOccurrence,
+  ICalendarOptions,
+  ICalendarPerson,
+  ICalendarTiming,
+  TCalendarResponse,
+  TCalendarScope,
+} from './calendar.model';
+import { CalendarEventDetailsComponent } from './components/calendar-event-details/calendar-event-details.component';
+import { CalendarEventFormComponent } from './components/calendar-event-form/calendar-event-form.component';
+import { CalendarScopeDialogComponent } from './components/calendar-scope-dialog/calendar-scope-dialog.component';
+import { CalendarApiService } from './services/calendar-api.service';
+
+interface IEventEditor {
+  initial: ICalendarEventForm;
+  selectedPeople: ICalendarOptions;
+  event?: ICalendarOccurrence;
+  scope?: TCalendarScope;
+}
+
+type TScopePrompt = { event: ICalendarOccurrence } & (
+  { action: 'edit' | 'delete' } | { action: 'move'; timing: ICalendarTiming }
+);
+
+const emptyDirectory: ICalendarOptions = { patients: [], guests: [] };
+
+@Component({
+  selector: 'app-calendar-page',
+  imports: [
+    FullCalendarModule,
+    TranslocoPipe,
+    ButtonModule,
+    CalendarEventFormComponent,
+    CalendarEventDetailsComponent,
+    CalendarScopeDialogComponent,
+  ],
+  providers: [CalendarApiService, UnsavedChangesService],
+  templateUrl: './calendar.page.html',
+  styleUrl: './calendar.page.css',
+  host: { '[class.patient-calendar]': 'patient() !== null' },
+})
+export class CalendarPage {
+  // Calendar and event loading.
+  readonly patient = input<
+    (ICalendarPerson & { status: EPatientStatus }) | null
+  >(null);
+  protected readonly compactToolbar: Signal<boolean>;
+  protected readonly eventsLoadFailed = signal(false);
+  protected readonly pageError = signal<string | null>(null);
+  protected readonly selectedEvent = signal<ICalendarOccurrence | null>(null);
+  protected readonly editor = signal<IEventEditor | null>(null);
+  protected readonly scopePrompt = signal<TScopePrompt | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly canCreateEvent = computed(
+    () =>
+      !this.saving() && this.patient()?.status !== EPatientStatus.deactivated,
+  );
+  protected readonly actionError = signal<string | null>(null);
+  protected readonly directory = signal(emptyDirectory);
+  protected readonly loadingDirectory = signal(false);
+  protected readonly directoryLoadFailed = signal(false);
+  private readonly calendar = viewChild(FullCalendarComponent);
+  private readonly baseOptions: CalendarOptions;
+  protected readonly options = computed<CalendarOptions>(() => ({
+    ...this.baseOptions,
+    locale: this.languageService.language(),
+    buttons: this.compactToolbar() ? this.getCompactViewButtons() : {},
+    views: this.compactToolbar() ? compactCalendarViews : {},
+  }));
+  private eventsRequestId = 0;
+  // Event dialogs and participant directory.
+  private readonly eventForm = viewChild(CalendarEventFormComponent);
+
+  constructor(
+    private readonly calendarApiService: CalendarApiService,
+    private readonly languageService: LanguageService,
+    protected readonly themeService: ThemeService,
+    breakpointObserver: BreakpointObserver,
+    private readonly unsavedChangesService: UnsavedChangesService,
+  ) {
+    this.compactToolbar = toSignal(
+      breakpointObserver
+        .observe(MOBILE_WORKSPACE_QUERY)
+        .pipe(map(({ matches }) => matches)),
+      { initialValue: breakpointObserver.isMatched(MOBILE_WORKSPACE_QUERY) },
+    );
+    this.baseOptions = this.createCalendarOptions();
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.unsavedChangesService.canLeave(
+      this.eventForm()?.hasUnsavedChanges ?? false,
+      this.saving(),
+    );
+  }
+
+  protected createEvent(): void {
+    if (!this.canCreateEvent()) return;
+    const date = this.calendar()?.getApi().getDate() ?? new Date();
+    this.openEditor(getCalendarDefaultTiming(date));
+  }
+
+  protected async loadDirectory(): Promise<void> {
+    if (this.loadingDirectory()) return;
+    this.loadingDirectory.set(true);
+    this.directoryLoadFailed.set(false);
+    try {
+      this.directory.set(await this.calendarApiService.getOptions());
+    } catch {
+      this.directoryLoadFailed.set(true);
+    } finally {
+      this.loadingDirectory.set(false);
+    }
+  }
+
+  protected isRecurring(event: ICalendarOccurrence): boolean {
+    return event.repeat !== 'none' || event.seriesId !== null;
+  }
+
+  protected closeDialogs(): void {
+    this.editor.set(null);
+    this.selectedEvent.set(null);
+    this.scopePrompt.set(null);
+    this.actionError.set(null);
+    this.calendar()?.getApi().unselect();
+  }
+
+  protected closeScope(): void {
+    this.scopePrompt.set(null);
+    this.actionError.set(null);
+  }
+
+  protected editEvent(event: ICalendarOccurrence): void {
+    this.actionError.set(null);
+    if (this.isRecurring(event)) {
+      this.scopePrompt.set({ action: 'edit', event });
+      return;
+    }
+    this.openEditor(event, event, 'series');
+  }
+
+  protected deleteEvent(event: ICalendarOccurrence): void {
+    this.actionError.set(null);
+    this.scopePrompt.set({ action: 'delete', event });
+  }
+
+  protected async applyScope(scope: TCalendarScope): Promise<void> {
+    const prompt = this.scopePrompt();
+    if (!prompt) return;
+
+    switch (prompt.action) {
+      case 'edit':
+        await this.openScopedEditor(prompt.event, scope);
+        return;
+      case 'delete':
+        await this.saveCalendarChange(() =>
+          this.calendarApiService.deleteEvent(prompt.event, scope),
+        );
+        return;
+      case 'move':
+        await this.saveCalendarChange(() =>
+          this.calendarApiService.updateTiming(
+            prompt.event,
+            scope,
+            prompt.timing,
+          ),
+        );
+    }
+  }
+
+  protected async submitEvent(payload: ICalendarEventForm): Promise<void> {
+    const editor = this.editor();
+    if (editor?.event && editor.scope) {
+      const { event, scope } = editor;
+      await this.saveCalendarChange(() =>
+        this.calendarApiService.updateEvent(event, scope, payload),
+      );
+      return;
+    }
+    const patient = this.patient();
+    const event = patient ? { ...payload, patientIds: [patient.id] } : payload;
+    await this.saveCalendarChange(() =>
+      this.calendarApiService.createEvent(event),
+    );
+  }
+
+  protected async respondToEvent(
+    event: ICalendarOccurrence,
+    status: Exclude<TCalendarResponse, 'pending'>,
+  ): Promise<void> {
+    await this.saveCalendarChange(() =>
+      this.calendarApiService.updateGuestResponse(event, status),
+    );
+  }
+
+  protected reloadEvents(): void {
+    this.calendar()?.getApi().refetchEvents();
+  }
+
+  private createCalendarOptions(): CalendarOptions {
+    return {
+      ...calendarOptions,
+      initialView: this.compactToolbar() ? 'timeGridDay' : 'timeGridWeek',
+      events: (range: EventSourceFuncInfo) => this.getEvents(range),
+      selectAllow: () => this.canCreateEvent(),
+      eventAllow: () => !this.saving(),
+      select: (info) => this.selectRange(info),
+      dateClick: (info) => this.selectDate(info.date, info.allDay),
+      eventClick: (info) => this.selectEvent(info),
+      eventDrop: (info) => void this.moveEvent(info),
+      eventResize: (info) => void this.moveEvent(info),
+    };
+  }
+
+  private getCompactViewButtons(): CalendarOptions['buttons'] {
+    return Object.fromEntries(
+      Object.entries(compactCalendarViewButtons).map(
+        ([view, { text, label }]) => [
+          view,
+          { text, hint: this.languageService.translate(label) },
+        ],
+      ),
+    );
+  }
+
+  private async getEvents({
+    start,
+    end,
+  }: EventSourceFuncInfo): Promise<EventInput[]> {
+    const requestId = ++this.eventsRequestId;
+    this.eventsLoadFailed.set(false);
+    try {
+      const events = await this.calendarApiService.getOccurrences(
+        start,
+        end,
+        this.patient()?.id,
+      );
+      return events.map((event) => this.getEventInput(event));
+    } catch {
+      if (requestId === this.eventsRequestId) this.eventsLoadFailed.set(true);
+      return [];
+    }
+  }
+
+  private getEventInput(event: ICalendarOccurrence): EventInput {
+    const treatment =
+      event.eventType === ECalendarEventType.therapy ? event.treatment : null;
+    const color = treatment
+      ? TREATMENT_COLORS[treatment]
+      : 'var(--fc-pulse-event)';
+    const contrastColor = treatment
+      ? TREATMENT_CONTRAST_COLORS[treatment]
+      : 'var(--fc-pulse-event-contrast)';
+    const pending = !this.patient() && event.response === 'pending';
+
+    return {
+      id: event.id + ':' + event.index,
+      title: event.title,
+      start: event.allDay ? getCalendarDay(event.start) : event.start,
+      end: event.allDay ? getCalendarDay(event.end) : event.end,
+      allDay: event.allDay,
+      editable: event.editable,
+      color: pending
+        ? `color-mix(in srgb, ${color} 45%, var(--fc-pulse-background))`
+        : color,
+      contrastColor: pending ? 'var(--fc-pulse-foreground)' : contrastColor,
+      className: pending ? 'calendar-event-action-required' : '',
+      extendedProps: { occurrence: event, actionRequired: pending },
+    };
+  }
+
+  private selectRange(info: DateSelectInfo): void {
+    if (this.editor() || !this.canCreateEvent()) return;
+    this.openEditor(
+      getCalendarSelectionTiming(info.start, info.allDay, info.end),
+    );
+  }
+
+  private selectDate(date: Date, allDay: boolean): void {
+    if (this.editor() || !this.canCreateEvent()) return;
+    this.openEditor(getCalendarSelectionTiming(date, allDay));
+  }
+
+  private selectEvent({ event }: EventClickInfo): void {
+    if (this.saving()) return;
+    this.actionError.set(null);
+    this.selectedEvent.set(this.getOccurrence(event));
+  }
+
+  private async moveEvent({
+    event,
+    oldEvent,
+    revert,
+  }: EventChangeInfo): Promise<void> {
+    const occurrence = this.getOccurrence(oldEvent);
+    const start = event.start?.toISOString();
+    const end = event.end?.toISOString();
+    const allDay = event.allDay;
+    revert();
+    if (!start || !end || this.saving()) return;
+
+    const timing = { start, end, allDay };
+    if (this.isRecurring(occurrence)) {
+      this.actionError.set(null);
+      this.scopePrompt.set({ event: occurrence, timing, action: 'move' });
+      return;
+    }
+    await this.saveCalendarChange(
+      () => this.calendarApiService.updateTiming(occurrence, 'series', timing),
+      true,
+    );
+  }
+
+  private getOccurrence(event: EventApi): ICalendarOccurrence {
+    return event.extendedProps['occurrence'] as ICalendarOccurrence;
+  }
+
+  private async openScopedEditor(
+    event: ICalendarOccurrence,
+    scope: TCalendarScope,
+  ): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.actionError.set(null);
+    try {
+      const source =
+        scope === 'series'
+          ? await this.calendarApiService.getSeries(event)
+          : event;
+      this.closeScope();
+      this.openEditor(source, source, scope);
+    } catch {
+      this.actionError.set('calendar.eventLoadFailed');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private openEditor(
+    { start, end, allDay }: ICalendarTiming,
+    event?: ICalendarOccurrence,
+    scope?: TCalendarScope,
+  ): void {
+    const patients = event?.patients ?? [];
+    const guests = event?.guests.map(({ person }) => person) ?? [];
+    this.actionError.set(null);
+    this.editor.set({
+      event,
+      scope,
+      selectedPeople: { patients, guests },
+      initial: {
+        start,
+        end,
+        allDay,
+        title: event?.title ?? '',
+        description: event?.description ?? '',
+        eventType:
+          event?.eventType ??
+          (this.patient()
+            ? ECalendarEventType.therapy
+            : ECalendarEventType.meeting),
+        treatment: event?.treatment ?? null,
+        repeat: scope === 'occurrence' ? 'none' : (event?.repeat ?? 'none'),
+        patientIds: patients.map(({ id }) => id),
+        guestIds: guests.map(({ id }) => id),
+      },
+    });
+    this.directory.set(emptyDirectory);
+    void this.loadDirectory();
+  }
+
+  private async saveCalendarChange(
+    change: () => Promise<void>,
+    showPageError = false,
+  ): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.actionError.set(null);
+    this.pageError.set(null);
+    try {
+      await change();
+      this.closeDialogs();
+      this.reloadEvents();
+    } catch {
+      const error = showPageError ? this.pageError : this.actionError;
+      error.set('calendar.saveFailed');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+}

@@ -14,6 +14,13 @@ export const TREATMENT_COLORS = {
   [ETreatment.tuttoraggio]: '#d97706',
 } as const satisfies Record<ETreatment, string>;
 
+export const TREATMENT_CONTRAST_COLORS = {
+  [ETreatment.logo]: '#fff',
+  [ETreatment.tnpm]: '#000',
+  [ETreatment.psycotherapia]: '#000',
+  [ETreatment.tuttoraggio]: '#000',
+} as const satisfies Record<ETreatment, string>;
+
 export const TREATMENT_OPTIONS = Object.values(ETreatment).map((value) => ({
   label: TREATMENT_LABELS[value],
   color: TREATMENT_COLORS[value],

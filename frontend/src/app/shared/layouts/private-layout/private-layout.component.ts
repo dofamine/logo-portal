@@ -16,8 +16,7 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 import { MainNavComponent } from '../../components/main-nav/main-nav.component';
-
-const mobileNavigationQuery = '(width < 1024px)';
+import { MOBILE_WORKSPACE_QUERY } from '../../constants/workspace-breakpoints';
 
 @Component({
   selector: 'app-private-layout',
@@ -92,7 +91,7 @@ export class PrivateLayoutComponent {
 
   private watchNavigationBreakpoint(): void {
     this.breakpointObserver
-      .observe(mobileNavigationQuery)
+      .observe(MOBILE_WORKSPACE_QUERY)
       .pipe(takeUntilDestroyed())
       .subscribe(({ matches }) => {
         this.closeNavigation(false);
