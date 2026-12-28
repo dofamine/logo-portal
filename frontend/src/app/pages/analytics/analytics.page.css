@@ -1,0 +1,14 @@
+:host {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+    padding: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+h1 {
+    margin: 0;
+}
+
+.history-placeholder {
+    min-block-size: 6rem;
+}

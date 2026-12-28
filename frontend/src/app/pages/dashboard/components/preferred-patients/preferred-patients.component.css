@@ -24,8 +24,6 @@ h2 .pi {
 }
 
 .preferred-patient-list {
-    max-block-size: 21.6rem;
-    overflow: auto;
     margin: 0;
     padding: 0;
     list-style: none;

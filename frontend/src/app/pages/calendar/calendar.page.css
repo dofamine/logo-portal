@@ -13,6 +13,20 @@
     padding: 0;
 }
 
+:host(.upcoming-calendar) {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+}
+
+:host(.upcoming-calendar) .calendar-grid {
+    min-height: 0;
+}
+
+:host(.upcoming-calendar) .calendar-grid full-calendar {
+    height: auto;
+}
+
 .calendar-grid {
     flex: 1;
     min-height: min(28rem, 75vh);

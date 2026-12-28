@@ -1,0 +1,9 @@
+<h1>{{ 'ui.analytics' | transloco }}</h1>
+<app-active-patient-summary />
+@for (kind of patientYearCharts; track kind) {
+  @defer (on viewport) {
+    <app-patient-year-chart [kind]="kind" />
+  } @placeholder {
+    <div class="history-placeholder"></div>
+  }
+}

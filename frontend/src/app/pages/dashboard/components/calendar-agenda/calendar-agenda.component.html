@@ -1,0 +1,7 @@
+<section aria-labelledby="dashboard-calendar-title" class="calendar-agenda">
+  <header>
+    <h2 id="dashboard-calendar-title">{{ 'calendar.upcomingEvents' | transloco }}</h2>
+    <a routerLink="/calendar">{{ 'calendar.openCalendar' | transloco }}</a>
+  </header>
+  <app-calendar-page [upcomingList]="true" />
+</section>

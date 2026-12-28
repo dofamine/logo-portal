@@ -1,0 +1,27 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.calendar-agenda {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(0.875rem, 3vw, 1.25rem);
+    border: 1px solid var(--portal-border);
+    border-radius: 1rem;
+    background: var(--portal-surface);
+}
+
+header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.375rem;
+}
+

@@ -1,13 +1,11 @@
 import { Component } from '@angular/core';
 import { TaskSummaryComponent } from './components/task-summary/task-summary.component';
 import { PreferredPatientsComponent } from './components/preferred-patients/preferred-patients.component';
-import { ActivePatientSummaryComponent } from './components/active-patient-summary/active-patient-summary.component';
-import { PatientYearChartComponent } from './components/patient-year-chart/patient-year-chart.component';
+import { CalendarAgendaComponent } from './components/calendar-agenda/calendar-agenda.component';
 
 @Component({
   imports: [
-    ActivePatientSummaryComponent,
-    PatientYearChartComponent,
+    CalendarAgendaComponent,
     TaskSummaryComponent,
     PreferredPatientsComponent,
   ],
@@ -18,13 +16,8 @@ import { PatientYearChartComponent } from './components/patient-year-chart/patie
       <app-preferred-patients />
     </div>
     <div class="dashboard-column">
-      <app-active-patient-summary />
-      @for (kind of patientYearCharts; track kind) {
-        @defer (on viewport) {
-          <app-patient-year-chart [kind]="kind" />
-        } @placeholder {
-          <div class="history-placeholder"></div>
-        }
+      @defer (on immediate) {
+        <app-calendar-agenda />
       }
     </div>
   `,
@@ -48,17 +41,6 @@ import { PatientYearChartComponent } from './components/patient-year-chart/patie
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       }
     }
-
-    .history-placeholder {
-      min-block-size: 6rem;
-    }
   `,
 })
-export class DashboardPage {
-  // Chart order in the statistics column.
-  protected readonly patientYearCharts = [
-    'active',
-    'created',
-    'deactivated',
-  ] as const;
-}
+export class DashboardPage {}

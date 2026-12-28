@@ -35,6 +35,7 @@ import {
   calendarOptions,
   compactCalendarViewButtons,
   compactCalendarViews,
+  upcomingCalendarOptions,
 } from './calendar.config';
 import {
   getCalendarDay,
@@ -81,13 +82,17 @@ const emptyDirectory: ICalendarOptions = { patients: [], guests: [] };
   providers: [CalendarApiService, UnsavedChangesService],
   templateUrl: './calendar.page.html',
   styleUrl: './calendar.page.css',
-  host: { '[class.patient-calendar]': 'patient() !== null' },
+  host: {
+    '[class.patient-calendar]': 'patient() !== null',
+    '[class.upcoming-calendar]': 'upcomingList()',
+  },
 })
 export class CalendarPage {
   // Calendar and event loading.
   readonly patient = input<
     (ICalendarPerson & { status: EPatientStatus }) | null
   >(null);
+  readonly upcomingList = input(false);
   protected readonly compactToolbar: Signal<boolean>;
   protected readonly eventsLoadFailed = signal(false);
   protected readonly pageError = signal<string | null>(null);
@@ -103,14 +108,9 @@ export class CalendarPage {
   protected readonly directory = signal(emptyDirectory);
   protected readonly loadingDirectory = signal(false);
   protected readonly directoryLoadFailed = signal(false);
+  protected readonly options = computed(() => this.getCalendarOptions());
   private readonly calendar = viewChild(FullCalendarComponent);
   private readonly baseOptions: CalendarOptions;
-  protected readonly options = computed<CalendarOptions>(() => ({
-    ...this.baseOptions,
-    locale: this.languageService.language(),
-    buttons: this.compactToolbar() ? this.getCompactViewButtons() : {},
-    views: this.compactToolbar() ? compactCalendarViews : {},
-  }));
   private eventsRequestId = 0;
   // Event dialogs and participant directory.
   private readonly eventForm = viewChild(CalendarEventFormComponent);
@@ -256,6 +256,28 @@ export class CalendarPage {
     };
   }
 
+  private getCalendarOptions(): CalendarOptions {
+    const options = {
+      ...this.baseOptions,
+      locale: this.languageService.language(),
+    };
+    if (this.upcomingList()) {
+      return {
+        ...options,
+        ...upcomingCalendarOptions,
+        noEventsText: this.languageService.translate(
+          'calendar.noUpcomingEvents',
+        ),
+      };
+    }
+
+    return {
+      ...options,
+      buttons: this.compactToolbar() ? this.getCompactViewButtons() : {},
+      views: this.compactToolbar() ? compactCalendarViews : {},
+    };
+  }
+
   private getCompactViewButtons(): CalendarOptions['buttons'] {
     return Object.fromEntries(
       Object.entries(compactCalendarViewButtons).map(
@@ -279,7 +301,11 @@ export class CalendarPage {
         end,
         this.patient()?.id,
       );
-      return events.map((event) => this.getEventInput(event));
+      const now = Date.now();
+      const visibleEvents = this.upcomingList()
+        ? events.filter((event) => Date.parse(event.end) > now)
+        : events;
+      return visibleEvents.map((event) => this.getEventInput(event));
     } catch {
       if (requestId === this.eventsRequestId) this.eventsLoadFailed.set(true);
       return [];

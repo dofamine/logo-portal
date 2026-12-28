@@ -33,6 +33,15 @@ export const compactCalendarViews = {
   listWeek: { titleFormat: compactMonthTitle },
 } satisfies NonNullable<CalendarOptions['views']>;
 
+export const upcomingCalendarOptions: CalendarOptions = {
+  initialView: 'listWeek',
+  views: { listWeek: { duration: { days: 7 }, dateAlignment: 'day' } },
+  headerToolbar: false,
+  height: 'auto',
+  selectable: false,
+  editable: false,
+};
+
 export const calendarOptions: CalendarOptions = {
   plugins: [
     pulsePlugin,

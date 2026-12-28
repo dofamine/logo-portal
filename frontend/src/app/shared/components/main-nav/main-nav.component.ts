@@ -13,6 +13,12 @@ import { UserService } from '../../../core/services/user.service';
 
 const workspaceLinks = [
   { path: '/', label: 'ui.dashboard', icon: 'pi-home', adminOnly: false },
+  {
+    path: '/analytics',
+    label: 'ui.analytics',
+    icon: 'pi-chart-bar',
+    adminOnly: false,
+  },
   { path: '/users', label: 'ui.users', icon: 'pi-users', adminOnly: true },
   {
     path: '/patients',

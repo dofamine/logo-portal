@@ -66,6 +66,13 @@ export const privateRoutes: Routes = [
           ),
       },
       {
+        path: 'analytics',
+        loadChildren: () =>
+          import('../pages/analytics/analytics.routes').then(
+            (m) => m.analyticsRoutes,
+          ),
+      },
+      {
         path: 'documents',
         loadChildren: () =>
           import('../pages/documents/documents.routes').then(
