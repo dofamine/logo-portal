@@ -54,7 +54,14 @@
       <dd>
         <ul>
           @for (guest of item.guests; track guest.person.id) {
-            <li>{{ personName(guest.person) }} <span>· {{ ('calendar.' + guest.status) | transloco }}</span></li>
+            @let status = guestStatusDisplay[guest.status];
+            <li>
+              {{ personName(guest.person) }}
+              <span class="guest-status">
+                <i [class]="status.icon" aria-hidden="true" class="pi"></i>
+                {{ status.label | transloco }}
+              </span>
+            </li>
           }
         </ul>
       </dd>

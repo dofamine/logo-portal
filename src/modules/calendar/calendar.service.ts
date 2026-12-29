@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
   type ECalendarEventType,
@@ -65,6 +66,7 @@ export interface ICalendarOccurrence {
   patients: TCalendarPerson[];
   guests: { person: TCalendarPerson; status: ECalendarResponse }[];
   editable: boolean;
+  isOrganizer: boolean;
   response: ECalendarResponse | null;
 }
 
@@ -151,24 +153,48 @@ export class CalendarService {
     payload: CalendarResponseDto,
   ): Promise<void> {
     await this.prismaService.$transaction(async (prisma) => {
+      const guestKey = { eventId: id, userId };
       const invitation = await prisma.calendarEventGuest.findUnique({
-        where: { eventId_userId: { eventId: id, userId } },
+        where: { eventId_userId: guestKey },
         select: { event: { select: { seriesId: true } } },
       });
       if (!invitation) throw new NotFoundException('Invitation not found');
+
       const seriesId = invitation.event.seriesId;
       await prisma.$queryRaw`SELECT id FROM calendar_events WHERE id = ${seriesId ?? id} FOR UPDATE`;
-      const result = await prisma.calendarEventGuest.updateMany({
-        where: { eventId: id, userId, event: { cancelled: false } },
-        data: { status: payload.status },
-      });
-      if (!result.count) throw new NotFoundException('Invitation not found');
-      if (!seriesId) {
-        await prisma.calendarEventGuest.updateMany({
-          where: { userId, event: { seriesId: id, cancelled: false } },
-          data: { status: payload.status },
-        });
-      }
+      await this.setGuestResponse(prisma, guestKey, seriesId, payload.status);
+    });
+  }
+
+  private async setGuestResponse(
+    prisma: Prisma.TransactionClient,
+    guestKey: { eventId: string; userId: string },
+    seriesId: string | null,
+    status: CalendarResponseDto['status'],
+  ): Promise<void> {
+    const guest = await prisma.calendarEventGuest.findFirst({
+      where: { ...guestKey, event: { cancelled: false } },
+      select: { status: true },
+    });
+    if (!guest) throw new NotFoundException('Invitation not found');
+    if (guest.status === status) return;
+
+    await prisma.calendarEventGuest.update({
+      where: { eventId_userId: guestKey },
+      data: {
+        status,
+        acceptedAt: status === ECalendarResponse.confirmed ? new Date() : null,
+      },
+    });
+    if (seriesId) return;
+
+    await prisma.calendarEventGuest.updateMany({
+      where: {
+        userId: guestKey.userId,
+        followsSeries: true,
+        event: { seriesId: guestKey.eventId, cancelled: false },
+      },
+      data: { status, acceptedAt: null },
     });
   }
 
@@ -183,7 +209,7 @@ export class CalendarService {
       calendarUserId,
       patientId,
     );
-    const interactive = calendarUserId === viewerId;
+    const showGuestResponse = calendarUserId === viewerId;
     return events.flatMap(({ event, dates }): TCalendarItem[] => {
       if (!this.canViewEventDetails(event, viewerId)) {
         return dates.map(({ start, end, allDay }) => ({
@@ -194,7 +220,11 @@ export class CalendarService {
         }));
       }
 
-      const details = this.getOccurrenceDetails(event, viewerId, interactive);
+      const details = this.getOccurrenceDetails(
+        event,
+        viewerId,
+        showGuestResponse,
+      );
       return dates.map((timing) => ({ ...details, ...timing }));
     });
   }
@@ -254,8 +284,9 @@ export class CalendarService {
   private getOccurrenceDetails(
     event: TCalendarEventWithPeople,
     userId: string,
-    interactive = true,
+    showGuestResponse = true,
   ): Omit<ICalendarOccurrence, keyof TOccurrenceDates> {
+    const isOrganizer = event.organizerId === userId;
     return {
       id: event.id,
       seriesId: event.seriesId,
@@ -273,8 +304,9 @@ export class CalendarService {
         person: getCalendarUser(user),
         status,
       })),
-      editable: interactive && event.organizerId === userId,
-      response: interactive
+      editable: isOrganizer,
+      isOrganizer,
+      response: showGuestResponse
         ? (event.guests.find(({ user }) => user.id === userId)?.status ?? null)
         : null,
     };

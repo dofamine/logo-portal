@@ -91,6 +91,42 @@ describe('viewing another user’s calendar', () => {
     ]);
   });
 
+  it.each([false, true])(
+    'lets the organizer edit an event on a guest calendar (private: %s)',
+    async (isPrivate) => {
+      const organizer = {
+        id: viewerId,
+        name: 'Test',
+        surname: 'Viewer',
+        email: 'viewer@example.test',
+      };
+      prismaService.calendarEvent.findMany.mockResolvedValue([
+        {
+          ...event,
+          isPrivate,
+          organizer,
+          organizerId: viewerId,
+          guests: [
+            {
+              user: { ...colleague, email: 'colleague@example.test' },
+              status: ECalendarResponse.confirmed,
+            },
+          ],
+        },
+      ]);
+
+      await expect(
+        calendarService.getUserOccurrences(query, colleague.id, viewerId),
+      ).resolves.toEqual([
+        expect.objectContaining({
+          id: event.id,
+          isOrganizer: true,
+          editable: true,
+        }),
+      ]);
+    },
+  );
+
   it('returns only timing for a private event on another user’s calendar or a patient calendar', async () => {
     prismaService.calendarEvent.findMany.mockResolvedValue([
       { ...event, isPrivate: true },

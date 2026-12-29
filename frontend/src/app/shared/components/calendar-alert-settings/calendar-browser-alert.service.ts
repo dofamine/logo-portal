@@ -25,11 +25,19 @@ import {
 
 interface ICalendarAlert {
   id: string;
-  type: 'invitation' | 'reminder';
+  type: 'invitation' | 'reminder' | 'acceptance' | 'update';
+  guestName?: string;
   title: string;
   start: string | null;
   allDay: boolean;
 }
+
+const alertTranslations = {
+  invitation: 'calendar.newInvitationAlert',
+  reminder: 'calendar.eventReminderAlert',
+  acceptance: 'calendar.eventAcceptedAlert',
+  update: 'calendar.eventUpdatedAlert',
+} satisfies Record<ICalendarAlert['type'], string>;
 
 const checkIntervalMs = 20_000;
 const seenAlertLifetimeMs = 2 * 24 * 60 * 60_000;
@@ -105,7 +113,7 @@ export class CalendarBrowserAlertService {
       const type = freshAlerts.some((alert) => alert.type === 'reminder')
         ? 'reminder'
         : 'invitation';
-      this.calendarAlertSoundService.playChime(type);
+      this.calendarAlertSoundService.playChime(type, canPlaySound);
     }
   }
 
@@ -130,15 +138,11 @@ export class CalendarBrowserAlertService {
   }
 
   private showAlert(alert: ICalendarAlert): void {
-    const translationKey =
-      alert.type === 'invitation'
-        ? 'calendar.newInvitationAlert'
-        : 'calendar.eventReminderAlert';
     const date = alert.start ? this.formatStart(alert.start, alert.allDay) : '';
     this.messageService.add({
-      severity: 'info',
-      summary: this.languageService.translate(translationKey),
-      detail: [alert.title, date].filter(Boolean).join(' · '),
+      severity: alert.type === 'acceptance' ? 'success' : 'info',
+      summary: this.languageService.translate(alertTranslations[alert.type]),
+      detail: [alert.guestName, alert.title, date].filter(Boolean).join(' · '),
       life: 9_000,
     });
   }

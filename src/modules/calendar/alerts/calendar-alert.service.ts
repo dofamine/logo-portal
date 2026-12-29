@@ -8,6 +8,8 @@ import {
 } from '../../../generated/prisma/enums.js';
 import { CALENDAR_DAY_MS } from '../calendar.constants.js';
 import {
+  calendarUserFields,
+  getCalendarUser,
   getEventTiming,
   getOccurrenceIndexes,
   getPersonalEventAccess,
@@ -56,9 +58,16 @@ type TInvitationRow = Prisma.CalendarEventGuestGetPayload<{
   select: typeof invitationSelect;
 }>;
 
+const acceptanceSelect = {
+  acceptedAt: true,
+  user: { select: calendarUserFields },
+  event: { select: invitationSelect.event.select },
+} satisfies Prisma.CalendarEventGuestSelect;
+
 export interface ICalendarAlert {
   id: string;
-  type: 'invitation' | 'reminder';
+  type: 'invitation' | 'reminder' | 'acceptance' | 'update';
+  guestName?: string;
   title: string;
   start: Date | null;
   allDay: boolean;
@@ -70,11 +79,13 @@ export class CalendarAlertService {
 
   async getAlerts(userId: string): Promise<ICalendarAlert[]> {
     const now = Date.now();
-    const [invitations, reminders] = await Promise.all([
+    const [invitations, reminders, acceptances, updates] = await Promise.all([
       this.getInvitations(userId, now),
       this.getReminders(userId, now),
+      this.getAcceptances(userId, now),
+      this.getUpdates(userId, now),
     ]);
-    return [...invitations, ...reminders];
+    return [...invitations, ...reminders, ...acceptances, ...updates];
   }
 
   private async getInvitations(
@@ -85,6 +96,7 @@ export class CalendarAlertService {
       where: {
         userId,
         status: ECalendarResponse.pending,
+        followsSeries: false,
         invitedAt: { gte: new Date(now - CALENDAR_DAY_MS) },
         event: {
           cancelled: false,
@@ -102,23 +114,80 @@ export class CalendarAlertService {
   }
 
   private getInvitationAlerts(rows: TInvitationRow[]): ICalendarAlert[] {
-    const alerts = new Map<string, ICalendarAlert>();
-    for (const { invitedAt, event } of rows) {
-      if (!invitedAt) continue;
+    return rows.flatMap(({ invitedAt, event }) => {
+      if (!invitedAt) return [];
 
-      const id = `invitation:${event.seriesId ?? event.id}:${invitedAt.toISOString()}`;
-      // Exceptions inherit the invitation timestamp. Prefer the series details.
-      if (event.seriesId && alerts.has(id)) continue;
-      alerts.set(id, {
-        id,
-        type: 'invitation',
-        title: event.title,
-        start: event.repeat === ECalendarRepeat.none ? event.startAt : null,
-        allDay: event.allDay,
-      });
-    }
+      return [
+        {
+          id: `invitation:${event.id}:${invitedAt.toISOString()}`,
+          type: 'invitation',
+          title: event.title,
+          start: event.repeat === ECalendarRepeat.none ? event.startAt : null,
+          allDay: event.allDay,
+        },
+      ];
+    });
+  }
 
-    return [...alerts.values()];
+  private async getUpdates(
+    userId: string,
+    now: number,
+  ): Promise<ICalendarAlert[]> {
+    const guests = await this.prismaService.calendarEventGuest.findMany({
+      where: {
+        userId,
+        status: { not: ECalendarResponse.declined },
+        eventUpdatedAt: { gte: new Date(now - CALENDAR_DAY_MS) },
+        event: { cancelled: false },
+      },
+      orderBy: [{ eventUpdatedAt: 'desc' }, { eventId: 'asc' }],
+      select: { eventUpdatedAt: true, event: invitationSelect.event },
+    });
+
+    return guests.flatMap(({ eventUpdatedAt, event }) =>
+      eventUpdatedAt
+        ? [
+            {
+              id: `update:${event.id}:${eventUpdatedAt.toISOString()}`,
+              type: 'update',
+              title: event.title,
+              start:
+                event.repeat === ECalendarRepeat.none ? event.startAt : null,
+              allDay: event.allDay,
+            },
+          ]
+        : [],
+    );
+  }
+
+  private async getAcceptances(
+    userId: string,
+    now: number,
+  ): Promise<ICalendarAlert[]> {
+    const guests = await this.prismaService.calendarEventGuest.findMany({
+      where: {
+        status: ECalendarResponse.confirmed,
+        acceptedAt: { gte: new Date(now - CALENDAR_DAY_MS) },
+        event: { organizerId: userId, cancelled: false },
+      },
+      orderBy: [{ acceptedAt: 'desc' }, { eventId: 'asc' }, { userId: 'asc' }],
+      select: acceptanceSelect,
+    });
+
+    return guests.flatMap(({ acceptedAt, event, user }) => {
+      if (!acceptedAt) return [];
+      const guest = getCalendarUser(user);
+      return [
+        {
+          id: `acceptance:${event.id}:${user.id}:${acceptedAt.toISOString()}`,
+          type: 'acceptance',
+          title: event.title,
+          guestName: [guest.name, guest.surname].filter(Boolean).join(' '),
+          start: event.repeat === ECalendarRepeat.none ? event.startAt : null,
+          allDay: event.allDay,
+        },
+      ];
+    });
   }
 
   private async getReminders(

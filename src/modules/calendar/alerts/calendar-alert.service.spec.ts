@@ -49,6 +49,7 @@ describe('CalendarAlertService', () => {
         where: expect.objectContaining({
           userId,
           status: 'pending',
+          followsSeries: false,
           invitedAt: { gte: new Date(now.getTime() - day) },
           event: expect.objectContaining({ cancelled: false }),
         }),
@@ -72,19 +73,10 @@ describe('CalendarAlertService', () => {
     );
   });
 
-  it('uses the series details for invitations also inherited by an exception', async () => {
+  it('uses one invitation for a series and excludes occurrences that follow that series', async () => {
     const event = createReminderEvent(new Date('2027-01-06T09:00:00Z'));
     const series = { ...event, repeat: ECalendarRepeat.weekly };
-    const exception = {
-      ...event,
-      id: 'exception-1',
-      title: 'Moved entry',
-      seriesId: series.id,
-    };
-    findInvitations.mockResolvedValue([
-      { invitedAt: now, event: exception },
-      { invitedAt: now, event: series },
-    ]);
+    findInvitations.mockResolvedValue([{ invitedAt: now, event: series }]);
 
     await expect(calendarAlertService.getAlerts(userId)).resolves.toEqual([
       {
@@ -95,6 +87,11 @@ describe('CalendarAlertService', () => {
         allDay: false,
       },
     ]);
+    expect(findInvitations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ followsSeries: false }),
+      }),
+    );
   });
 
   it('retains the specific start when a guest is invited to only one occurrence', async () => {
@@ -109,6 +106,71 @@ describe('CalendarAlertService', () => {
     await expect(calendarAlertService.getAlerts(userId)).resolves.toEqual([
       expect.objectContaining({ type: 'invitation', start }),
     ]);
+  });
+
+  it('returns a recent acceptance addressed to the event organizer', async () => {
+    const start = new Date('2027-01-06T09:00:00Z');
+    const event = createReminderEvent(start);
+    findInvitations.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      {
+        acceptedAt: now,
+        user: {
+          id: 'guest-1',
+          name: 'Test',
+          surname: 'Guest',
+          email: 'guest@example.test',
+        },
+        event,
+      },
+    ]);
+
+    await expect(calendarAlertService.getAlerts(userId)).resolves.toEqual([
+      {
+        id: `acceptance:${event.id}:guest-1:${now.toISOString()}`,
+        type: 'acceptance',
+        title: event.title,
+        guestName: 'Test Guest',
+        start,
+        allDay: false,
+      },
+    ]);
+    expect(findInvitations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          status: 'confirmed',
+          acceptedAt: { gte: new Date(now.getTime() - day) },
+          event: { organizerId: userId, cancelled: false },
+        },
+      }),
+    );
+  });
+
+  it('delivers an update to a guest who has not declined the event', async () => {
+    const event = createReminderEvent(new Date('2027-01-06T09:00:00Z'));
+    findInvitations
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ eventUpdatedAt: now, event }]);
+
+    await expect(calendarAlertService.getAlerts(userId)).resolves.toEqual([
+      {
+        id: `update:${event.id}:${now.toISOString()}`,
+        type: 'update',
+        title: event.title,
+        start: event.startAt,
+        allDay: false,
+      },
+    ]);
+    expect(findInvitations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          userId,
+          status: { not: 'declined' },
+          eventUpdatedAt: { gte: new Date(now.getTime() - day) },
+          event: { cancelled: false },
+        },
+      }),
+    );
   });
 
   it.each([

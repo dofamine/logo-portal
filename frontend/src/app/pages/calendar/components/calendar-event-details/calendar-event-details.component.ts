@@ -8,6 +8,7 @@ import { TREATMENT_LABELS } from '../../../../shared/constants/patient-treatment
 import { getCalendarDay, getCalendarLastDay } from '../../calendar-time';
 import { calendarDatePipeTimeZone } from '../../calendar.constants';
 import {
+  calendarGuestStatusDisplay,
   getCalendarPersonName,
   type ICalendarOccurrence,
   type TCalendarResponse,
@@ -38,6 +39,7 @@ export class CalendarEventDetailsComponent {
     return !allDay || getCalendarDay(start) !== getCalendarDay(this.end());
   });
   protected readonly timeZone = calendarDatePipeTimeZone;
+  protected readonly guestStatusDisplay = calendarGuestStatusDisplay;
   protected readonly treatmentLabels = TREATMENT_LABELS;
   protected readonly personName = getCalendarPersonName;
 

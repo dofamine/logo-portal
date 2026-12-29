@@ -51,6 +51,7 @@ import {
   getCalendarTimeRangeLabel,
 } from './calendar-time';
 import {
+  getCalendarGuestStatuses,
   getCalendarPersonName,
   type ICalendarBusyBlock,
   type ICalendarEventForm,
@@ -248,6 +249,8 @@ export class CalendarPage implements OnInit {
   }
 
   protected editEvent(event: ICalendarOccurrence): void {
+    if (!event.editable) return;
+
     this.actionError.set(null);
     if (this.isRecurring(event)) {
       this.scopePrompt.set({ action: 'edit', event });
@@ -257,6 +260,8 @@ export class CalendarPage implements OnInit {
   }
 
   protected deleteEvent(event: ICalendarOccurrence): void {
+    if (!event.editable) return;
+
     this.actionError.set(null);
     this.scopePrompt.set({ action: 'delete', event });
   }
@@ -321,7 +326,8 @@ export class CalendarPage implements OnInit {
       initialView: this.compactToolbar() ? 'timeGridDay' : 'timeGridWeek',
       events: (range: EventSourceFuncInfo) => this.getEvents(range),
       selectAllow: () => this.canCreateEvent(),
-      eventAllow: () => !this.selectedCalendarUserId() && !this.saving(),
+      eventAllow: (_, event) =>
+        !this.saving() && !!(event && this.getOccurrence(event)?.editable),
       select: (info) => this.selectRange(info),
       dateClick: (info) => this.selectDate(info.date, info.allDay),
       eventClick: (info) => this.selectEvent(info),
@@ -432,7 +438,11 @@ export class CalendarPage implements OnInit {
         : color,
       contrastColor: pending ? 'var(--fc-pulse-foreground)' : contrastColor,
       className: pending ? 'calendar-event-action-required' : '',
-      extendedProps: { occurrence: event, actionRequired: pending },
+      extendedProps: {
+        occurrence: event,
+        actionRequired: pending,
+        guestStatuses: getCalendarGuestStatuses(event),
+      },
     };
   }
 
@@ -485,15 +495,7 @@ export class CalendarPage implements OnInit {
     const end = event.end?.toISOString();
     const allDay = event.allDay;
     revert();
-    if (
-      !occurrence ||
-      !start ||
-      !end ||
-      this.saving() ||
-      this.selectedCalendarUserId()
-    ) {
-      return;
-    }
+    if (!occurrence?.editable || !start || !end || this.saving()) return;
 
     const timing = { start, end, allDay };
     if (this.isRecurring(occurrence)) {

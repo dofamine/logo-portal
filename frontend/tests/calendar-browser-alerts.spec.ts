@@ -10,7 +10,7 @@ import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LanguageService } from '../src/app/core/i18n/language.service';
 import { CalendarRefreshService } from '../src/app/core/services/calendar-refresh.service';
-import type { CalendarAlertSoundService } from '../src/app/shared/components/calendar-alert-settings/calendar-alert-sound.service';
+import { CalendarAlertSoundService } from '../src/app/shared/components/calendar-alert-settings/calendar-alert-sound.service';
 import { CalendarBrowserAlertService } from '../src/app/shared/components/calendar-alert-settings/calendar-browser-alert.service';
 
 const invitation = {
@@ -77,7 +77,10 @@ describe('browser calendar alerts', () => {
     expect(get).toHaveBeenCalledExactlyOnceWith('/api/calendar/alerts');
     expect(addBanner).toHaveBeenCalledTimes(2);
     expect(refreshCalendar).toHaveBeenCalledOnce();
-    expect(playChime).toHaveBeenCalledExactlyOnceWith('reminder');
+    expect(playChime).toHaveBeenCalledExactlyOnceWith(
+      'reminder',
+      expect.any(Function),
+    );
 
     vi.advanceTimersByTime(20_000);
     expect(get).toHaveBeenCalledTimes(2);
@@ -85,6 +88,91 @@ describe('browser calendar alerts', () => {
     expect(refreshCalendar).toHaveBeenCalledOnce();
     expect(playChime).toHaveBeenCalledOnce();
   });
+
+  it('shows an acceptance toast with the guest name and plays the existing chime once', () => {
+    get.mockReturnValue(
+      of([
+        {
+          ...invitation,
+          id: 'acceptance-1',
+          type: 'acceptance',
+          guestName: 'Test Guest',
+        },
+      ]),
+    );
+    calendarBrowserAlertService.watchAlerts('user-1', () => true);
+
+    vi.advanceTimersByTime(20_000);
+    expect(addBanner).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'calendar.eventAcceptedAlert',
+        detail: 'Test Guest · Review',
+      }),
+    );
+    expect(refreshCalendar).toHaveBeenCalledOnce();
+    expect(playChime).toHaveBeenCalledExactlyOnceWith(
+      'invitation',
+      expect.any(Function),
+    );
+  });
+
+  it('plays the chime once for an event update', () => {
+    get.mockReturnValue(
+      of([{ ...invitation, id: 'update-1', type: 'update' }]),
+    );
+    calendarBrowserAlertService.watchAlerts('user-1', () => true);
+
+    vi.advanceTimersByTime(20_000);
+    expect(addBanner).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ summary: 'calendar.eventUpdatedAlert' }),
+    );
+    expect(playChime).toHaveBeenCalledExactlyOnceWith(
+      'invitation',
+      expect.any(Function),
+    );
+  });
+
+  it.each([true, false])(
+    'honors sound preference %s when browser audio is unlocked',
+    async (enabled) => {
+      const start = vi.fn();
+      const context = {
+        state: 'running',
+        currentTime: 0,
+        createOscillator: () => ({
+          frequency: { value: 0 },
+          connect: (node: unknown) => node,
+          start,
+          stop: vi.fn(),
+        }),
+        createGain: () => ({
+          gain: {
+            setValueAtTime: vi.fn(),
+            exponentialRampToValueAtTime: vi.fn(),
+          },
+          connect: vi.fn(),
+        }),
+      };
+      vi.stubGlobal(
+        'AudioContext',
+        class {
+          constructor() {
+            return context;
+          }
+        },
+      );
+      const sounds = new CalendarAlertSoundService();
+      let canPlay = true;
+      sounds.playChime('invitation', () => canPlay);
+      expect(start).not.toHaveBeenCalled();
+
+      canPlay = enabled;
+      expect(await sounds.enableSound()).toBe(true);
+      expect(await sounds.enableSound()).toBe(true);
+      expect(start).toHaveBeenCalledTimes(enabled ? 2 : 0);
+    },
+  );
 
   it('still displays alerts and refreshes the calendar when sound is muted', () => {
     get.mockReturnValue(of([invitation]));
@@ -113,7 +201,10 @@ describe('browser calendar alerts', () => {
 
     vi.advanceTimersByTime(20_000);
     expect(addBanner).toHaveBeenCalledOnce();
-    expect(playChime).toHaveBeenCalledExactlyOnceWith('invitation');
+    expect(playChime).toHaveBeenCalledExactlyOnceWith(
+      'invitation',
+      expect.any(Function),
+    );
     injector.destroy();
 
     vi.advanceTimersByTime(40_000);

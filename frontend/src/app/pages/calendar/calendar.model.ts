@@ -45,6 +45,7 @@ export interface ICalendarOccurrence extends ICalendarEventFields {
   patients: ICalendarPerson[];
   guests: { person: ICalendarPerson; status: TCalendarResponse }[];
   editable: boolean;
+  isOrganizer: boolean;
   response: TCalendarResponse | null;
 }
 
@@ -57,6 +58,39 @@ export type TCalendarItem = ICalendarOccurrence | ICalendarBusyBlock;
 export interface ICalendarEventForm extends ICalendarEventFields {
   patientIds: string[];
   guestIds: string[];
+}
+
+export const calendarGuestStatusDisplay = {
+  confirmed: { icon: 'pi-check', label: 'calendar.guestAccepted' },
+  declined: { icon: 'pi-times', label: 'calendar.declined' },
+  pending: { icon: 'pi-clock', label: 'calendar.pending' },
+} satisfies Record<TCalendarResponse, { icon: string; label: string }>;
+
+export interface ICalendarGuestStatus {
+  icon: string;
+  label: string;
+  count: number;
+  showCount: boolean;
+}
+
+export function getCalendarGuestStatuses(
+  event: ICalendarOccurrence,
+): ICalendarGuestStatus[] {
+  if (!event.isOrganizer) return [];
+
+  const counts = { confirmed: 0, declined: 0, pending: 0 };
+  for (const { status } of event.guests) counts[status]++;
+  return (Object.keys(counts) as TCalendarResponse[]).flatMap((status) =>
+    counts[status]
+      ? [
+          {
+            ...calendarGuestStatusDisplay[status],
+            count: counts[status],
+            showCount: event.guests.length > 1,
+          },
+        ]
+      : [],
+  );
 }
 
 export const calendarEventTypeOptions = [

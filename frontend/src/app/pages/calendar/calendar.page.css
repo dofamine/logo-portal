@@ -49,6 +49,56 @@
     white-space: nowrap;
 }
 
+.calendar-event-content,
+.calendar-event-text {
+    display: contents;
+}
+
+.calendar-event-content-with-statuses {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: start;
+    column-gap: 0.3rem;
+    flex: 1;
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.calendar-event-content-with-statuses .calendar-event-text {
+    display: block;
+    overflow: hidden;
+}
+
+.calendar-event-content-with-statuses .calendar-event-text-inline {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+}
+
+.calendar-guest-statuses,
+.calendar-guest-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    white-space: nowrap;
+}
+
+.calendar-guest-statuses {
+    justify-self: end;
+}
+
+.calendar-guest-status {
+    padding: 0 0.2rem;
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: 0.675rem;
+    line-height: 1.2;
+}
+
+.calendar-guest-status .pi {
+    font-size: inherit;
+}
+
 .calendar-action-badge {
     position: absolute;
     right: 0.25rem;

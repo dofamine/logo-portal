@@ -6,9 +6,20 @@
     font-weight: 600;
 }
 
-.event-note, li span {
+.event-note, .guest-status {
     color: var(--portal-muted);
     font-size: 0.875rem;
+}
+
+.guest-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: 0.35rem;
+}
+
+.guest-status .pi {
+    font-size: inherit;
 }
 
 .event-description {

@@ -17,12 +17,17 @@ import type { LanguageService } from '../src/app/core/i18n/language.service';
 import { CalendarRefreshService } from '../src/app/core/services/calendar-refresh.service';
 import type { ThemeService } from '../src/app/core/services/theme.service';
 import type { UnsavedChangesService } from '../src/app/core/services/unsaved-changes.service';
+import {
+  getCalendarGuestStatuses,
+  type ICalendarOccurrence,
+} from '../src/app/pages/calendar/calendar.model';
 import { CalendarPage } from '../src/app/pages/calendar/calendar.page';
 import type { CalendarApiService } from '../src/app/pages/calendar/services/calendar-api.service';
 
 describe('calendar page', () => {
   const refetchEvents = vi.fn();
   const createEvent = vi.fn();
+  const deleteEvent = vi.fn();
   const colleague = { id: 'colleague', name: 'Test', surname: 'Colleague' };
   const patient = {
     id: 'patient-1',
@@ -37,6 +42,7 @@ describe('calendar page', () => {
     vi.useFakeTimers();
     refetchEvents.mockClear();
     createEvent.mockReset().mockResolvedValue(undefined);
+    deleteEvent.mockReset().mockResolvedValue(undefined);
     injector = createEnvironmentInjector(
       [],
       null as unknown as EnvironmentInjector,
@@ -60,6 +66,7 @@ describe('calendar page', () => {
             getCalendarUsers: async () => [colleague],
             getOptions: async () => ({ patients: [], guests: [colleague] }),
             createEvent,
+            deleteEvent,
           } as unknown as CalendarApiService,
           {
             translate: (key: string) =>
@@ -162,6 +169,44 @@ describe('calendar page', () => {
     );
   });
 
+  it('lets the organizer edit and delete an event while viewing a guest calendar', async () => {
+    const page = mountCalendar('personal');
+    page['selectedCalendarUserId'].set(colleague.id);
+    const event: ICalendarOccurrence = {
+      id: 'organizer-event',
+      seriesId: null,
+      index: 0,
+      start: '2027-01-05T08:00:00Z',
+      end: '2027-01-05T09:00:00Z',
+      allDay: false,
+      title: 'Meeting',
+      description: '',
+      isPrivate: false,
+      repeat: 'none',
+      eventType: ECalendarEventType.meeting,
+      treatment: null,
+      place: null,
+      reminderOffsets: [],
+      organizer: { id: 'viewer', name: 'Test', surname: 'Viewer' },
+      guests: [{ person: colleague, status: 'confirmed' }],
+      patients: [],
+      editable: true,
+      isOrganizer: true,
+      response: null,
+    };
+
+    page['editEvent'](event);
+    expect(page['editor']()?.event).toBe(event);
+    page['closeDialogs']();
+
+    page['deleteEvent']({ ...event, editable: false });
+    expect(page['scopePrompt']()).toBeNull();
+
+    page['deleteEvent'](event);
+    await page['applyScope']('series');
+    expect(deleteEvent).toHaveBeenCalledExactlyOnceWith(event, 'series');
+  });
+
   it('renders a Busy block with its time range and without a clickable event', () => {
     const page = mountCalendar('patient');
     const event = page['getEventInput']({
@@ -177,5 +222,21 @@ describe('calendar page', () => {
       extendedProps: { busyTime: expect.stringMatching(/09:00.*10:00/) },
     });
     expect(event.extendedProps).not.toHaveProperty('occurrence');
+  });
+
+  it('shows only nonzero statuses to organizers and omits the count for a single guest', () => {
+    const guest = { person: colleague, status: 'confirmed' } as const;
+    const event = { isOrganizer: true, guests: [guest] } as ICalendarOccurrence;
+    expect(getCalendarGuestStatuses(event)).toEqual([
+      expect.objectContaining({ icon: 'pi-check', count: 1, showCount: false }),
+    ]);
+    const guests = [guest, { ...guest, status: 'pending' as const }, guest];
+    expect(getCalendarGuestStatuses({ ...event, guests })).toEqual([
+      expect.objectContaining({ icon: 'pi-check', count: 2, showCount: true }),
+      expect.objectContaining({ icon: 'pi-clock', count: 1, showCount: true }),
+    ]);
+    expect(
+      getCalendarGuestStatuses({ ...event, isOrganizer: false, guests }),
+    ).toEqual([]);
   });
 });

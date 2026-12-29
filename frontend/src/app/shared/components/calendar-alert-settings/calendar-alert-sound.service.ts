@@ -1,5 +1,12 @@
 import { Injectable, OnDestroy } from '@angular/core';
 
+type TCalendarChime = 'invitation' | 'reminder';
+
+interface IPendingChime {
+  type: TCalendarChime;
+  canPlaySound: () => boolean;
+}
+
 interface IChimeTone {
   frequency: number;
   offset: number;
@@ -21,21 +28,37 @@ const reminderChime: readonly IChimeTone[] = [
 @Injectable()
 export class CalendarAlertSoundService implements OnDestroy {
   private context?: AudioContext;
+  private pendingChime?: IPendingChime;
 
   async enableSound(): Promise<boolean> {
     if (typeof AudioContext === 'undefined') return false;
     try {
       this.context ??= new AudioContext();
       if (this.context.state !== 'running') await this.context.resume();
-      return this.context.state === 'running';
+      if (this.context.state !== 'running') return false;
+
+      const pendingChime = this.pendingChime;
+      this.pendingChime = undefined;
+      if (pendingChime)
+        this.playChime(pendingChime.type, pendingChime.canPlaySound);
+      return true;
     } catch {
       return false;
     }
   }
 
-  playChime(type: 'invitation' | 'reminder' = 'invitation'): void {
+  playChime(
+    type: TCalendarChime = 'invitation',
+    canPlaySound = (): boolean => true,
+  ): void {
+    if (!canPlaySound()) return;
+
     const context = this.context;
-    if (context?.state !== 'running') return;
+    if (context?.state !== 'running') {
+      this.pendingChime = { type, canPlaySound };
+      if (context) void this.enableSound();
+      return;
+    }
 
     const tones = type === 'reminder' ? reminderChime : invitationChime;
     const start = context.currentTime;
@@ -43,6 +66,7 @@ export class CalendarAlertSoundService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.pendingChime = undefined;
     void this.context?.close().catch(() => undefined);
   }
 

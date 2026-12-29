@@ -17,8 +17,11 @@ describe('calendar settings on edits', () => {
   const series = {
     id: 'series-1',
     organizerId,
+    title: 'Original appointment',
+    description: '',
     startAt: new Date('2027-01-05T08:00:00Z'),
     endAt: new Date('2027-01-05T09:00:00Z'),
+    allDay: false,
     repeat: ECalendarRepeat.daily,
     reminderOffsets,
     isPrivate: true,
@@ -40,7 +43,9 @@ describe('calendar settings on edits', () => {
     calendarEvent: {
       findUniqueOrThrow: vi.fn().mockResolvedValue(series),
       findUnique: vi.fn().mockResolvedValue(null),
-      create: vi.fn(),
+      create: vi.fn().mockResolvedValue({ id: 'replacement' }),
+      findMany: vi.fn().mockResolvedValue([]),
+      delete: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
     },
@@ -59,9 +64,9 @@ describe('calendar settings on edits', () => {
     overrides: Partial<CalendarEventDto> = {},
   ): CalendarEventDto {
     return Object.assign(new CalendarEventDto(), {
-      title: 'Updated appointment',
-      start: '2027-01-06T09:00:00Z',
-      end: '2027-01-06T10:00:00Z',
+      title: series.title,
+      start: series.startAt.toISOString(),
+      end: series.endAt.toISOString(),
       repeat: series.repeat,
       eventType: series.eventType,
       treatment: series.treatment,
@@ -74,7 +79,11 @@ describe('calendar settings on edits', () => {
     await calendarEventWriterService.updateEvent(
       series.id,
       { scope: 'occurrence', index: 1 },
-      createEdit({ guestIds: ['original-guest', 'new-guest'] }),
+      createEdit({
+        start: '2027-01-06T08:00:00Z',
+        end: '2027-01-06T09:00:00Z',
+        guestIds: ['original-guest', 'new-guest'],
+      }),
       organizerId,
     );
 
@@ -85,7 +94,16 @@ describe('calendar settings on edits', () => {
         isPrivate: true,
         place: ECalendarPlace.room2,
         reminderOffsets,
-        guests: { create: [...series.guests, { userId: 'new-guest' }] },
+        guests: {
+          create: [
+            {
+              ...series.guests[0],
+              followsSeries: true,
+              eventUpdatedAt: expect.any(Date),
+            },
+            { userId: 'new-guest' },
+          ],
+        },
       }),
     });
   });
@@ -135,6 +153,96 @@ describe('calendar settings on edits', () => {
     expect(transaction.calendarEvent.update).toHaveBeenCalledExactlyOnceWith({
       where: { id: series.id },
       data: expect.objectContaining({ place: null }),
+    });
+  });
+
+  it('alerts existing guests about detail changes without changing their response', async () => {
+    await calendarEventWriterService.updateEvent(
+      series.id,
+      { scope: 'series' },
+      createEdit({ title: 'Updated appointment' }),
+      organizerId,
+    );
+
+    expect(transaction.calendarEvent.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: series.id },
+      data: expect.objectContaining({
+        guests: expect.objectContaining({
+          updateMany: {
+            where: { userId: { notIn: [] }, status: { not: 'declined' } },
+            data: { eventUpdatedAt: expect.any(Date) },
+          },
+        }),
+      }),
+    });
+    expect(transaction.calendarEvent.delete).not.toHaveBeenCalled();
+  });
+
+  it('does not send an update alert after saving the same event details', async () => {
+    await calendarEventWriterService.updateEvent(
+      series.id,
+      { scope: 'series' },
+      createEdit(),
+      organizerId,
+    );
+
+    expect(transaction.calendarEvent.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: series.id },
+      data: expect.objectContaining({ guests: undefined }),
+    });
+  });
+
+  it('replaces a series and issues fresh pending invitations after a time edit', async () => {
+    const start = '2027-01-05T10:00:00Z';
+    await calendarEventWriterService.updateEvent(
+      series.id,
+      { scope: 'series' },
+      createEdit({ start, end: '2027-01-05T11:00:00Z' }),
+      organizerId,
+    );
+
+    expect(transaction.calendarEvent.delete).toHaveBeenCalledExactlyOnceWith({
+      where: { id: series.id },
+    });
+    expect(transaction.calendarEvent.create).toHaveBeenCalledExactlyOnceWith({
+      data: expect.objectContaining({
+        startAt: new Date(start),
+        place: series.place,
+        guests: { create: [{ userId: series.guests[0].userId }] },
+      }),
+      select: { id: true },
+    });
+    expect(transaction.calendarEvent.update).not.toHaveBeenCalled();
+  });
+
+  it('replaces only the moved occurrence and issues independent invitations', async () => {
+    transaction.calendarEvent.findUnique.mockResolvedValueOnce({
+      ...series,
+      id: 'exception',
+      startAt: new Date('2027-01-06T08:00:00Z'),
+      endAt: new Date('2027-01-06T09:00:00Z'),
+      repeat: ECalendarRepeat.none,
+    });
+    await calendarEventWriterService.updateTiming(
+      series.id,
+      { scope: 'occurrence', index: 1 },
+      {
+        start: '2027-01-06T10:00:00Z',
+        end: '2027-01-06T11:00:00Z',
+        allDay: false,
+      },
+      organizerId,
+    );
+
+    expect(transaction.calendarEvent.delete).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 'exception' },
+    });
+    expect(transaction.calendarEvent.create).toHaveBeenCalledExactlyOnceWith({
+      data: expect.objectContaining({
+        seriesId: series.id,
+        occurrenceIndex: 1,
+        guests: { create: [{ userId: series.guests[0].userId }] },
+      }),
     });
   });
 });
