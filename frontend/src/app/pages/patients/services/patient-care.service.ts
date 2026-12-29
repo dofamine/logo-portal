@@ -18,6 +18,7 @@ export interface ITreatmentRecord extends ITreatmentInput {
 export interface ITherapistOption {
   id: string;
   label: string;
+  disabled: boolean;
 }
 
 export interface IPatientCareInput {
@@ -45,12 +46,19 @@ export class PatientCareService {
   async getTherapists(id: string): Promise<ITherapistOption[]> {
     const therapists = await firstValueFrom(
       this.http.get<
-        { id: string; name: string; surname: string; email: string }[]
+        {
+          id: string;
+          name: string;
+          surname: string;
+          email: string;
+          deactivatedAt: string | null;
+        }[]
       >(patientResource(id, 'care') + '/therapists'),
     );
-    return therapists.map(({ id, name, surname, email }) => ({
+    return therapists.map(({ id, name, surname, email, deactivatedAt }) => ({
       id,
       label: [name.trim(), surname.trim()].filter(Boolean).join(' ') || email,
+      disabled: deactivatedAt != null,
     }));
   }
 

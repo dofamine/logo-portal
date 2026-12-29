@@ -41,6 +41,10 @@ h3 {
     min-width: 0;
 }
 
+.treatment-field > p-select {
+    text-align: start;
+}
+
 .remove-treatment {
     justify-self: center;
 }

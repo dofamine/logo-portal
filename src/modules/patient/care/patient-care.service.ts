@@ -1,8 +1,5 @@
 import type { PatientCare, Prisma } from '../../../generated/prisma/client.js';
-import {
-  EWeekDayIndex as DatabaseWeekDay,
-  Role,
-} from '../../../generated/prisma/enums.js';
+import { EWeekDayIndex as DatabaseWeekDay } from '../../../generated/prisma/enums.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import { EWeekDayIndex } from '../../../shared/week-day-index.js';
@@ -28,6 +25,7 @@ const therapistFields = {
   name: true,
   surname: true,
   email: true,
+  deactivatedAt: true,
 } satisfies Prisma.UserSelect;
 
 type TCareRecord = Prisma.PatientCareGetPayload<{
@@ -75,7 +73,7 @@ function getTreatmentData({
           DatabaseWeekDay[EWeekDayIndex[day] as keyof typeof EWeekDayIndex],
       ),
     therapists: therapistIds.length
-      ? { connect: therapistIds.map((id) => ({ id, role: Role.therapist })) }
+      ? { connect: therapistIds.map((id) => ({ id })) }
       : undefined,
   };
 }
@@ -133,7 +131,6 @@ export class PatientCareService {
   getTherapists(patientId: string): Promise<TTherapistOption[]> {
     return this.prisma.user.findMany({
       where: {
-        role: Role.therapist,
         OR: [
           { deactivatedAt: null },
           { assignedTreatments: { some: { patientCare: { patientId } } } },

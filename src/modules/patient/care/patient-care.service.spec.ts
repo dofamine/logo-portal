@@ -11,10 +11,13 @@ function setup() {
     update: vi.fn().mockResolvedValue({ treatments: [] }),
     findUniqueOrThrow: vi.fn().mockResolvedValue({ treatments: [] }),
   };
+  const user = { findMany: vi.fn().mockResolvedValue([]) };
   return {
     patientCare,
+    user,
     service: new PatientCareService({
       patientCare,
+      user,
       $transaction: (
         update: (db: { patientCare: typeof patientCare }) => unknown,
       ) => update({ patientCare }),
@@ -86,7 +89,7 @@ describe('PatientCareService', () => {
 
   it('creates care and its treatments together and includes them on reads', async () => {
     const { patientCare, service } = setup();
-    const treatments = [{ ...treatment, therapistIds: ['therapist-1'] }];
+    const treatments = [{ ...treatment, therapistIds: ['coordinator-1'] }];
     await service.create('p', { diagnosisDate: '2024-05-01', treatments });
     const include = patientCare.create.mock.calls[0][0].include;
     expect(patientCare.create).toHaveBeenCalledWith({
@@ -97,7 +100,7 @@ describe('PatientCareService', () => {
             {
               ...treatmentData,
               therapists: {
-                connect: [{ id: 'therapist-1', role: 'therapist' }],
+                connect: [{ id: 'coordinator-1' }],
               },
             },
           ],
@@ -111,6 +114,26 @@ describe('PatientCareService', () => {
       where: { patientId: 'p' },
       include,
     });
+  });
+
+  it('looks up active users across roles and includes existing inactive assignments', async () => {
+    const { user, service } = setup();
+
+    await service.getTherapists('p');
+
+    expect(user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          OR: [
+            { deactivatedAt: null },
+            {
+              assignedTreatments: { some: { patientCare: { patientId: 'p' } } },
+            },
+          ],
+        },
+        select: expect.objectContaining({ deactivatedAt: true }),
+      }),
+    );
   });
 
   it('replaces all treatments with the supplied list', async () => {
