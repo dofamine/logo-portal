@@ -48,7 +48,7 @@ describe('calendar refresh', () => {
       injector,
       () =>
         new CalendarPage(
-          {} as CalendarApiService,
+          { getCalendarUsers: async () => [] } as unknown as CalendarApiService,
           {} as LanguageService,
           {} as ThemeService,
           {

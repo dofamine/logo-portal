@@ -22,7 +22,7 @@ function setup() {
 describe('PatientCareService', () => {
   it('returns the complete care record on create, get and partial update', async () => {
     const { patientCare, service } = setup();
-    const entry = { treatments: ['logo' as const], frequency: 'weekly' };
+    const entry = { treatments: ['logo' as const], timesPerMonth: 4 };
     const care = {
       id: 'care',
       patientId: 'p',
@@ -50,7 +50,7 @@ describe('PatientCareService', () => {
 
   it('creates care and its treatments together and includes them on reads', async () => {
     const { patientCare, service } = setup();
-    const treatments = [{ treatments: ['logo' as const], frequency: 'weekly' }];
+    const treatments = [{ treatments: ['logo' as const], timesPerMonth: 4 }];
     await service.create('p', { diagnosisDate: '2024-05-01', treatments });
     const include = { treatments: { orderBy: { id: 'asc' } } };
     expect(patientCare.create).toHaveBeenCalledWith({
@@ -70,7 +70,7 @@ describe('PatientCareService', () => {
 
   it('replaces all treatments with the supplied list', async () => {
     const { patientCare, service } = setup();
-    const treatments = [{ treatments: ['logo' as const], frequency: 'daily' }];
+    const treatments = [{ treatments: ['logo' as const], timesPerMonth: 20 }];
     await service.update('p', { treatments });
     expect(patientCare.update.mock.calls[0][0]).toMatchObject({
       where: { patientId: 'p' },

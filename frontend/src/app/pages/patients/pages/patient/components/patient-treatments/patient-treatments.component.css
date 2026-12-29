@@ -1,40 +1,75 @@
 section {
-  margin-top: 24px;
+    margin-top: 24px;
 }
+
 h3 {
-  margin: 0 0 16px;
-  font-size: 16px;
+    margin: 0 0 16px;
+    font-size: 16px;
 }
+
 .treatment-group {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: start;
-  gap: 16px;
-  min-width: 0;
-  margin: 0 0 16px;
-  padding: 16px;
-  border: 1px solid var(--portal-border);
-  border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    grid-template-areas:
+    "label . ."
+    "treatment monthly-count remove";
+    align-items: start;
+    gap: 16px;
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 16px;
+    border: 1px solid var(--portal-border);
+    border-radius: 8px;
 }
+
 .treatment-field {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 8px;
+    grid-area: treatment;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
 }
-label {
-  margin-bottom: 9px;
-  font-weight: 600;
+
+.treatment-label {
+    grid-area: label;
+    font-weight: 600;
 }
+
+.monthly-count {
+    grid-area: monthly-count;
+    gap: 12px;
+    padding-bottom: 8px;
+}
+
+.monthly-count-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.monthly-count-input input {
+    width: 5rem;
+}
+
+.monthly-count p-slider {
+    margin-inline: 8px;
+}
+
 .treatment-group p-button {
-  margin-top: 28px;
+    grid-area: remove;
 }
+
 @media (max-width: 650px) {
-  .treatment-group {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .treatment-group p-button {
-    justify-self: end;
-    margin-top: 0;
-  }
+    .treatment-group {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+      "label"
+      "treatment"
+      "monthly-count"
+      "remove";
+    }
+
+    .treatment-group p-button {
+        justify-self: end;
+    }
 }

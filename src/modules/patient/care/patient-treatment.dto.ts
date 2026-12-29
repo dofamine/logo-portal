@@ -3,9 +3,9 @@ import {
   ArrayUnique,
   IsArray,
   IsEnum,
-  IsString,
-  Matches,
-  MaxLength,
+  IsInt,
+  Max,
+  Min,
 } from 'class-validator';
 import { ETreatment } from '../../../generated/prisma/enums.js';
 
@@ -16,8 +16,8 @@ export class PatientTreatmentDto {
   @IsEnum(ETreatment, { each: true })
   treatments: ETreatment[];
 
-  @IsString()
-  @Matches(/\S/, { message: 'frequency must not be blank' })
-  @MaxLength(150)
-  frequency: string;
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  timesPerMonth: number;
 }

@@ -1,0 +1,101 @@
+import { NotFoundException } from '@nestjs/common';
+import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
+import {
+  ECalendarEventType,
+  ECalendarRepeat,
+  ECalendarResponse,
+} from '../../generated/prisma/enums.js';
+import { CalendarService } from './calendar.service.js';
+
+describe('viewing another user’s calendar', () => {
+  const viewerId = 'viewer';
+  const colleague = { id: 'colleague', name: 'Test', surname: 'Colleague' };
+  const start = new Date('2027-01-05T08:00:00Z');
+  const end = new Date('2027-01-05T09:00:00Z');
+  const query = { start: start.toISOString(), end: end.toISOString() };
+  const event = {
+    id: 'event',
+    organizerId: colleague.id,
+    organizer: { ...colleague, email: 'colleague@example.test' },
+    seriesId: null,
+    occurrenceIndex: null,
+    startAt: start,
+    endAt: end,
+    allDay: false,
+    title: 'Patient appointment',
+    description: 'Clinical notes',
+    eventType: ECalendarEventType.meeting,
+    treatment: null,
+    reminderOffsets: [],
+    repeat: ECalendarRepeat.none,
+    guests: [],
+    patients: [
+      { patient: { id: 'patient', name: 'Test', surname: 'Patient' } },
+    ],
+    exceptions: [],
+  };
+  const prismaService = {
+    user: { findFirst: vi.fn() },
+    calendarEvent: { findMany: vi.fn() },
+  };
+  const calendarService = new CalendarService(
+    prismaService as unknown as PrismaService,
+  );
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    prismaService.user.findFirst.mockResolvedValue({ id: colleague.id });
+  });
+
+  it('returns full event details even when the viewer is not a participant', async () => {
+    prismaService.calendarEvent.findMany.mockResolvedValue([event]);
+
+    await expect(
+      calendarService.getUserOccurrences(query, colleague.id, viewerId),
+    ).resolves.toEqual([
+      expect.objectContaining({
+        id: event.id,
+        start,
+        end,
+        title: event.title,
+        description: event.description,
+        patients: [event.patients[0].patient],
+        editable: false,
+        response: null,
+      }),
+    ]);
+  });
+
+  it('allows the viewer to read a shared event without editing or responding', async () => {
+    prismaService.calendarEvent.findMany.mockResolvedValue([
+      {
+        ...event,
+        guests: [
+          {
+            user: { id: viewerId, name: 'Test', surname: 'Viewer' },
+            status: ECalendarResponse.pending,
+          },
+        ],
+      },
+    ]);
+
+    await expect(
+      calendarService.getUserOccurrences(query, colleague.id, viewerId),
+    ).resolves.toEqual([
+      expect.objectContaining({
+        title: event.title,
+        editable: false,
+        response: null,
+      }),
+    ]);
+  });
+
+  it('rejects calendars for missing or deactivated users', async () => {
+    prismaService.user.findFirst.mockResolvedValue(null);
+
+    await expect(
+      calendarService.getUserOccurrences(query, colleague.id, viewerId),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prismaService.calendarEvent.findMany).not.toHaveBeenCalled();
+  });
+});

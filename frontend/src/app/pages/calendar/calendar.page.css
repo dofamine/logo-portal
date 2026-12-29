@@ -38,6 +38,10 @@
     height: 100%;
 }
 
+.calendar-user-picker {
+    inline-size: clamp(11rem, 24vw, 15rem);
+}
+
 .calendar-invitation-title {
     padding-inline-end: min(7rem, 75%);
     overflow: hidden;

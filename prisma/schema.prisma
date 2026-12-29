@@ -149,8 +149,8 @@ model ClassInfo {
 model Treatment {
   id String @id @default(cuid())
 
-  treatments ETreatment[]
-  frequency  String
+  treatments    ETreatment[]
+  timesPerMonth Int          @map("times_per_month") @db.SmallInt
 
   patientCare   PatientCare? @relation(fields: [patientCareId], references: [id], onDelete: Cascade)
   patientCareId String?

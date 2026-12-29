@@ -5,6 +5,7 @@ import type {
   ICalendarEventForm,
   ICalendarOccurrence,
   ICalendarOptions,
+  ICalendarPerson,
   ICalendarTiming,
   TCalendarResponse,
   TCalendarScope,
@@ -35,6 +36,25 @@ export class CalendarApiService {
   getOptions(): Promise<ICalendarOptions> {
     return firstValueFrom(
       this.http.get<ICalendarOptions>(calendarUrl + '/options'),
+    );
+  }
+
+  getCalendarUsers(): Promise<ICalendarPerson[]> {
+    return firstValueFrom(
+      this.http.get<ICalendarPerson[]>(calendarUrl + '/users'),
+    );
+  }
+
+  getUserOccurrences(
+    userId: string,
+    start: Date,
+    end: Date,
+  ): Promise<ICalendarOccurrence[]> {
+    const url =
+      calendarUrl + '/users/' + encodeURIComponent(userId) + '/events';
+    const params = { start: start.toISOString(), end: end.toISOString() };
+    return firstValueFrom(
+      this.http.get<ICalendarOccurrence[]>(url, { params }),
     );
   }
 

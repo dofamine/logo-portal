@@ -3,7 +3,7 @@ import { EActivity, EPatientStatus, ETreatment } from '@prisma-shared/enums';
 
 export interface IPatientTreatment {
   types: ETreatment[];
-  frequency: string;
+  timesPerMonth: number;
 }
 
 export interface IPatientClass {

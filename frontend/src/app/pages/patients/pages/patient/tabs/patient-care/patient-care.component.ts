@@ -22,7 +22,6 @@ import {
 } from '../../../../services/patient-care.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
-import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
 import {
   dateFormatValidator,
   dateRangeValidator,
@@ -33,7 +32,10 @@ import { PatientTreatmentsComponent } from '../../components/patient-treatments/
 import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
-import { MAX_TREATMENT_GROUPS } from '../../../../config';
+import {
+  MAX_TREATMENT_GROUPS,
+  TREATMENT_MONTHLY_COUNT,
+} from '../../../../config';
 import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
@@ -118,9 +120,9 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
       diagnosisDate: diagnosisDate || null,
       notes: treatmentNotes.trim() || null,
       treatments: this.form.controls.treatments.dirty
-        ? treatments.map(({ types, frequency }) => ({
+        ? treatments.map(({ types, timesPerMonth }) => ({
             treatments: types,
-            frequency: frequency.trim(),
+            timesPerMonth: timesPerMonth ?? TREATMENT_MONTHLY_COUNT.min,
           }))
         : undefined,
     };
@@ -151,12 +153,15 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
       treatments: this.builder.array<FormGroup<IPatientTreatmentForm>>(
         [],
         (control) => {
+          // Legacy text schedules can map to the same monthly count.
+          if (control.pristine) return null;
+
           const rows = control.value as {
             types: ETreatment[];
-            frequency: string;
+            timesPerMonth: number | null;
           }[];
           const keys = rows.map((row) =>
-            JSON.stringify([[...row.types].sort(), row.frequency.trim()]),
+            JSON.stringify([[...row.types].sort(), row.timesPerMonth]),
           );
           return new Set(keys).size === keys.length
             ? null
@@ -178,7 +183,15 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
         types,
         requiresType ? Validators.required : null,
       ),
-      frequency: createRequiredTextControl(150, row?.frequency ?? ''),
+      timesPerMonth: new FormControl<number | null>(
+        row?.timesPerMonth ?? TREATMENT_MONTHLY_COUNT.min,
+        [
+          Validators.required,
+          Validators.min(TREATMENT_MONTHLY_COUNT.min),
+          Validators.max(TREATMENT_MONTHLY_COUNT.max),
+          Validators.pattern(/^\d+$/),
+        ],
+      ),
     });
   }
 }
@@ -192,5 +205,5 @@ interface IPatientCareForm {
 
 export interface IPatientTreatmentForm {
   types: FormControl<ETreatment[]>;
-  frequency: FormControl<string>;
+  timesPerMonth: FormControl<number | null>;
 }

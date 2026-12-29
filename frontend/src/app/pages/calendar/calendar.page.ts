@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import {
   type CalendarOptions,
   type DateSelectInfo,
@@ -24,6 +25,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ECalendarEventType, EPatientStatus } from '@prisma-shared/enums';
 import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
 import { interval, map, merge } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
 import { CalendarRefreshService } from '../../core/services/calendar-refresh.service';
@@ -36,6 +38,7 @@ import {
 import { MOBILE_WORKSPACE_QUERY } from '../../shared/constants/workspace-breakpoints';
 import {
   calendarOptions,
+  calendarUserToolbar,
   compactCalendarViewButtons,
   compactCalendarViews,
   upcomingCalendarOptions,
@@ -46,14 +49,15 @@ import {
   getCalendarDefaultTiming,
   getCalendarSelectionTiming,
 } from './calendar-time';
-import type {
-  ICalendarEventForm,
-  ICalendarOccurrence,
-  ICalendarOptions,
-  ICalendarPerson,
-  ICalendarTiming,
-  TCalendarResponse,
-  TCalendarScope,
+import {
+  getCalendarPersonName,
+  type ICalendarEventForm,
+  type ICalendarOccurrence,
+  type ICalendarOptions,
+  type ICalendarPerson,
+  type ICalendarTiming,
+  type TCalendarResponse,
+  type TCalendarScope,
 } from './calendar.model';
 import { CalendarEventDetailsComponent } from './components/calendar-event-details/calendar-event-details.component';
 import { CalendarEventFormComponent } from './components/calendar-event-form/calendar-event-form.component';
@@ -77,8 +81,10 @@ const emptyDirectory: ICalendarOptions = { patients: [], guests: [] };
   selector: 'app-calendar-page',
   imports: [
     FullCalendarModule,
+    FormsModule,
     TranslocoPipe,
     ButtonModule,
+    SelectModule,
     CalendarEventFormComponent,
     CalendarEventDetailsComponent,
     CalendarScopeDialogComponent,
@@ -98,6 +104,20 @@ export class CalendarPage implements OnInit {
   >(null);
   readonly upcomingList = input(false);
   protected readonly compactToolbar: Signal<boolean>;
+  protected readonly showCalendarPicker = computed(
+    () => !this.patient() && !this.upcomingList(),
+  );
+  protected readonly selectedCalendarUserId = signal('');
+  protected readonly calendarUsers = signal<ICalendarPerson[]>([]);
+  protected readonly loadingCalendarUsers = signal(false);
+  protected readonly calendarUsersLoadFailed = signal(false);
+  protected readonly calendarUserOptions = computed(() => [
+    { id: '', label: this.languageService.translate('calendar.myCalendar') },
+    ...this.calendarUsers().map((person) => ({
+      id: person.id,
+      label: getCalendarPersonName(person),
+    })),
+  ]);
   protected readonly eventsLoadFailed = signal(false);
   protected readonly pageError = signal<string | null>(null);
   protected readonly selectedEvent = signal<ICalendarOccurrence | null>(null);
@@ -106,7 +126,9 @@ export class CalendarPage implements OnInit {
   protected readonly saving = signal(false);
   protected readonly canCreateEvent = computed(
     () =>
-      !this.saving() && this.patient()?.status !== EPatientStatus.deactivated,
+      !this.selectedCalendarUserId() &&
+      !this.saving() &&
+      this.patient()?.status !== EPatientStatus.deactivated,
   );
   protected readonly actionError = signal<string | null>(null);
   protected readonly directory = signal(emptyDirectory);
@@ -138,6 +160,8 @@ export class CalendarPage implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.showCalendarPicker()) void this.loadCalendarUsers();
+
     merge(
       this.calendarRefreshService.refreshRequested$,
       interval(calendarRefreshIntervalMs),
@@ -157,6 +181,33 @@ export class CalendarPage implements OnInit {
     if (!this.canCreateEvent()) return;
     const date = this.calendar()?.getApi().getDate() ?? new Date();
     this.openEditor(getCalendarDefaultTiming(date));
+  }
+
+  protected async loadCalendarUsers(): Promise<void> {
+    if (this.loadingCalendarUsers()) return;
+
+    this.loadingCalendarUsers.set(true);
+    this.calendarUsersLoadFailed.set(false);
+    try {
+      this.calendarUsers.set(await this.calendarApiService.getCalendarUsers());
+    } catch {
+      this.calendarUsersLoadFailed.set(true);
+    } finally {
+      this.loadingCalendarUsers.set(false);
+    }
+  }
+
+  protected setCalendarUser(userId: string): void {
+    if (this.saving() || this.selectedCalendarUserId() === userId) return;
+
+    this.selectedCalendarUserId.set(userId);
+    this.closeDialogs();
+    this.pageError.set(null);
+    const calendar = this.calendar()?.getApi();
+    calendar?.batchRendering(() => {
+      calendar.getEvents().forEach((event) => event.remove());
+      calendar.refetchEvents();
+    });
   }
 
   protected async loadDirectory(): Promise<void> {
@@ -262,7 +313,7 @@ export class CalendarPage implements OnInit {
       initialView: this.compactToolbar() ? 'timeGridDay' : 'timeGridWeek',
       events: (range: EventSourceFuncInfo) => this.getEvents(range),
       selectAllow: () => this.canCreateEvent(),
-      eventAllow: () => !this.saving(),
+      eventAllow: () => !this.selectedCalendarUserId() && !this.saving(),
       select: (info) => this.selectRange(info),
       dateClick: (info) => this.selectDate(info.date, info.allDay),
       eventClick: (info) => this.selectEvent(info),
@@ -288,6 +339,9 @@ export class CalendarPage implements OnInit {
 
     return {
       ...options,
+      headerToolbar: this.showCalendarPicker()
+        ? calendarUserToolbar
+        : options.headerToolbar,
       buttons: this.compactToolbar() ? this.getCompactViewButtons() : {},
       views: this.compactToolbar() ? compactCalendarViews : {},
     };
@@ -311,11 +365,15 @@ export class CalendarPage implements OnInit {
     const requestId = ++this.eventsRequestId;
     this.eventsLoadFailed.set(false);
     try {
-      const events = await this.calendarApiService.getOccurrences(
-        start,
-        end,
-        this.patient()?.id,
-      );
+      const userId = this.selectedCalendarUserId();
+      const events = userId
+        ? await this.calendarApiService.getUserOccurrences(userId, start, end)
+        : await this.calendarApiService.getOccurrences(
+            start,
+            end,
+            this.patient()?.id,
+          );
+      if (requestId !== this.eventsRequestId) return [];
       const now = Date.now();
       const visibleEvents = this.upcomingList()
         ? events.filter((event) => Date.parse(event.end) > now)
@@ -382,7 +440,9 @@ export class CalendarPage implements OnInit {
     const end = event.end?.toISOString();
     const allDay = event.allDay;
     revert();
-    if (!start || !end || this.saving()) return;
+    if (!start || !end || this.saving() || this.selectedCalendarUserId()) {
+      return;
+    }
 
     const timing = { start, end, allDay };
     if (this.isRecurring(occurrence)) {

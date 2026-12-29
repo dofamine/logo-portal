@@ -24,9 +24,11 @@ import {
   type ICalendarOccurrence,
   type ICalendarOptions,
 } from './calendar.service.js';
+import type { TCalendarPerson } from './calendar-event.js';
 import {
   CalendarEventDto,
   CalendarEventsQueryDto,
+  CalendarRangeDto,
   CalendarResponseDto,
   CalendarScopeDto,
   CalendarTimingDto,
@@ -49,6 +51,22 @@ export class CalendarController {
   @Get('options')
   getOptions(@SessionUser() user: TSessionUser): Promise<ICalendarOptions> {
     return this.calendarService.getOptions(user.id);
+  }
+
+  @Get('users')
+  getCalendarUsers(
+    @SessionUser() user: TSessionUser,
+  ): Promise<TCalendarPerson[]> {
+    return this.calendarService.getCalendarUsers(user.id);
+  }
+
+  @Get('users/:userId/events')
+  getUserOccurrences(
+    @Param('userId') userId: string,
+    @Query() query: CalendarRangeDto,
+    @SessionUser() user: TSessionUser,
+  ): Promise<ICalendarOccurrence[]> {
+    return this.calendarService.getUserOccurrences(query, userId, user.id);
   }
 
   @Get('events')

@@ -1,3 +1,10 @@
+@if (calendarUsersLoadFailed()) {
+  <div class="calendar-error" role="alert">
+    <span>{{ 'ui.usersCouldNotBeLoaded' | transloco }}</span>
+    <p-button (onClick)="loadCalendarUsers()" [label]="'ui.retry' | transloco" [text]="true" />
+  </div>
+}
+
 @if (eventsLoadFailed()) {
   <div class="calendar-error" role="alert">
     <span>{{ 'calendar.eventsLoadFailed' | transloco }}</span>
@@ -10,11 +17,27 @@
 
 <div [attr.data-color-scheme]="themeService.dark() ? 'dark' : 'light'" class="calendar-grid">
   <full-calendar [options]="options()">
-    <ng-template #toolbarElementContent>
-      @let addEventLabel = 'calendar.addEvent' | transloco;
-      <p-button (onClick)="createEvent()" [ariaLabel]="addEventLabel"
-                [disabled]="!canCreateEvent()"
-                [label]="compactToolbar() ? undefined : addEventLabel" icon="pi pi-plus" />
+    <ng-template #toolbarElementContent let-element>
+      @if (element.name === 'calendarUser') {
+        <p-select
+          (onChange)="setCalendarUser($event.value)"
+          [ariaLabel]="'calendar.viewCalendar' | transloco"
+          [disabled]="saving()"
+          [loading]="loadingCalendarUsers()"
+          [ngModel]="selectedCalendarUserId()"
+          [options]="calendarUserOptions()"
+          appendTo="body"
+          class="calendar-user-picker"
+          inputId="calendar-user"
+          optionLabel="label"
+          optionValue="id"
+        />
+      } @else if (element.name === 'addEvent') {
+        @let addEventLabel = 'calendar.addEvent' | transloco;
+        <p-button (onClick)="createEvent()" [ariaLabel]="addEventLabel"
+                  [disabled]="!canCreateEvent()"
+                  [label]="compactToolbar() ? undefined : addEventLabel" icon="pi pi-plus" />
+      }
     </ng-template>
     <ng-template #eventContent let-info>
       @let actionRequired = info.event.extendedProps['actionRequired'];

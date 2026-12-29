@@ -13,6 +13,7 @@ import {
 } from '../../generated/prisma/enums.js';
 import type {
   CalendarEventsQueryDto,
+  CalendarRangeDto,
   CalendarResponseDto,
 } from './dto/calendar-event.dto.js';
 import {
@@ -69,6 +70,11 @@ type TOccurrenceDates = Pick<
   'index' | 'start' | 'end' | 'allDay'
 >;
 
+interface IScheduledEvent {
+  event: TCalendarEventWithPeople;
+  dates: TOccurrenceDates[];
+}
+
 @Injectable()
 export class CalendarService {
   constructor(private readonly prismaService: PrismaService) {}
@@ -80,49 +86,55 @@ export class CalendarService {
         select: calendarPersonFields,
         orderBy: [...directoryOrder],
       }),
-      this.prismaService.user.findMany({
-        where: { id: { not: userId }, deactivatedAt: null },
-        select: calendarUserFields,
-        orderBy: [...directoryOrder],
-      }),
+      this.getCalendarUsers(userId),
     ]);
-    return { patients, guests: guests.map(getCalendarUser) };
+    return { patients, guests };
+  }
+
+  async getCalendarUsers(userId: string): Promise<TCalendarPerson[]> {
+    const users = await this.prismaService.user.findMany({
+      where: { id: { not: userId }, deactivatedAt: null },
+      select: calendarUserFields,
+      orderBy: [...directoryOrder],
+    });
+    return users.map(getCalendarUser);
   }
 
   async getOccurrences(
     query: CalendarEventsQueryDto,
     userId: string,
   ): Promise<ICalendarOccurrence[]> {
-    const range = getCalendarRange(query);
-    if (
-      range.endAt.getTime() - range.startAt.getTime() >
-      CALENDAR_MAX_RANGE_DAYS * CALENDAR_DAY_MS
-    ) {
-      throw new BadRequestException(
-        `Calendar range must be at most ${CALENDAR_MAX_RANGE_DAYS} days`,
-      );
-    }
-    const events = await this.prismaService.calendarEvent.findMany({
-      where: getCalendarEventFilter(range, userId, query.patientId),
-      include: {
-        ...calendarPeople,
-        exceptions: { select: { occurrenceIndex: true } },
-      },
-    });
-
-    return events.flatMap((event) => {
-      const indexes = getOccurrenceIndexes(
-        event,
-        range,
-        new Set(event.exceptions.map(({ occurrenceIndex }) => occurrenceIndex)),
-      );
-      if (!indexes.length) return [];
+    const events = await this.getScheduledEvents(
+      query,
+      userId,
+      query.patientId,
+    );
+    return events.flatMap(({ event, dates }) => {
       const details = this.getOccurrenceDetails(event, userId);
-      return indexes.map((index) => ({
-        ...details,
-        ...this.getOccurrenceDates(event, index),
-      }));
+      return dates.map((timing) => ({ ...details, ...timing }));
     });
+  }
+
+  async getUserOccurrences(
+    query: CalendarRangeDto,
+    calendarUserId: string,
+    viewerId: string,
+  ): Promise<ICalendarOccurrence[]> {
+    if (calendarUserId === viewerId)
+      return this.getOccurrences(query, viewerId);
+
+    const calendarUser = await this.prismaService.user.findFirst({
+      where: { id: calendarUserId, deactivatedAt: null },
+      select: { id: true },
+    });
+    if (!calendarUser) throw new NotFoundException('Calendar user not found');
+
+    const occurrences = await this.getOccurrences(query, calendarUserId);
+    return occurrences.map((occurrence) => ({
+      ...occurrence,
+      editable: false,
+      response: null,
+    }));
   }
 
   async getSeries(id: string, userId: string): Promise<ICalendarOccurrence> {
@@ -161,6 +173,44 @@ export class CalendarService {
           data: { status: payload.status },
         });
       }
+    });
+  }
+
+  private async getScheduledEvents(
+    query: CalendarRangeDto,
+    userId: string,
+    patientId?: string,
+  ): Promise<IScheduledEvent[]> {
+    const range = getCalendarRange(query);
+    if (
+      range.endAt.getTime() - range.startAt.getTime() >
+      CALENDAR_MAX_RANGE_DAYS * CALENDAR_DAY_MS
+    ) {
+      throw new BadRequestException(
+        `Calendar range must be at most ${CALENDAR_MAX_RANGE_DAYS} days`,
+      );
+    }
+    const events = await this.prismaService.calendarEvent.findMany({
+      where: getCalendarEventFilter(range, userId, patientId),
+      include: {
+        ...calendarPeople,
+        exceptions: { select: { occurrenceIndex: true } },
+      },
+    });
+
+    return events.flatMap((event) => {
+      const indexes = getOccurrenceIndexes(
+        event,
+        range,
+        new Set(event.exceptions.map(({ occurrenceIndex }) => occurrenceIndex)),
+      );
+      if (!indexes.length) return [];
+      return [
+        {
+          event,
+          dates: indexes.map((index) => this.getOccurrenceDates(event, index)),
+        },
+      ];
     });
   }
 

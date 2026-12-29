@@ -6,7 +6,7 @@ import { optionalPatientRecord, patientResource } from './patient-resource';
 
 export interface ITreatmentInput {
   treatments: ETreatment[];
-  frequency: string;
+  timesPerMonth: number;
 }
 
 export interface IPatientCareInput {

@@ -42,6 +42,17 @@ export const upcomingCalendarOptions: CalendarOptions = {
   editable: false,
 };
 
+const calendarHeaderToolbar = {
+  start: 'addEvent prev,today,next',
+  center: 'title',
+  end: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
+};
+
+export const calendarUserToolbar: CalendarOptions['headerToolbar'] = {
+  ...calendarHeaderToolbar,
+  end: calendarHeaderToolbar.end + ' calendarUser',
+};
+
 export const calendarOptions: CalendarOptions = {
   plugins: [
     pulsePlugin,
@@ -51,12 +62,8 @@ export const calendarOptions: CalendarOptions = {
     interactionPlugin,
   ],
   locales: [italianLocale],
-  toolbarElements: { addEvent: true },
-  headerToolbar: {
-    start: 'addEvent prev,today,next',
-    center: 'title',
-    end: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-  },
+  toolbarElements: { addEvent: true, calendarUser: true },
+  headerToolbar: calendarHeaderToolbar,
   toolbarTitleClass: 'calendar-range-title',
   height: '100%',
   firstDay: calendarWeekStartsOn,
