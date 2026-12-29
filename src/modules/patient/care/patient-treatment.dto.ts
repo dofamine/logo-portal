@@ -1,23 +1,36 @@
 import {
   ArrayMaxSize,
+  ArrayNotEmpty,
   ArrayUnique,
   IsArray,
   IsEnum,
-  IsInt,
-  Max,
-  Min,
+  IsIn,
+  IsNotEmpty,
+  IsString,
+  ValidateIf,
 } from 'class-validator';
 import { ETreatment } from '../../../generated/prisma/enums.js';
+import { EWeekDayIndex } from '../../../shared/week-day-index.js';
+
+const weekDayIndexes = Object.values(EWeekDayIndex).filter(
+  (value) => typeof value === 'number',
+);
 
 export class PatientTreatmentDto {
-  @IsArray()
-  @ArrayMaxSize(5)
-  @ArrayUnique()
-  @IsEnum(ETreatment, { each: true })
-  treatments: ETreatment[];
+  @IsEnum(ETreatment)
+  treatment: ETreatment;
 
-  @IsInt()
-  @Min(0)
-  @Max(20)
-  timesPerMonth: number;
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(7)
+  @ArrayUnique()
+  @IsIn(weekDayIndexes, { each: true })
+  frequency: EWeekDayIndex[];
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayUnique()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  therapistIds?: string[];
 }

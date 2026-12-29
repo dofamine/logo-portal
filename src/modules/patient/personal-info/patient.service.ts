@@ -156,7 +156,7 @@ export class PatientService {
           select: {
             treatments: {
               orderBy: { id: 'asc' },
-              select: { treatments: true },
+              select: { treatment: true },
             },
           },
         },
@@ -166,7 +166,7 @@ export class PatientService {
     return patients.map(({ care, ...patient }) => ({
       ...patient,
       treatments: [
-        ...new Set(care?.treatments.flatMap((group) => group.treatments)),
+        ...new Set(care?.treatments.map(({ treatment }) => treatment)),
       ],
     }));
   }

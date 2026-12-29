@@ -1,7 +1,6 @@
 import { EActivity, EPatientStatus } from '@prisma-shared/enums';
 
 export const MAX_TREATMENT_GROUPS = 100;
-export const TREATMENT_MONTHLY_COUNT = { min: 0, max: 20 } as const;
 
 export const ACTIVITY_LABELS = {
   [EActivity.student]: 'ui.student',

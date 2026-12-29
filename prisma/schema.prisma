@@ -46,6 +46,7 @@ model User {
   taskComments       TaskComment[]
   calendarEvents     CalendarEvent[]
   calendarInvites    CalendarEventGuest[]
+  assignedTreatments Treatment[]          @relation("TreatmentTherapists")
 
   @@map("users")
 }
@@ -149,8 +150,9 @@ model ClassInfo {
 model Treatment {
   id String @id @default(cuid())
 
-  treatments    ETreatment[]
-  timesPerMonth Int          @map("times_per_month") @db.SmallInt
+  treatment  ETreatment
+  frequency  EWeekDayIndex[]
+  therapists User[]          @relation("TreatmentTherapists")
 
   patientCare   PatientCare? @relation(fields: [patientCareId], references: [id], onDelete: Cascade)
   patientCareId String?
@@ -431,6 +433,16 @@ model TaskComment {
   @@index([taskId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([authorId])
   @@map("task_comments")
+}
+
+enum EWeekDayIndex {
+  monday    @map("1")
+  tuesday   @map("2")
+  wednesday @map("3")
+  thursday  @map("4")
+  friday    @map("5")
+  saturday  @map("6")
+  sunday    @map("7")
 }
 
 enum ETreatment {

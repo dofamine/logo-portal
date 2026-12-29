@@ -1,57 +1,61 @@
 <form (ngSubmit)="save()" [formGroup]="form" appScrollToInvalid>
-<fieldset class="patient-tab-fields" [disabled]="patientForm.saving()" [appUnsavedChanges]="form.dirty">
-<p class="muted">{{ 'ui.optionalInformation' | transloco }}</p>
-  @let controls = form.controls;
-  <div class="patient-fields">
-    <div class="patient-field">
-      @let diagnosisError = (controls.diagnosis.dirty || controls.diagnosis.touched)
-        ? (controls.diagnosis.errors | controlError) : '';
-      <label for="patient-diagnosis">{{ 'ui.diagnosis' | transloco }}</label>
-      <textarea [invalid]="!!diagnosisError"
-                formControlName="diagnosis" id="patient-diagnosis"
+  <fieldset [appUnsavedChanges]="form.dirty" [disabled]="patientForm.saving()" class="patient-tab-fields">
+    <p class="muted">{{ 'ui.optionalInformation' | transloco }}</p>
+    @let controls = form.controls;
+    <div class="patient-fields">
+      <div class="patient-field">
+        @let diagnosisError = (controls.diagnosis.dirty || controls.diagnosis.touched)
+          ? (controls.diagnosis.errors | controlError) : '';
+        <label for="patient-diagnosis">{{ 'ui.diagnosis' | transloco }}</label>
+        <textarea [invalid]="!!diagnosisError"
+                  formControlName="diagnosis" id="patient-diagnosis"
+                  pTextarea
+                  rows="4"
+        ></textarea>
+        @if (diagnosisError) {
+          <small class="field-error" id="patient-error-diagnosis" role="alert">{{ diagnosisError }}</small>
+        }
+      </div>
+      <div class="patient-field">
+        @let diagnosisDate = controls.diagnosisDate;
+        @let diagnosisDateError = (diagnosisDate.dirty || diagnosisDate.touched || diagnosisDate.value)
+          ? (diagnosisDate.errors | controlError) : '';
+        <label for="patient-diagnosisDate">{{ 'ui.diagnosisDate' | transloco }}</label>
+        <app-date-input [invalid]="!!diagnosisDateError"
+                        autocomplete="off"
+                        formControlName="diagnosisDate"
+                        inputId="patient-diagnosisDate"
+        />
+        @if (diagnosisDateError) {
+          <small class="field-error" id="patient-error-diagnosisDate" role="alert">{{ diagnosisDateError }}</small>
+        }
+      </div>
+    </div>
+    <app-patient-treatments
+      (add)="addTreatment()"
+      (remove)="removeTreatment($event)"
+      (retryTherapists)="getTherapists()"
+      [loadingTherapists]="loadingTherapists()"
+      [saving]="patientForm.saving()"
+      [therapistsLoadFailed]="therapistsLoadFailed()"
+      [therapists]="therapists()"
+      [treatments]="form.controls.treatments"
+    />
+    <div class="patient-field treatment-notes">
+      @let treatmentNotesError = (controls.treatmentNotes.dirty || controls.treatmentNotes.touched)
+        ? (controls.treatmentNotes.errors | controlError) : '';
+      <label for="patient-treatmentNotes">{{ 'ui.treatmentNotes' | transloco }}</label>
+      <textarea [invalid]="!!treatmentNotesError"
+                formControlName="treatmentNotes" id="patient-treatmentNotes"
                 pTextarea
                 rows="4"
       ></textarea>
-      @if (diagnosisError) {
-        <small class="field-error" id="patient-error-diagnosis" role="alert">{{ diagnosisError }}</small>
+      @if (treatmentNotesError) {
+        <small class="field-error" id="patient-error-treatmentNotes" role="alert">{{ treatmentNotesError }}</small>
       }
     </div>
-    <div class="patient-field">
-      @let diagnosisDate = controls.diagnosisDate;
-      @let diagnosisDateError = (diagnosisDate.dirty || diagnosisDate.touched || diagnosisDate.value)
-        ? (diagnosisDate.errors | controlError) : '';
-      <label for="patient-diagnosisDate">{{ 'ui.diagnosisDate' | transloco }}</label>
-      <app-date-input [invalid]="!!diagnosisDateError"
-                      autocomplete="off"
-                      formControlName="diagnosisDate"
-                      inputId="patient-diagnosisDate"
-      />
-      @if (diagnosisDateError) {
-        <small class="field-error" id="patient-error-diagnosisDate" role="alert">{{ diagnosisDateError }}</small>
-      }
-    </div>
-  </div>
-  <app-patient-treatments
-    (add)="addTreatment()"
-    (remove)="removeTreatment($event)"
+  </fieldset>
+  <app-patient-tab-save
     [saving]="patientForm.saving()"
-    [treatments]="form.controls.treatments"
   />
-  <div class="patient-field treatment-notes">
-    @let treatmentNotesError = (controls.treatmentNotes.dirty || controls.treatmentNotes.touched)
-      ? (controls.treatmentNotes.errors | controlError) : '';
-    <label for="patient-treatmentNotes">{{ 'ui.treatmentNotes' | transloco }}</label>
-    <textarea [invalid]="!!treatmentNotesError"
-              formControlName="treatmentNotes" id="patient-treatmentNotes"
-              pTextarea
-              rows="4"
-    ></textarea>
-    @if (treatmentNotesError) {
-      <small class="field-error" id="patient-error-treatmentNotes" role="alert">{{ treatmentNotesError }}</small>
-    }
-  </div>
-</fieldset>
-<app-patient-tab-save
-  [saving]="patientForm.saving()"
-/>
 </form>

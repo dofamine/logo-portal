@@ -1,12 +1,15 @@
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
+import { EWeekDayIndex } from '../../../shared/week-day-index.js';
+import { PatientCareDto } from './patient-care.dto.js';
 import { PatientCareService } from './patient-care.service.js';
 
 function setup() {
   const patientCare = {
-    create: vi.fn(),
-    update: vi.fn(),
-    findUniqueOrThrow: vi.fn(),
+    create: vi.fn().mockResolvedValue({ treatments: [] }),
+    update: vi.fn().mockResolvedValue({ treatments: [] }),
+    findUniqueOrThrow: vi.fn().mockResolvedValue({ treatments: [] }),
   };
   return {
     patientCare,
@@ -19,44 +22,86 @@ function setup() {
   };
 }
 
+const treatment = {
+  treatment: 'logo' as const,
+  frequency: [EWeekDayIndex.monday, EWeekDayIndex.sunday],
+};
+const treatmentData = {
+  treatment: 'logo',
+  frequency: ['monday', 'sunday'],
+  therapists: undefined,
+};
+
 describe('PatientCareService', () => {
   it('returns the complete care record on create, get and partial update', async () => {
     const { patientCare, service } = setup();
-    const entry = { treatments: ['logo' as const], timesPerMonth: 4 };
     const care = {
       id: 'care',
       patientId: 'p',
       diagnosis: null,
       diagnosisDate: null,
       notes: null,
-      treatments: [{ id: 't', patientCareId: 'care', ...entry }],
+      treatments: [
+        {
+          id: 't',
+          patientCareId: 'care',
+          ...treatment,
+          therapistIds: ['therapist-1'],
+        },
+      ],
     };
     const updated = { ...care, notes: 'Follow-up' };
-    patientCare.create.mockResolvedValue(care);
-    patientCare.findUniqueOrThrow.mockResolvedValue(care);
-    patientCare.update.mockResolvedValue(updated);
+    const storedTreatments = [
+      {
+        id: 't',
+        patientCareId: 'care',
+        ...treatmentData,
+        therapists: [{ id: 'therapist-1' }],
+      },
+    ];
+    patientCare.create.mockResolvedValue({
+      ...care,
+      treatments: storedTreatments,
+    });
+    patientCare.findUniqueOrThrow.mockResolvedValue({
+      ...care,
+      treatments: storedTreatments,
+    });
+    patientCare.update.mockResolvedValue({
+      ...updated,
+      treatments: storedTreatments,
+    });
 
     await expect(
-      service.create('p', { treatments: [entry] }),
+      service.create('p', { treatments: [treatment] }),
     ).resolves.toStrictEqual(care);
     await expect(service.get('p')).resolves.toStrictEqual(care);
     await expect(
       service.update('p', { notes: 'Follow-up' }),
     ).resolves.toStrictEqual(updated);
-    expect(patientCare.update.mock.calls[0][0].include).toEqual({
-      treatments: { orderBy: { id: 'asc' } },
-    });
+    expect(
+      patientCare.update.mock.calls[0][0].include.treatments.select.therapists,
+    ).toMatchObject({ select: { id: true } });
   });
 
   it('creates care and its treatments together and includes them on reads', async () => {
     const { patientCare, service } = setup();
-    const treatments = [{ treatments: ['logo' as const], timesPerMonth: 4 }];
+    const treatments = [{ ...treatment, therapistIds: ['therapist-1'] }];
     await service.create('p', { diagnosisDate: '2024-05-01', treatments });
-    const include = { treatments: { orderBy: { id: 'asc' } } };
+    const include = patientCare.create.mock.calls[0][0].include;
     expect(patientCare.create).toHaveBeenCalledWith({
       data: {
         diagnosisDate: new Date('2024-05-01'),
-        treatments: { create: treatments },
+        treatments: {
+          create: [
+            {
+              ...treatmentData,
+              therapists: {
+                connect: [{ id: 'therapist-1', role: 'therapist' }],
+              },
+            },
+          ],
+        },
         patient: { connect: { id: 'p' } },
       },
       include,
@@ -70,11 +115,11 @@ describe('PatientCareService', () => {
 
   it('replaces all treatments with the supplied list', async () => {
     const { patientCare, service } = setup();
-    const treatments = [{ treatments: ['logo' as const], timesPerMonth: 20 }];
+    const treatments = [treatment];
     await service.update('p', { treatments });
     expect(patientCare.update.mock.calls[0][0]).toMatchObject({
       where: { patientId: 'p' },
-      data: { treatments: { deleteMany: {}, create: treatments } },
+      data: { treatments: { deleteMany: {}, create: [treatmentData] } },
     });
   });
 
@@ -96,4 +141,33 @@ describe('PatientCareService', () => {
       });
     },
   );
+});
+
+describe('PatientCareDto treatment validation', () => {
+  const pipe = new ValidationPipe({ whitelist: true, transform: true });
+
+  it.each(
+    [[], [0], [8], ['1'], ['monday'], [1, 1], [1.5]].map((frequency) => ({
+      frequency,
+    })),
+  )('rejects invalid weekday selection %j', async ({ frequency }) => {
+    await expect(
+      pipe.transform(
+        { treatments: [{ treatment: 'logo', frequency }] },
+        { type: 'body', metatype: PatientCareDto },
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('accepts a single treatment with valid numeric weekdays and no therapist IDs', async () => {
+    const input = {
+      treatments: [{ treatment: 'logo', frequency: [1, 6, 7] }],
+    };
+    await expect(
+      pipe.transform(input, {
+        type: 'body',
+        metatype: PatientCareDto,
+      }),
+    ).resolves.toMatchObject(input);
+  });
 });

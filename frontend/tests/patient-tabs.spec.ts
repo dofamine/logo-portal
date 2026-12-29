@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { EWeekDayIndex } from '../../src/shared/week-day-index';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPatientContact } from '../src/app/shared/models/contact.model';
@@ -60,7 +61,7 @@ function routeFor(
 describe('patient tab forms and API calls', () => {
   let injector: EnvironmentInjector;
   const builder = new FormBuilder().nonNullable;
-  const http = { post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
+  const http = { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
   const notifications = { success: vi.fn(), error: vi.fn() };
   const unsavedChanges = { canLeave: vi.fn() };
   let forms: PatientFormService;
@@ -68,6 +69,7 @@ describe('patient tab forms and API calls', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    http.get.mockReturnValue(of([]));
     injector = createEnvironmentInjector(
       [],
       null as unknown as EnvironmentInjector,
@@ -220,8 +222,18 @@ describe('patient tab forms and API calls', () => {
     diagnosisDate: null,
     notes: null,
     treatments: [
-      { id: 'old-1', treatments: ['logo'], timesPerMonth: 4 },
-      { id: 'old-2', treatments: ['tnpm'], timesPerMonth: 1 },
+      {
+        id: 'old-1',
+        treatment: 'logo',
+        frequency: [EWeekDayIndex.monday],
+        therapistIds: ['therapist-1'],
+      },
+      {
+        id: 'old-2',
+        treatment: 'tnpm',
+        frequency: [EWeekDayIndex.sunday],
+        therapistIds: [],
+      },
     ],
   };
 
@@ -249,6 +261,44 @@ describe('patient tab forms and API calls', () => {
     });
   });
 
+  it('requires weekdays and saves numeric indexes with optional therapist assignments', async () => {
+    const component = care(null);
+    component.addTreatment();
+    const group = component.form.controls.treatments.at(0);
+    group.controls.treatment.setValue('logo');
+    await component.save();
+    expect(http.post).not.toHaveBeenCalled();
+
+    const frequency = [
+      EWeekDayIndex.monday,
+      EWeekDayIndex.saturday,
+      EWeekDayIndex.sunday,
+    ];
+    const therapistIds = ['therapist-1', 'therapist-2'];
+    group.patchValue({ frequency, therapistIds });
+    http.post.mockReturnValue(
+      of({
+        ...savedCare,
+        treatments: [
+          { id: 'saved', treatment: 'logo', frequency, therapistIds },
+        ],
+      }),
+    );
+    await component.save();
+
+    expect(http.post).toHaveBeenCalledExactlyOnceWith(patientUrl + '/care', {
+      diagnosis: null,
+      diagnosisDate: null,
+      notes: null,
+      treatments: [{ treatment: 'logo', frequency: [1, 6, 7], therapistIds }],
+    });
+    expect(component.form.controls.treatments.at(0).getRawValue()).toEqual({
+      treatment: 'logo',
+      frequency,
+      therapistIds,
+    });
+  });
+
   it('sends the entire remaining treatment list after removal, then clears it with an empty array', async () => {
     const component = care(savedCare);
     const [, kept] = savedCare.treatments;
@@ -261,7 +311,7 @@ describe('patient tab forms and API calls', () => {
       diagnosis: null,
       diagnosisDate: null,
       notes: null,
-      treatments: [{ treatments: ['tnpm'], timesPerMonth: 1 }],
+      treatments: [{ treatment: 'tnpm', frequency: [7], therapistIds: [] }],
     });
 
     component.removeTreatment(0);

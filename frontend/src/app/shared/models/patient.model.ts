@@ -1,10 +1,5 @@
 // @ts-ignore
-import { EActivity, EPatientStatus, ETreatment } from '@prisma-shared/enums';
-
-export interface IPatientTreatment {
-  types: ETreatment[];
-  timesPerMonth: number;
-}
+import { EActivity, EPatientStatus } from '@prisma-shared/enums';
 
 export interface IPatientClass {
   class: string;
@@ -41,7 +36,6 @@ export interface IPatientPreview {
   fiscalCode: string;
   birthday: string | null;
   email: string | null;
-  treatments?: IPatientTreatment[];
   activity: EActivity;
   status: EPatientStatus;
   createdAt: string;
@@ -58,7 +52,6 @@ export class PatientPreviewModel implements IPatientPreview {
   fiscalCode: string;
   birthday: string;
   email: string;
-  treatments: IPatientTreatment[];
   activity: EActivity;
   status: EPatientStatus;
   createdAt: string;
@@ -74,7 +67,6 @@ export class PatientPreviewModel implements IPatientPreview {
     this.fiscalCode = props.fiscalCode?.trim() ?? '';
     this.birthday = props.birthday?.slice(0, 10) ?? '';
     this.email = props.email?.trim() ?? '';
-    this.treatments = props.treatments ?? [];
     this.activity = props.activity ?? EActivity.none;
     this.createdAt = props.createdAt ?? '';
     this.scheduledDeletionAt = props.scheduledDeletionAt ?? null;

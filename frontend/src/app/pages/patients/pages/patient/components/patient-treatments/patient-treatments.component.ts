@@ -5,20 +5,16 @@ import {
   FormArray,
   FormControl,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
+import { ChipModule } from 'primeng/chip';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { SliderModule } from 'primeng/slider';
-import { MultiselectActionsComponent } from '../../../../../../shared/components/multiselect-actions/multiselect-actions.component';
-import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
+import { SelectModule } from 'primeng/select';
+import { EWeekDayIndex } from '@shared/week-day-index';
 import { TREATMENT_OPTIONS } from '../../../../../../shared/constants/patient-treatments';
-import {
-  MAX_TREATMENT_GROUPS,
-  TREATMENT_MONTHLY_COUNT,
-} from '../../../../config';
+import { MAX_TREATMENT_GROUPS } from '../../../../config';
+import type { ITherapistOption } from '../../../../services/patient-care.service';
 import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care.component';
 
 @Component({
@@ -26,14 +22,11 @@ import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care
   imports: [
     TranslocoPipe,
     LocalizedLabelsPipe,
-    FormsModule,
     ReactiveFormsModule,
     ButtonModule,
-    InputTextModule,
+    ChipModule,
     MultiSelectModule,
-    SliderModule,
-    MultiselectActionsComponent,
-    ControlErrorPipe,
+    SelectModule,
   ],
   templateUrl: './patient-treatments.component.html',
   styleUrl: './patient-treatments.component.css',
@@ -46,20 +39,30 @@ export class PatientTreatmentsComponent {
   readonly add = output<void>();
   readonly remove = output<number>();
 
+  // Therapist options and their request state.
+  readonly therapists = input.required<ITherapistOption[]>();
+  readonly loadingTherapists = input.required<boolean>();
+  readonly therapistsLoadFailed = input.required<boolean>();
+  readonly retryTherapists = output<void>();
+
   // Treatment options and limits.
   readonly options = TREATMENT_OPTIONS;
   readonly maxGroups = MAX_TREATMENT_GROUPS;
-  readonly monthlyCount = TREATMENT_MONTHLY_COUNT;
+  readonly weekDays = Object.values(EWeekDayIndex).filter(
+    (value) => typeof value === 'number',
+  );
 
-  getSliderValue(timesPerMonth: number | null): number {
-    const { min, max } = this.monthlyCount;
-    return Math.min(max, Math.max(min, Math.round(timesPerMonth ?? min)));
-  }
+  updateFrequency(
+    control: FormControl<EWeekDayIndex[]>,
+    day: EWeekDayIndex,
+  ): void {
+    if (this.saving() || control.disabled) return;
 
-  setTimesPerMonth(control: FormControl<number | null>, value: number): void {
-    if (this.saving()) return;
-
+    const selectedDays = control.value;
+    const frequency = selectedDays.includes(day)
+      ? selectedDays.filter((selected) => selected !== day)
+      : [...selectedDays, day].sort((a, b) => a - b);
     control.markAsDirty();
-    control.setValue(value);
+    control.setValue(frequency);
   }
 }

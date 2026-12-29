@@ -38,12 +38,11 @@ export function getPatientYearCounts(
     totals AS (
       SELECT year, count(*)::int AS total FROM patient_years GROUP BY year
     ), treatment_counts AS (
-      SELECT patient_years.year, types.treatment, count(DISTINCT patient_years.id)::int AS total
+      SELECT patient_years.year, treatment.treatment, count(DISTINCT patient_years.id)::int AS total
       FROM patient_years
       JOIN patient_care AS care ON care."patientId" = patient_years.id
       JOIN treatment ON treatment."patientCareId" = care.id
-      CROSS JOIN LATERAL unnest(treatment.treatments) AS types(treatment)
-      GROUP BY patient_years.year, types.treatment
+      GROUP BY patient_years.year, treatment.treatment
     )
     SELECT periods.year, coalesce(totals.total, 0) AS total,
       jsonb_object_agg(types.treatment, coalesce(treatment_counts.total, 0)) AS treatments

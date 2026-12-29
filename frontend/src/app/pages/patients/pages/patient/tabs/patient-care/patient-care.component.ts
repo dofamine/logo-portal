@@ -1,23 +1,27 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  AbstractControl,
   FormArray,
   FormControl,
   FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TextareaModule } from 'primeng/textarea';
 import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
-import { ETreatment } from '@prisma-shared/enums';
+import type { ETreatment } from '@prisma-shared/enums';
+import type { EWeekDayIndex } from '@shared/week-day-index';
 import {
   IPatientCare,
   IPatientCareInput,
-  ITreatmentInput,
+  ITherapistOption,
+  ITreatmentRecord,
   PatientCareService,
 } from '../../../../services/patient-care.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
@@ -32,10 +36,7 @@ import { PatientTreatmentsComponent } from '../../components/patient-treatments/
 import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
-import {
-  MAX_TREATMENT_GROUPS,
-  TREATMENT_MONTHLY_COUNT,
-} from '../../../../config';
+import { MAX_TREATMENT_GROUPS } from '../../../../config';
 import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
 
 @Component({
@@ -58,12 +59,16 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
 export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
   // Care form and last saved care record.
   readonly form: FormGroup<IPatientCareForm>;
+  // Therapist options loaded for the treatment editor.
+  readonly therapists = signal<ITherapistOption[]>([]);
+  readonly loadingTherapists = signal(false);
+  readonly therapistsLoadFailed = signal(false);
   private savedCare: IPatientCare | null = null;
 
   constructor(
     private readonly builder: NonNullableFormBuilder,
     private readonly route: ActivatedRoute,
-    private readonly care: PatientCareService,
+    private readonly patientCareService: PatientCareService,
     private readonly destroyRef: DestroyRef,
     readonly patientForm: PatientFormService,
   ) {
@@ -74,6 +79,23 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data) => this.resetForm(data['care'] as IPatientCare | null));
+    void this.getTherapists();
+  }
+
+  async getTherapists(): Promise<void> {
+    this.loadingTherapists.set(true);
+    this.therapistsLoadFailed.set(false);
+    try {
+      this.therapists.set(
+        await this.patientCareService.getTherapists(
+          patientId(this.route.snapshot),
+        ),
+      );
+    } catch {
+      this.therapistsLoadFailed.set(true);
+    } finally {
+      this.loadingTherapists.set(false);
+    }
   }
 
   addTreatment(): void {
@@ -101,8 +123,8 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
       this.form,
       () =>
         this.savedCare
-          ? this.care.update(id, payload)
-          : this.care.create(id, payload),
+          ? this.patientCareService.update(id, payload)
+          : this.patientCareService.create(id, payload),
       (care) => this.resetForm(care),
     );
   }
@@ -120,10 +142,9 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
       diagnosisDate: diagnosisDate || null,
       notes: treatmentNotes.trim() || null,
       treatments: this.form.controls.treatments.dirty
-        ? treatments.map(({ types, timesPerMonth }) => ({
-            treatments: types,
-            timesPerMonth: timesPerMonth ?? TREATMENT_MONTHLY_COUNT.min,
-          }))
+        ? treatments.flatMap(({ treatment, frequency, therapistIds }) =>
+            treatment ? [{ treatment, frequency, therapistIds }] : [],
+          )
         : undefined,
     };
   }
@@ -152,46 +173,46 @@ export class PatientCareComponent implements OnInit, IUnsavedChangesPage {
       treatmentNotes: ['', Validators.maxLength(5000)],
       treatments: this.builder.array<FormGroup<IPatientTreatmentForm>>(
         [],
-        (control) => {
-          // Legacy text schedules can map to the same monthly count.
-          if (control.pristine) return null;
-
-          const rows = control.value as {
-            types: ETreatment[];
-            timesPerMonth: number | null;
-          }[];
-          const keys = rows.map((row) =>
-            JSON.stringify([[...row.types].sort(), row.timesPerMonth]),
-          );
-          return new Set(keys).size === keys.length
-            ? null
-            : { duplicateTreatment: true };
-        },
+        (control) => this.validateTreatmentGroups(control),
       ),
     });
   }
 
-  private createTreatmentGroup(
-    row?: ITreatmentInput,
-  ): FormGroup<IPatientTreatmentForm> {
-    // The migration retained treatment rows whose only type was removed.
-    const types = row?.treatments ?? [];
-    const requiresType = !row || types.length > 0;
+  private validateTreatmentGroups(
+    control: AbstractControl,
+  ): ValidationErrors | null {
+    if (control.pristine) return null;
 
+    const groups = control as FormArray<FormGroup<IPatientTreatmentForm>>;
+    if (groups.controls.some((group) => group.invalid)) return null;
+
+    const keys = groups
+      .getRawValue()
+      .map(({ treatment, frequency, therapistIds }) =>
+        JSON.stringify([
+          treatment,
+          [...frequency].sort(),
+          [...therapistIds].sort(),
+        ]),
+      );
+    return new Set(keys).size === keys.length
+      ? null
+      : { duplicateTreatment: true };
+  }
+
+  private createTreatmentGroup(
+    row?: ITreatmentRecord,
+  ): FormGroup<IPatientTreatmentForm> {
     return this.builder.group({
-      types: this.builder.control<ETreatment[]>(
-        types,
-        requiresType ? Validators.required : null,
+      treatment: new FormControl<ETreatment | null>(
+        row?.treatment ?? null,
+        Validators.required,
       ),
-      timesPerMonth: new FormControl<number | null>(
-        row?.timesPerMonth ?? TREATMENT_MONTHLY_COUNT.min,
-        [
-          Validators.required,
-          Validators.min(TREATMENT_MONTHLY_COUNT.min),
-          Validators.max(TREATMENT_MONTHLY_COUNT.max),
-          Validators.pattern(/^\d+$/),
-        ],
+      frequency: this.builder.control<EWeekDayIndex[]>(
+        row?.frequency ?? [],
+        Validators.required,
       ),
+      therapistIds: this.builder.control<string[]>(row?.therapistIds ?? []),
     });
   }
 }
@@ -204,6 +225,7 @@ interface IPatientCareForm {
 }
 
 export interface IPatientTreatmentForm {
-  types: FormControl<ETreatment[]>;
-  timesPerMonth: FormControl<number | null>;
+  treatment: FormControl<ETreatment | null>;
+  frequency: FormControl<EWeekDayIndex[]>;
+  therapistIds: FormControl<string[]>;
 }

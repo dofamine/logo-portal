@@ -1,12 +1,23 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ETreatment } from '@prisma-shared/enums';
+import type { EWeekDayIndex } from '@shared/week-day-index';
+import type { ETreatment } from '@prisma-shared/enums';
 import { optionalPatientRecord, patientResource } from './patient-resource';
 
 export interface ITreatmentInput {
-  treatments: ETreatment[];
-  timesPerMonth: number;
+  treatment: ETreatment;
+  frequency: EWeekDayIndex[];
+  therapistIds: string[];
+}
+
+export interface ITreatmentRecord extends ITreatmentInput {
+  id: string;
+}
+
+export interface ITherapistOption {
+  id: string;
+  label: string;
 }
 
 export interface IPatientCareInput {
@@ -18,7 +29,7 @@ export interface IPatientCareInput {
 
 export interface IPatientCare extends Omit<IPatientCareInput, 'treatments'> {
   id: string;
-  treatments: (ITreatmentInput & { id: string })[];
+  treatments: ITreatmentRecord[];
 }
 
 @Injectable()
@@ -29,6 +40,18 @@ export class PatientCareService {
     return optionalPatientRecord(
       firstValueFrom(this.http.get<IPatientCare>(patientResource(id, 'care'))),
     );
+  }
+
+  async getTherapists(id: string): Promise<ITherapistOption[]> {
+    const therapists = await firstValueFrom(
+      this.http.get<
+        { id: string; name: string; surname: string; email: string }[]
+      >(patientResource(id, 'care') + '/therapists'),
+    );
+    return therapists.map(({ id, name, surname, email }) => ({
+      id,
+      label: [name.trim(), surname.trim()].filter(Boolean).join(' ') || email,
+    }));
   }
 
   create(id: string, payload: IPatientCareInput): Promise<IPatientCare> {
