@@ -62,7 +62,7 @@ export interface ICalendarEventForm extends ICalendarEventFields {
 
 export const calendarGuestStatusDisplay = {
   confirmed: { icon: 'pi-check', label: 'calendar.guestAccepted' },
-  declined: { icon: 'pi-times', label: 'calendar.declined' },
+  declined: { icon: 'pi-times-circle', label: 'calendar.declined' },
   pending: { icon: 'pi-clock', label: 'calendar.pending' },
 } satisfies Record<TCalendarResponse, { icon: string; label: string }>;
 

@@ -26,6 +26,24 @@
     position: relative;
 }
 
+/* FullCalendar sets the time-grid event wrapper's stacking order inline. */
+.portal-calendar [role="listitem"]:has(> .calendar-layered-event:hover) {
+    z-index: 999 !important;
+}
+
+.portal-calendar .calendar-timed-event-status-area {
+    flex: 1;
+    min-block-size: 0;
+}
+
+.portal-calendar .calendar-event-declined {
+    opacity: 0.8;
+}
+
+.portal-calendar .calendar-layered-event:not(.calendar-event-busy) {
+    cursor: pointer;
+}
+
 .portal-calendar .calendar-event-busy {
     cursor: default;
 }

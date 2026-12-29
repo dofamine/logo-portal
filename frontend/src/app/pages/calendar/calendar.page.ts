@@ -331,6 +331,12 @@ export class CalendarPage implements OnInit {
       select: (info) => this.selectRange(info),
       dateClick: (info) => this.selectDate(info.date, info.allDay),
       eventClick: (info) => this.selectEvent(info),
+      eventInnerClass: ({ event, view }) =>
+        view.type.startsWith('timeGrid') &&
+        !event.allDay &&
+        event.extendedProps['guestStatuses']?.length
+          ? 'calendar-timed-event-status-area'
+          : '',
       eventDrop: (info) => void this.moveEvent(info),
       eventResize: (info) => void this.moveEvent(info),
     };
@@ -424,7 +430,11 @@ export class CalendarPage implements OnInit {
     const contrastColor = treatment
       ? TREATMENT_CONTRAST_COLORS[treatment]
       : 'var(--fc-pulse-event-contrast)';
+    const { guests } = event;
+    const declined =
+      guests.length > 0 && guests.every(({ status }) => status === 'declined');
     const pending = !this.patient() && event.response === 'pending';
+    const pendingClass = pending ? 'calendar-event-action-required' : '';
 
     return {
       id: event.id + ':' + event.index,
@@ -437,7 +447,7 @@ export class CalendarPage implements OnInit {
         ? `color-mix(in srgb, ${color} 45%, var(--fc-pulse-background))`
         : color,
       contrastColor: pending ? 'var(--fc-pulse-foreground)' : contrastColor,
-      className: pending ? 'calendar-event-action-required' : '',
+      className: declined ? 'calendar-event-declined' : pendingClass,
       extendedProps: {
         occurrence: event,
         actionRequired: pending,

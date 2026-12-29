@@ -563,6 +563,7 @@
   "ui.yourWorkspace": "Il tuo spazio di lavoro",
   "ui.yourWorkspaceLogoPortal": "Il tuo spazio di lavoro · Logo Portal",
   "calendar.busy": "Occupato",
+  "calendar.privateEvent": "Evento privato",
   "calendar.makeItPrivate": "Rendi privato",
   "calendar.requiredGuest": "{{name}} (obbligatorio)",
   "calendar.title": "Calendario",

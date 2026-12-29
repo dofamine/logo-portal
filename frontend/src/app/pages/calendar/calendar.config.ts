@@ -73,6 +73,7 @@ export const calendarOptions: CalendarOptions = {
   scrollTime: '07:00',
   scrollTimeReset: false,
   eventTimeFormat: clock,
+  eventClass: 'calendar-layered-event',
   slotHeaderFormat: clock,
   selectable: true,
   editable: true,

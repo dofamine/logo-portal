@@ -42,12 +42,23 @@
     <ng-template #eventContent let-info>
       @let actionRequired = info.event.extendedProps['actionRequired'];
       @let guestStatuses = info.event.extendedProps['guestStatuses'];
+      @let isPrivate = info.event.extendedProps['occurrence']?.isPrivate;
       @let rowEvent = info.event.allDay || info.view.type === 'dayGridMonth' || info.view.type === 'listWeek';
       @let timeLabel = info.event.extendedProps['busyTime'] ?? info.timeText;
-      <div [class.calendar-event-content-with-statuses]="guestStatuses?.length" class="calendar-event-content">
+      <div [class.calendar-event-content-compact]="!rowEvent && info.isShort"
+           [class.calendar-event-content-timed]="!rowEvent"
+           [class.calendar-event-content-with-statuses]="guestStatuses?.length"
+           class="calendar-event-content">
         <div [class.calendar-event-text-inline]="rowEvent || info.isShort" class="calendar-event-text">
-          @if (timeLabel) {
-            <div [class]="info.timeClass">{{ timeLabel }}</div>
+          @if (timeLabel || isPrivate) {
+            <div [class]="info.timeClass">
+              @if (isPrivate) {
+                @let privateLabel = 'calendar.privateEvent' | transloco;
+                <i [attr.aria-label]="privateLabel" [title]="privateLabel"
+                   class="pi pi-lock calendar-private-icon" role="img"></i>
+              }
+              {{ timeLabel }}
+            </div>
           }
           <div [class.calendar-invitation-title]="actionRequired && (info.isShort || rowEvent)"
                [class]="info.titleClass">
@@ -61,7 +72,7 @@
               <span [attr.aria-label]="statusLabel" [title]="statusLabel" class="calendar-guest-status" role="img">
                 <i [class]="status.icon" aria-hidden="true" class="pi"></i>
                 @if (status.showCount) {
-                  {{ status.count }}
+                  <span class="calendar-guest-status-count">{{ status.count }}</span>
                 }
               </span>
             }
