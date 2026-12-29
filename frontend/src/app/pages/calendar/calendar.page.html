@@ -42,8 +42,9 @@
     <ng-template #eventContent let-info>
       @let actionRequired = info.event.extendedProps['actionRequired'];
       @let rowEvent = info.event.allDay || info.view.type === 'dayGridMonth' || info.view.type === 'listWeek';
-      @if (info.timeText) {
-        <div [class]="info.timeClass">{{ info.timeText }}</div>
+      @let timeLabel = info.event.extendedProps['busyTime'] ?? info.timeText;
+      @if (timeLabel) {
+        <div [class]="info.timeClass">{{ timeLabel }}</div>
       }
       <div [class.calendar-invitation-title]="actionRequired && (info.isShort || rowEvent)"
            [class]="info.titleClass">
@@ -72,7 +73,8 @@
     [error]="actionError()"
     [initial]="form.initial" [loading]="loadingDirectory()" [optionsFailed]="directoryLoadFailed()"
     [options]="directory()"
-    [patientCalendar]="patient() !== null" [saving]="saving()" [selectedPeople]="form.selectedPeople" />
+    [patientCalendar]="patient() !== null" [requiredGuest]="form.requiredGuest"
+    [saving]="saving()" [selectedPeople]="form.selectedPeople" />
 } @else if (selectedEvent(); as event) {
   <app-calendar-event-details (closed)="closeDialogs()" (deleted)="deleteEvent(event)" (edited)="editEvent(event)"
                               (responded)="respondToEvent(event, $event)"

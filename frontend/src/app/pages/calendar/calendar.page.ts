@@ -48,14 +48,17 @@ import {
   getCalendarDay,
   getCalendarDefaultTiming,
   getCalendarSelectionTiming,
+  getCalendarTimeRangeLabel,
 } from './calendar-time';
 import {
   getCalendarPersonName,
+  type ICalendarBusyBlock,
   type ICalendarEventForm,
   type ICalendarOccurrence,
   type ICalendarOptions,
   type ICalendarPerson,
   type ICalendarTiming,
+  type TCalendarItem,
   type TCalendarResponse,
   type TCalendarScope,
 } from './calendar.model';
@@ -68,6 +71,7 @@ interface IEventEditor {
   initial: ICalendarEventForm;
   selectedPeople: ICalendarOptions;
   event?: ICalendarOccurrence;
+  requiredGuest?: ICalendarPerson;
   scope?: TCalendarScope;
 }
 
@@ -124,17 +128,20 @@ export class CalendarPage implements OnInit {
   protected readonly editor = signal<IEventEditor | null>(null);
   protected readonly scopePrompt = signal<TScopePrompt | null>(null);
   protected readonly saving = signal(false);
-  protected readonly canCreateEvent = computed(
-    () =>
-      !this.selectedCalendarUserId() &&
-      !this.saving() &&
-      this.patient()?.status !== EPatientStatus.deactivated,
-  );
   protected readonly actionError = signal<string | null>(null);
   protected readonly directory = signal(emptyDirectory);
   protected readonly loadingDirectory = signal(false);
   protected readonly directoryLoadFailed = signal(false);
   protected readonly options = computed(() => this.getCalendarOptions());
+  private readonly selectedCalendarUser = computed(() =>
+    this.calendarUsers().find(({ id }) => id === this.selectedCalendarUserId()),
+  );
+  protected readonly canCreateEvent = computed(
+    () =>
+      (!this.selectedCalendarUserId() || !!this.selectedCalendarUser()) &&
+      !this.saving() &&
+      this.patient()?.status !== EPatientStatus.deactivated,
+  );
   private readonly calendar = viewChild(FullCalendarComponent);
   private readonly baseOptions: CalendarOptions;
   private eventsRequestId = 0;
@@ -287,8 +294,9 @@ export class CalendarPage implements OnInit {
       );
       return;
     }
-    const patient = this.patient();
-    const event = patient ? { ...payload, patientIds: [patient.id] } : payload;
+    if (!editor) return;
+
+    const event = this.getNewEventPayload(payload, editor.requiredGuest);
     await this.saveCalendarChange(() =>
       this.calendarApiService.createEvent(event),
     );
@@ -385,7 +393,23 @@ export class CalendarPage implements OnInit {
     }
   }
 
-  private getEventInput(event: ICalendarOccurrence): EventInput {
+  private getNewEventPayload(
+    payload: ICalendarEventForm,
+    requiredGuest?: ICalendarPerson,
+  ): ICalendarEventForm {
+    const patient = this.patient();
+    return {
+      ...payload,
+      patientIds: patient ? [patient.id] : payload.patientIds,
+      guestIds: requiredGuest
+        ? [...new Set([requiredGuest.id, ...payload.guestIds])]
+        : payload.guestIds,
+    };
+  }
+
+  private getEventInput(event: TCalendarItem): EventInput {
+    if ('busy' in event) return this.getBusyEventInput(event);
+
     const treatment =
       event.eventType === ECalendarEventType.therapy ? event.treatment : null;
     const color = treatment
@@ -412,6 +436,26 @@ export class CalendarPage implements OnInit {
     };
   }
 
+  private getBusyEventInput(event: ICalendarBusyBlock): EventInput {
+    return {
+      title: this.languageService.translate('calendar.busy'),
+      start: event.allDay ? getCalendarDay(event.start) : event.start,
+      end: event.allDay ? getCalendarDay(event.end) : event.end,
+      allDay: event.allDay,
+      editable: false,
+      display: 'block',
+      color: 'var(--p-zinc-500, #71717a)',
+      contrastColor: '#fff',
+      className: 'calendar-event-busy',
+      extendedProps: {
+        busyTime: getCalendarTimeRangeLabel(
+          event,
+          this.languageService.language(),
+        ),
+      },
+    };
+  }
+
   private selectRange(info: DateSelectInfo): void {
     if (this.editor() || !this.canCreateEvent()) return;
     this.openEditor(
@@ -425,9 +469,10 @@ export class CalendarPage implements OnInit {
   }
 
   private selectEvent({ event }: EventClickInfo): void {
-    if (this.saving()) return;
+    const occurrence = this.getOccurrence(event);
+    if (!occurrence || this.saving()) return;
     this.actionError.set(null);
-    this.selectedEvent.set(this.getOccurrence(event));
+    this.selectedEvent.set(occurrence);
   }
 
   private async moveEvent({
@@ -440,7 +485,13 @@ export class CalendarPage implements OnInit {
     const end = event.end?.toISOString();
     const allDay = event.allDay;
     revert();
-    if (!start || !end || this.saving() || this.selectedCalendarUserId()) {
+    if (
+      !occurrence ||
+      !start ||
+      !end ||
+      this.saving() ||
+      this.selectedCalendarUserId()
+    ) {
       return;
     }
 
@@ -456,8 +507,8 @@ export class CalendarPage implements OnInit {
     );
   }
 
-  private getOccurrence(event: EventApi): ICalendarOccurrence {
-    return event.extendedProps['occurrence'] as ICalendarOccurrence;
+  private getOccurrence(event: EventApi): ICalendarOccurrence | undefined {
+    return event.extendedProps['occurrence'] as ICalendarOccurrence | undefined;
   }
 
   private async openScopedEditor(
@@ -486,12 +537,14 @@ export class CalendarPage implements OnInit {
     event?: ICalendarOccurrence,
     scope?: TCalendarScope,
   ): void {
-    const patients = event?.patients ?? [];
+    const patient = this.patient();
+    const patients = event?.patients ?? (patient ? [patient] : []);
     const guests = event?.guests.map(({ person }) => person) ?? [];
     this.actionError.set(null);
     this.editor.set({
       event,
       scope,
+      requiredGuest: event ? undefined : this.selectedCalendarUser(),
       selectedPeople: { patients, guests },
       initial: {
         start,
@@ -499,12 +552,14 @@ export class CalendarPage implements OnInit {
         allDay,
         title: event?.title ?? '',
         description: event?.description ?? '',
+        isPrivate: event?.isPrivate ?? false,
         eventType:
           event?.eventType ??
           (this.patient()
             ? ECalendarEventType.therapy
             : ECalendarEventType.meeting),
         treatment: event?.treatment ?? null,
+        place: event?.place ?? null,
         reminderOffsets: event?.reminderOffsets ?? [],
         repeat: scope === 'occurrence' ? 'none' : (event?.repeat ?? 'none'),
         patientIds: patients.map(({ id }) => id),

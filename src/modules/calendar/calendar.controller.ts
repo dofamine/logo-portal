@@ -23,6 +23,7 @@ import {
   CalendarService,
   type ICalendarOccurrence,
   type ICalendarOptions,
+  type TCalendarItem,
 } from './calendar.service.js';
 import type { TCalendarPerson } from './calendar-event.js';
 import {
@@ -61,23 +62,26 @@ export class CalendarController {
   }
 
   @Get('users/:userId/events')
+  @Header('Cache-Control', 'no-store')
   getUserOccurrences(
     @Param('userId') userId: string,
     @Query() query: CalendarRangeDto,
     @SessionUser() user: TSessionUser,
-  ): Promise<ICalendarOccurrence[]> {
+  ): Promise<TCalendarItem[]> {
     return this.calendarService.getUserOccurrences(query, userId, user.id);
   }
 
   @Get('events')
+  @Header('Cache-Control', 'no-store')
   getOccurrences(
     @Query() query: CalendarEventsQueryDto,
     @SessionUser() user: TSessionUser,
-  ): Promise<ICalendarOccurrence[]> {
+  ): Promise<TCalendarItem[]> {
     return this.calendarService.getOccurrences(query, user.id);
   }
 
   @Get('events/:id')
+  @Header('Cache-Control', 'no-store')
   getSeries(
     @Param('id') id: string,
     @SessionUser() user: TSessionUser,

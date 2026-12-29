@@ -9,6 +9,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   ECalendarEventType,
+  type ECalendarPlace,
   type ECalendarReminderOffset,
   type ETreatment,
 } from '@prisma-shared/enums';
@@ -34,6 +35,7 @@ import {
 } from '../../calendar.constants';
 import {
   calendarEventTypeOptions,
+  calendarPlaceOptions,
   calendarReminderOptions,
   calendarRepeatOptions,
   getCalendarPersonName,
@@ -54,8 +56,10 @@ import {
 interface IEventForm {
   title: FormControl<string>;
   description: FormControl<string>;
+  isPrivate: FormControl<boolean>;
   eventType: FormControl<ECalendarEventType>;
   treatment: FormControl<ETreatment | null>;
+  place: FormControl<ECalendarPlace | null>;
   startDate: FormControl<Date | null>;
   endDate: FormControl<Date | null>;
   startTime: FormControl<Date | null>;
@@ -93,6 +97,7 @@ export class CalendarEventFormComponent implements OnInit {
   readonly options = input.required<ICalendarOptions>();
   readonly editing = input(false);
   readonly patientCalendar = input(false);
+  readonly requiredGuest = input<ICalendarPerson>();
   readonly editScope = input<TCalendarScope | null>(null);
   readonly loading = input(false);
   readonly optionsFailed = input(false);
@@ -113,12 +118,21 @@ export class CalendarEventFormComponent implements OnInit {
       this.selectedPeople().patients,
     ),
   );
-  protected readonly guestOptions = computed(() =>
-    this.getPeopleOptions(this.options().guests, this.selectedPeople().guests),
-  );
+  protected readonly guestOptions = computed(() => {
+    const requiredGuestId = this.requiredGuest()?.id;
+    return this.getPeopleOptions(
+      this.options().guests,
+      this.selectedPeople().guests,
+    ).filter(({ id }) => id !== requiredGuestId);
+  });
+  protected readonly requiredGuestName = computed(() => {
+    const guest = this.requiredGuest();
+    return guest ? getCalendarPersonName(guest) : '';
+  });
   protected readonly repeatOptions = calendarRepeatOptions;
   protected readonly eventTypeOptions = calendarEventTypeOptions;
   protected readonly treatmentOptions = TREATMENT_OPTIONS;
+  protected readonly placeOptions = calendarPlaceOptions;
   protected readonly reminderOptions = calendarReminderOptions;
   protected readonly timeReference = createCalendarPickerTime(12);
   protected readonly timePickerStepMinutes = calendarTimePickerStepMinutes;
@@ -162,18 +176,23 @@ export class CalendarEventFormComponent implements OnInit {
     const {
       title,
       description,
+      isPrivate,
       eventType,
       treatment,
+      place,
       repeat,
       patientIds,
       guestIds,
       reminderOffsets,
     } = this.form.getRawValue();
+    const isTherapy = eventType === ECalendarEventType.therapy;
     this.submitted.emit({
       title,
       description,
+      isPrivate,
       eventType,
-      treatment: eventType === ECalendarEventType.therapy ? treatment : null,
+      treatment: isTherapy ? treatment : null,
+      place: isTherapy ? place : null,
       repeat,
       patientIds,
       guestIds,
@@ -189,11 +208,13 @@ export class CalendarEventFormComponent implements OnInit {
         nonNullable: true,
         validators: Validators.maxLength(calendarDescriptionMaxLength),
       }),
+      isPrivate: new FormControl(false, { nonNullable: true }),
       eventType: new FormControl<ECalendarEventType>(
         ECalendarEventType.meeting,
         { nonNullable: true },
       ),
       treatment: new FormControl<ETreatment | null>(null),
+      place: new FormControl<ECalendarPlace | null>(null),
       startDate: new FormControl(null, Validators.required),
       endDate: new FormControl(null, Validators.required),
       startTime: new FormControl(null),

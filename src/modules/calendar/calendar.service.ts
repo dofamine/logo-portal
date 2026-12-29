@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
   type ECalendarEventType,
+  type ECalendarPlace,
   type ECalendarReminderOffset,
   ECalendarRepeat,
   ECalendarResponse,
@@ -54,8 +55,10 @@ export interface ICalendarOccurrence {
   allDay: boolean;
   title: string;
   description: string;
+  isPrivate: boolean;
   eventType: ECalendarEventType;
   treatment: ETreatment | null;
+  place: ECalendarPlace | null;
   reminderOffsets: ECalendarReminderOffset[];
   repeat: ECalendarRepeat;
   organizer: TCalendarPerson;
@@ -69,6 +72,12 @@ type TOccurrenceDates = Pick<
   ICalendarOccurrence,
   'index' | 'start' | 'end' | 'allDay'
 >;
+
+interface ICalendarBusyBlock extends Omit<TOccurrenceDates, 'index'> {
+  busy: true;
+}
+
+export type TCalendarItem = ICalendarOccurrence | ICalendarBusyBlock;
 
 interface IScheduledEvent {
   event: TCalendarEventWithPeople;
@@ -100,26 +109,18 @@ export class CalendarService {
     return users.map(getCalendarUser);
   }
 
-  async getOccurrences(
+  getOccurrences(
     query: CalendarEventsQueryDto,
     userId: string,
-  ): Promise<ICalendarOccurrence[]> {
-    const events = await this.getScheduledEvents(
-      query,
-      userId,
-      query.patientId,
-    );
-    return events.flatMap(({ event, dates }) => {
-      const details = this.getOccurrenceDetails(event, userId);
-      return dates.map((timing) => ({ ...details, ...timing }));
-    });
+  ): Promise<TCalendarItem[]> {
+    return this.getCalendarItems(query, userId, userId, query.patientId);
   }
 
   async getUserOccurrences(
     query: CalendarRangeDto,
     calendarUserId: string,
     viewerId: string,
-  ): Promise<ICalendarOccurrence[]> {
+  ): Promise<TCalendarItem[]> {
     if (calendarUserId === viewerId)
       return this.getOccurrences(query, viewerId);
 
@@ -129,12 +130,7 @@ export class CalendarService {
     });
     if (!calendarUser) throw new NotFoundException('Calendar user not found');
 
-    const occurrences = await this.getOccurrences(query, calendarUserId);
-    return occurrences.map((occurrence) => ({
-      ...occurrence,
-      editable: false,
-      response: null,
-    }));
+    return this.getCalendarItems(query, calendarUserId, viewerId);
   }
 
   async getSeries(id: string, userId: string): Promise<ICalendarOccurrence> {
@@ -174,6 +170,47 @@ export class CalendarService {
         });
       }
     });
+  }
+
+  private async getCalendarItems(
+    query: CalendarRangeDto,
+    calendarUserId: string,
+    viewerId: string,
+    patientId?: string,
+  ): Promise<TCalendarItem[]> {
+    const events = await this.getScheduledEvents(
+      query,
+      calendarUserId,
+      patientId,
+    );
+    const interactive = calendarUserId === viewerId;
+    return events.flatMap(({ event, dates }): TCalendarItem[] => {
+      if (!this.canViewEventDetails(event, viewerId)) {
+        return dates.map(({ start, end, allDay }) => ({
+          busy: true,
+          start,
+          end,
+          allDay,
+        }));
+      }
+
+      const details = this.getOccurrenceDetails(event, viewerId, interactive);
+      return dates.map((timing) => ({ ...details, ...timing }));
+    });
+  }
+
+  private canViewEventDetails(
+    event: TCalendarEventWithPeople,
+    viewerId: string,
+  ): boolean {
+    return (
+      !event.isPrivate ||
+      event.organizerId === viewerId ||
+      event.guests.some(
+        ({ user, status }) =>
+          user.id === viewerId && status !== ECalendarResponse.declined,
+      )
+    );
   }
 
   private async getScheduledEvents(
@@ -217,14 +254,17 @@ export class CalendarService {
   private getOccurrenceDetails(
     event: TCalendarEventWithPeople,
     userId: string,
+    interactive = true,
   ): Omit<ICalendarOccurrence, keyof TOccurrenceDates> {
     return {
       id: event.id,
       seriesId: event.seriesId,
       title: event.title,
       description: event.description,
+      isPrivate: event.isPrivate,
       eventType: event.eventType,
       treatment: event.treatment,
+      place: event.place,
       reminderOffsets: event.reminderOffsets,
       repeat: event.repeat,
       organizer: getCalendarUser(event.organizer),
@@ -233,9 +273,10 @@ export class CalendarService {
         person: getCalendarUser(user),
         status,
       })),
-      editable: event.organizerId === userId,
-      response:
-        event.guests.find(({ user }) => user.id === userId)?.status ?? null,
+      editable: interactive && event.organizerId === userId,
+      response: interactive
+        ? (event.guests.find(({ user }) => user.id === userId)?.status ?? null)
+        : null,
     };
   }
 

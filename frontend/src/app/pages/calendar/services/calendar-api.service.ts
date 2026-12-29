@@ -7,6 +7,7 @@ import type {
   ICalendarOptions,
   ICalendarPerson,
   ICalendarTiming,
+  TCalendarItem,
   TCalendarResponse,
   TCalendarScope,
 } from '../calendar.model';
@@ -22,14 +23,14 @@ export class CalendarApiService {
     start: Date,
     end: Date,
     patientId?: string,
-  ): Promise<ICalendarOccurrence[]> {
+  ): Promise<TCalendarItem[]> {
     const params = {
       start: start.toISOString(),
       end: end.toISOString(),
       ...(patientId && { patientId }),
     };
     return firstValueFrom(
-      this.http.get<ICalendarOccurrence[]>(eventsUrl, { params }),
+      this.http.get<TCalendarItem[]>(eventsUrl, { params }),
     );
   }
 
@@ -49,13 +50,11 @@ export class CalendarApiService {
     userId: string,
     start: Date,
     end: Date,
-  ): Promise<ICalendarOccurrence[]> {
+  ): Promise<TCalendarItem[]> {
     const url =
       calendarUrl + '/users/' + encodeURIComponent(userId) + '/events';
     const params = { start: start.toISOString(), end: end.toISOString() };
-    return firstValueFrom(
-      this.http.get<ICalendarOccurrence[]>(url, { params }),
-    );
+    return firstValueFrom(this.http.get<TCalendarItem[]>(url, { params }));
   }
 
   getSeries(event: ICalendarOccurrence): Promise<ICalendarOccurrence> {

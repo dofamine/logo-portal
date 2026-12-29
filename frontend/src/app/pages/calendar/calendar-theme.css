@@ -26,6 +26,10 @@
     position: relative;
 }
 
+.portal-calendar .calendar-event-busy {
+    cursor: default;
+}
+
 @media (max-width: 600px) {
     .portal-calendar .calendar-range-title {
         font-size: 1.05rem;

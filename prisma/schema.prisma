@@ -335,6 +335,16 @@ enum ECalendarEventType {
   therapy
 }
 
+enum ECalendarPlace {
+  room1
+  room2
+  room3
+  room4
+  room5
+  online
+  outOfStudio
+}
+
 enum ECalendarReminderOffset {
   weekBefore
   dayBefore
@@ -346,8 +356,10 @@ model CalendarEvent {
   id              String                    @id @default(cuid())
   title           String                    @db.VarChar(200)
   description     String                    @default("") @db.Text
+  isPrivate       Boolean                   @default(false) @map("is_private")
   eventType       ECalendarEventType        @default(meeting) @map("event_type")
   treatment       ETreatment?
+  place           ECalendarPlace?
   startAt         DateTime                  @map("start_at")
   endAt           DateTime                  @map("end_at")
   allDay          Boolean                   @map("all_day")

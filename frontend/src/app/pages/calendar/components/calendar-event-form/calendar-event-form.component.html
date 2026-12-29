@@ -22,6 +22,12 @@
                   appendTo="body" formControlName="treatment"
                   inputId="calendar-treatment" optionLabel="label" optionValue="value" />
       </div>
+      <div class="field">
+        <label for="calendar-place">{{ 'calendar.place' | transloco }}</label>
+        <p-select [options]="placeOptions | localizedLabels" [placeholder]="'calendar.selectPlace' | transloco"
+                  [showClear]="true" appendTo="body" formControlName="place" inputId="calendar-place"
+                  optionLabel="label" optionValue="value" />
+      </div>
     }
     <div class="field">
       <label for="calendar-description">{{ 'calendar.description' | transloco }}</label>
@@ -93,6 +99,9 @@
     <div class="field">
       <label
         for="calendar-guests">{{ (patientCalendar() ? 'calendar.therapists' : 'calendar.guests') | transloco }}</label>
+      @if (requiredGuestName(); as guestName) {
+        <p class="form-note">{{ 'calendar.requiredGuest' | transloco: { name: guestName } }}</p>
+      }
       <p-multiselect #guestSelect [filter]="true" [loading]="loading()" [options]="guestOptions()"
                      [placeholder]="(patientCalendar() ? 'calendar.selectTherapists' : 'calendar.selectGuests') | transloco"
                      [showToggleAll]="false" appendTo="body" formControlName="guestIds"
@@ -102,6 +111,13 @@
           <app-multiselect-actions [select]="guestSelect" />
         </ng-template>
       </p-multiselect>
+    </div>
+    <div class="privacy-field">
+      <p-checkbox [binary]="true" formControlName="isPrivate" inputId="calendar-private" />
+      <label for="calendar-private">
+        <i aria-hidden="true" class="pi pi-lock"></i>
+        {{ 'calendar.makeItPrivate' | transloco }}
+      </label>
     </div>
     <div class="field">
       <label for="calendar-reminders">{{ 'calendar.reminders' | transloco }}</label>

@@ -3,6 +3,7 @@ import {
   calendarDayMs,
   calendarDefaultDurationMs,
   calendarDefaultStartHour,
+  calendarTimeZone,
 } from './calendar.constants';
 import type { ICalendarTiming } from './calendar.model';
 
@@ -79,6 +80,28 @@ export function getCalendarSelectionTiming(
     end: end.toISOString(),
     allDay,
   };
+}
+
+export function getCalendarTimeRangeLabel(
+  { start, end, allDay }: ICalendarTiming,
+  locale: string,
+): string {
+  const crossesDays = getCalendarDay(start) !== getCalendarDay(end);
+  const date = { day: 'numeric', month: 'short' } as const;
+  const time = {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  } as const;
+  const formatter = new Intl.DateTimeFormat(locale, {
+    timeZone: calendarTimeZone,
+    ...(allDay || crossesDays ? date : {}),
+    ...(!allDay ? time : {}),
+  });
+  return formatter.formatRange(
+    new Date(start),
+    allDay ? getCalendarLastDay(end) : new Date(end),
+  );
 }
 
 function getCalendarWallTime(value: string | Date): Date {

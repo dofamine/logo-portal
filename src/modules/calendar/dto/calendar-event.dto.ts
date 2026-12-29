@@ -13,9 +13,11 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import {
   ECalendarEventType,
+  ECalendarPlace,
   ECalendarReminderOffset,
   ECalendarRepeat,
   ETreatment,
@@ -62,12 +64,20 @@ export class CalendarEventDto extends CalendarTimingDto {
   @MaxLength(CALENDAR_DESCRIPTION_MAX_LENGTH)
   description = '';
 
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isPrivate?: boolean;
+
   @IsEnum(ECalendarEventType)
   eventType: ECalendarEventType = ECalendarEventType.meeting;
 
   @IsOptional()
   @IsEnum(ETreatment)
   treatment: ETreatment | null = null;
+
+  @IsOptional()
+  @IsEnum(ECalendarPlace)
+  place?: ECalendarPlace | null;
 
   @IsOptional()
   @IsArray()

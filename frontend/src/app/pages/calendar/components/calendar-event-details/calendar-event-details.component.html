@@ -33,6 +33,10 @@
         · {{ treatmentLabels[treatment] | transloco }}
       }
     </dd>
+    @if (item.place; as place) {
+      <dt>{{ 'calendar.place' | transloco }}</dt>
+      <dd>{{ ('calendar.place.' + place) | transloco }}</dd>
+    }
     <dt>{{ 'calendar.organizer' | transloco }}</dt>
     <dd>{{ personName(item.organizer) }}</dd>
     @if (item.patients.length) {

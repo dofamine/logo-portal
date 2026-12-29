@@ -24,6 +24,7 @@ describe('viewing another user’s calendar', () => {
     allDay: false,
     title: 'Patient appointment',
     description: 'Clinical notes',
+    isPrivate: false,
     eventType: ECalendarEventType.meeting,
     treatment: null,
     reminderOffsets: [],
@@ -89,6 +90,74 @@ describe('viewing another user’s calendar', () => {
       }),
     ]);
   });
+
+  it('returns only timing for a private event on another user’s calendar or a patient calendar', async () => {
+    prismaService.calendarEvent.findMany.mockResolvedValue([
+      { ...event, isPrivate: true },
+    ]);
+    const busy = { busy: true, start, end, allDay: false };
+
+    await expect(
+      calendarService.getUserOccurrences(query, colleague.id, viewerId),
+    ).resolves.toStrictEqual([busy]);
+    await expect(
+      calendarService.getOccurrences(
+        { ...query, patientId: 'patient' },
+        viewerId,
+      ),
+    ).resolves.toStrictEqual([busy]);
+    await expect(
+      calendarService.getOccurrences(query, colleague.id),
+    ).resolves.toEqual([
+      expect.objectContaining({
+        title: event.title,
+        isPrivate: true,
+        editable: true,
+      }),
+    ]);
+  });
+
+  it.each([
+    ECalendarResponse.pending,
+    ECalendarResponse.confirmed,
+    ECalendarResponse.declined,
+  ])(
+    'applies private-event visibility to guests with status %s',
+    async (status) => {
+      prismaService.calendarEvent.findMany.mockResolvedValue([
+        {
+          ...event,
+          isPrivate: true,
+          guests: [
+            {
+              user: { id: viewerId, name: 'Test', surname: 'Viewer' },
+              status,
+            },
+          ],
+        },
+      ]);
+
+      const items = await calendarService.getUserOccurrences(
+        query,
+        colleague.id,
+        viewerId,
+      );
+      if (status === ECalendarResponse.declined) {
+        expect(items).toStrictEqual([
+          { busy: true, start, end, allDay: false },
+        ]);
+        return;
+      }
+
+      expect(items).toEqual([
+        expect.objectContaining({
+          title: event.title,
+          editable: false,
+          response: null,
+        }),
+      ]);
+    },
+  );
 
   it('rejects calendars for missing or deactivated users', async () => {
     prismaService.user.findFirst.mockResolvedValue(null);

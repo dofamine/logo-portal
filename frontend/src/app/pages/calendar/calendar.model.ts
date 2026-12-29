@@ -1,5 +1,6 @@
 import {
   ECalendarEventType,
+  ECalendarPlace,
   ECalendarReminderOffset,
   type ETreatment,
 } from '@prisma-shared/enums';
@@ -28,9 +29,11 @@ export interface ICalendarTiming {
 interface ICalendarEventFields extends ICalendarTiming {
   title: string;
   description: string;
+  isPrivate: boolean;
   repeat: TCalendarRepeat;
   eventType: ECalendarEventType;
   treatment: ETreatment | null;
+  place: ECalendarPlace | null;
   reminderOffsets: ECalendarReminderOffset[];
 }
 
@@ -45,6 +48,12 @@ export interface ICalendarOccurrence extends ICalendarEventFields {
   response: TCalendarResponse | null;
 }
 
+export interface ICalendarBusyBlock extends ICalendarTiming {
+  busy: true;
+}
+
+export type TCalendarItem = ICalendarOccurrence | ICalendarBusyBlock;
+
 export interface ICalendarEventForm extends ICalendarEventFields {
   patientIds: string[];
   guestIds: string[];
@@ -54,6 +63,13 @@ export const calendarEventTypeOptions = [
   { value: ECalendarEventType.meeting, label: 'calendar.meeting' },
   { value: ECalendarEventType.therapy, label: 'calendar.therapy' },
 ];
+
+export const calendarPlaceOptions = Object.values(ECalendarPlace).map(
+  (value) => ({
+    value,
+    label: 'calendar.place.' + value,
+  }),
+);
 
 export const calendarRepeatOptions: {
   value: TCalendarRepeat;

@@ -34,9 +34,11 @@ type TEventFields = Pick<
   CalendarEvent,
   | 'title'
   | 'description'
+  | 'isPrivate'
   | 'repeat'
   | 'eventType'
   | 'treatment'
+  | 'place'
   | 'reminderOffsets'
 > &
   TEventTiming;
@@ -95,7 +97,7 @@ export class CalendarEventWriterService {
     await this.prismaService.$transaction(async (prisma) => {
       const target = await this.getTarget(prisma, id, scope, userId);
       const event = target.singleOccurrence ? target.source : target.root;
-      const fields = this.getEventFields(payload, event.reminderOffsets);
+      const fields = this.getEventFields(payload, event);
       const changes = this.getParticipantChanges(payload, event);
       await this.validateParticipants(
         prisma,
@@ -111,13 +113,7 @@ export class CalendarEventWriterService {
         return;
       }
 
-      if (event.repeat !== fields.repeat) {
-        await prisma.calendarEvent.deleteMany({
-          where: { seriesId: event.id },
-        });
-      } else if (event.repeat !== ECalendarRepeat.none) {
-        await this.updateSeriesParticipants(prisma, event.id, changes);
-      }
+      await this.updateSeriesExceptions(prisma, event, fields, changes);
       await prisma.calendarEvent.update({
         where: { id: event.id },
         data: { ...fields, ...this.getParticipantUpdate(changes) },
@@ -275,21 +271,25 @@ export class CalendarEventWriterService {
   private getOccurrenceFields({
     title,
     description,
+    isPrivate,
     startAt,
     endAt,
     allDay,
     eventType,
     treatment,
+    place,
     reminderOffsets,
   }: TEventFields): Omit<TEventFields, 'repeat'> {
     return {
       title,
       description,
+      isPrivate,
       startAt,
       endAt,
       allDay,
       eventType,
       treatment,
+      place,
       reminderOffsets,
     };
   }
@@ -331,21 +331,32 @@ export class CalendarEventWriterService {
 
   private getEventFields(
     payload: CalendarEventDto,
-    existingOffsets: CalendarEvent['reminderOffsets'] = [],
+    existing?: Pick<CalendarEvent, 'reminderOffsets' | 'isPrivate' | 'place'>,
   ): TEventFields {
     const { eventType = ECalendarEventType.meeting, treatment = null } =
       payload;
-    if ((eventType === ECalendarEventType.therapy) !== (treatment !== null)) {
+    const isTherapy = eventType === ECalendarEventType.therapy;
+    if (isTherapy !== (treatment !== null)) {
       throw new BadRequestException('Select one treatment for a therapy event');
     }
+    if (!isTherapy && payload.place != null) {
+      throw new BadRequestException(
+        'A place can only be set for therapy events',
+      );
+    }
+    const selectedPlace =
+      payload.place === undefined ? (existing?.place ?? null) : payload.place;
 
     return {
       ...getCalendarTiming(payload),
       title: payload.title.trim(),
       description: payload.description.trim(),
+      isPrivate: payload.isPrivate ?? existing?.isPrivate ?? false,
       eventType,
       treatment,
-      reminderOffsets: payload.reminderOffsets ?? existingOffsets,
+      place: isTherapy ? selectedPlace : null,
+      reminderOffsets:
+        payload.reminderOffsets ?? existing?.reminderOffsets ?? [],
       repeat: payload.repeat,
     };
   }
@@ -390,6 +401,27 @@ export class CalendarEventWriterService {
             }
           : undefined,
     };
+  }
+
+  private async updateSeriesExceptions(
+    prisma: Prisma.TransactionClient,
+    event: TEventWithParticipants,
+    fields: TEventFields,
+    changes: IEventParticipantChanges,
+  ): Promise<void> {
+    if (event.repeat !== fields.repeat) {
+      await prisma.calendarEvent.deleteMany({ where: { seriesId: event.id } });
+      return;
+    }
+    if (event.repeat === ECalendarRepeat.none) return;
+
+    await this.updateSeriesParticipants(prisma, event.id, changes);
+    if (event.isPrivate !== fields.isPrivate) {
+      await prisma.calendarEvent.updateMany({
+        where: { seriesId: event.id, cancelled: false },
+        data: { isPrivate: fields.isPrivate },
+      });
+    }
   }
 
   private async updateSeriesParticipants(

@@ -1,13 +1,16 @@
 import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
+  ECalendarEventType,
+  ECalendarPlace,
   ECalendarReminderOffset,
   ECalendarRepeat,
   ECalendarResponse,
+  ETreatment,
 } from '../../generated/prisma/enums.js';
 import { CalendarEventWriterService } from './calendar-event-writer.service.js';
 import { CalendarEventDto } from './dto/calendar-event.dto.js';
 
-describe('calendar reminder settings on edits', () => {
+describe('calendar settings on edits', () => {
   const organizerId = 'organizer-1';
   const invitedAt = new Date('2027-01-03T08:30:00Z');
   const reminderOffsets = [ECalendarReminderOffset.dayBefore];
@@ -18,6 +21,10 @@ describe('calendar reminder settings on edits', () => {
     endAt: new Date('2027-01-05T09:00:00Z'),
     repeat: ECalendarRepeat.daily,
     reminderOffsets,
+    isPrivate: true,
+    eventType: ECalendarEventType.therapy,
+    treatment: ETreatment.logo,
+    place: ECalendarPlace.room2,
     guests: [
       {
         userId: 'original-guest',
@@ -35,6 +42,7 @@ describe('calendar reminder settings on edits', () => {
       findUnique: vi.fn().mockResolvedValue(null),
       create: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
     },
   };
   const calendarEventWriterService = new CalendarEventWriterService({
@@ -55,12 +63,14 @@ describe('calendar reminder settings on edits', () => {
       start: '2027-01-06T09:00:00Z',
       end: '2027-01-06T10:00:00Z',
       repeat: series.repeat,
+      eventType: series.eventType,
+      treatment: series.treatment,
       guestIds: ['original-guest'],
       ...overrides,
     });
   }
 
-  it('keeps reminder settings and existing invitation metadata when creating an exception', async () => {
+  it('keeps place, privacy, reminders, and existing invitations when creating an exception', async () => {
     await calendarEventWriterService.updateEvent(
       series.id,
       { scope: 'occurrence', index: 1 },
@@ -72,6 +82,8 @@ describe('calendar reminder settings on edits', () => {
       data: expect.objectContaining({
         seriesId: series.id,
         occurrenceIndex: 1,
+        isPrivate: true,
+        place: ECalendarPlace.room2,
         reminderOffsets,
         guests: { create: [...series.guests, { userId: 'new-guest' }] },
       }),
@@ -89,6 +101,40 @@ describe('calendar reminder settings on edits', () => {
     expect(transaction.calendarEvent.update).toHaveBeenCalledExactlyOnceWith({
       where: { id: series.id },
       data: expect.objectContaining({ reminderOffsets: [] }),
+    });
+  });
+
+  it('applies a series privacy change to its existing occurrences', async () => {
+    await calendarEventWriterService.updateEvent(
+      series.id,
+      { scope: 'series' },
+      createEdit({ isPrivate: false }),
+      organizerId,
+    );
+
+    expect(
+      transaction.calendarEvent.updateMany,
+    ).toHaveBeenCalledExactlyOnceWith({
+      where: { seriesId: series.id, cancelled: false },
+      data: { isPrivate: false },
+    });
+    expect(transaction.calendarEvent.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: series.id },
+      data: expect.objectContaining({ isPrivate: false }),
+    });
+  });
+
+  it('clears the place when the organizer removes their selection', async () => {
+    await calendarEventWriterService.updateEvent(
+      series.id,
+      { scope: 'series' },
+      createEdit({ place: null }),
+      organizerId,
+    );
+
+    expect(transaction.calendarEvent.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: series.id },
+      data: expect.objectContaining({ place: null }),
     });
   });
 });
