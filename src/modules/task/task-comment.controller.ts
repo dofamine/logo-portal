@@ -22,8 +22,11 @@ export class TaskCommentController {
   constructor(private readonly taskCommentService: TaskCommentService) {}
 
   @Get()
-  getTaskComments(@Param('taskId') taskId: string): Promise<TTaskComment[]> {
-    return this.taskCommentService.getTaskComments(taskId);
+  getTaskComments(
+    @Param('taskId') taskId: string,
+    @SessionUser() user: TSessionUser,
+  ): Promise<TTaskComment[]> {
+    return this.taskCommentService.getTaskComments(taskId, user.id);
   }
 
   @Post()

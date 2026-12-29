@@ -31,6 +31,7 @@ export interface ICreateTask {
   body: string;
   assigneeId: string;
   priority: TTaskPriority;
+  isPrivate: boolean;
 }
 
 export interface ITask extends ICreateTask {

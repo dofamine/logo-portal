@@ -41,6 +41,7 @@
   "tasks.createTask": "Crea attività",
   "tasks.title": "Titolo",
   "tasks.body": "Descrizione",
+  "tasks.makeItPrivate": "Rendi privata",
   "tasks.assignToMe": "Assegna a me",
   "tasks.assignee": "Assegnatario",
   "tasks.assignees": "Assegnatari",

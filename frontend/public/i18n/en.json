@@ -41,6 +41,7 @@
   "tasks.createTask": "Create task",
   "tasks.title": "Title",
   "tasks.body": "Body",
+  "tasks.makeItPrivate": "Make It Private",
   "tasks.assignToMe": "Assign to me",
   "tasks.assignee": "Assignee",
   "tasks.assignees": "Assignees",

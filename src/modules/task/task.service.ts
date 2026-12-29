@@ -14,6 +14,7 @@ import {
   getTaskCursorFilter,
   getTaskOrder,
   getTaskSearchFilter,
+  getTaskVisibilityFilter,
 } from './task-query.js';
 
 const donePageSize = 50;
@@ -91,6 +92,7 @@ export class TaskService {
         assigneeId: query.assigneeIds ? { in: query.assigneeIds } : userId,
         status: query.status,
         AND: [
+          getTaskVisibilityFilter(userId),
           getTaskSearchFilter(query.search),
           paginated ? getTaskCursorFilter(query) : {},
         ],
@@ -226,6 +228,7 @@ export class TaskService {
       body: payload.body.trim(),
       priority: payload.priority,
       assigneeId: payload.assigneeId,
+      isPrivate: payload.isPrivate,
     };
   }
 

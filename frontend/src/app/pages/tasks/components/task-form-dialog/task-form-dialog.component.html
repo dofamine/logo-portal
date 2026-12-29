@@ -31,6 +31,13 @@
         <p-button (onClick)="loadAssignees()" [label]="'ui.retry' | transloco" [outlined]="true" />
       }
     </div>
+    <div class="task-privacy">
+      <p-checkbox [binary]="true" formControlName="isPrivate" inputId="task-private" />
+      <label for="task-private">
+        <i aria-hidden="true" class="pi pi-lock"></i>
+        {{ 'tasks.makeItPrivate' | transloco }}
+      </label>
+    </div>
     <div class="task-field">
       <label for="task-priority">{{ 'tasks.priority' | transloco }}</label>
       <p-select [options]="priorityOptions | localizedLabels" [placeholder]="'tasks.selectPriority' | transloco"

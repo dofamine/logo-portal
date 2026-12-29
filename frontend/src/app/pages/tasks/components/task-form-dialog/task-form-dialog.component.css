@@ -17,3 +17,10 @@
 .task-field p-select {
     width: 100%;
 }
+
+.task-privacy,
+.task-privacy label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

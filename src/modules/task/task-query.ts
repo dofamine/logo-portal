@@ -2,6 +2,14 @@ import { BadRequestException } from '@nestjs/common';
 import { EPriority, type Prisma } from '../../generated/prisma/client.js';
 import type { ListTasksDto } from './dto/list-tasks.dto.js';
 
+export function getTaskVisibilityFilter(
+  userId: string,
+): Pick<Prisma.TaskWhereInput, 'OR'> {
+  return {
+    OR: [{ isPrivate: false }, { createdById: userId }, { assigneeId: userId }],
+  };
+}
+
 export function getTaskSearchFilter(search?: string): Prisma.TaskWhereInput {
   const term = search?.trim();
   if (!term) return {};

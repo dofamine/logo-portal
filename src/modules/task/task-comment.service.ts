@@ -3,6 +3,7 @@ import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
 import type { SaveTaskCommentDto } from './dto/save-task-comment.dto.js';
+import { getTaskVisibilityFilter } from './task-query.js';
 
 const commentFields = {
   id: true,
@@ -20,9 +21,12 @@ export type TTaskComment = Prisma.TaskCommentGetPayload<{
 export class TaskCommentService {
   constructor(private readonly prismaService: PrismaService) {}
 
-  async getTaskComments(taskId: string): Promise<TTaskComment[]> {
+  async getTaskComments(
+    taskId: string,
+    userId: string,
+  ): Promise<TTaskComment[]> {
     const task = await this.prismaService.task.findUnique({
-      where: { id: taskId },
+      where: { id: taskId, ...getTaskVisibilityFilter(userId) },
       select: {
         comments: {
           select: commentFields,
@@ -44,7 +48,9 @@ export class TaskCommentService {
         data: {
           body: payload.body.trim(),
           authorName: `${user.name} ${user.surname}`.trim() || user.email,
-          task: { connect: { id: taskId } },
+          task: {
+            connect: { id: taskId, ...getTaskVisibilityFilter(user.id) },
+          },
           author: { connect: { id: user.id } },
         },
         select: { id: true },
@@ -67,7 +73,12 @@ export class TaskCommentService {
     authorId: string,
   ): Promise<void> {
     const result = await this.prismaService.taskComment.updateMany({
-      where: { taskId, id: commentId, authorId },
+      where: {
+        taskId,
+        id: commentId,
+        authorId,
+        task: getTaskVisibilityFilter(authorId),
+      },
       data: { body: payload.body.trim() },
     });
     if (!result.count) throw new NotFoundException('Comment not found');
@@ -79,7 +90,12 @@ export class TaskCommentService {
     authorId: string,
   ): Promise<void> {
     const result = await this.prismaService.taskComment.deleteMany({
-      where: { taskId, id: commentId, authorId },
+      where: {
+        taskId,
+        id: commentId,
+        authorId,
+        task: getTaskVisibilityFilter(authorId),
+      },
     });
     if (!result.count) throw new NotFoundException('Comment not found');
   }

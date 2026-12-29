@@ -1,7 +1,12 @@
-import { NotFoundException, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ValidationPipe,
+} from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
+import { CreateTaskDto } from './dto/create-task.dto.js';
 import { ListTasksDto } from './dto/list-tasks.dto.js';
 import { TaskService } from './task.service.js';
 
@@ -45,10 +50,51 @@ describe('Task board assignee filter', () => {
 
     expect(task.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ assigneeId: assigneeFilter }),
+        where: expect.objectContaining({
+          assigneeId: assigneeFilter,
+          AND: expect.arrayContaining([
+            {
+              OR: [
+                { isPrivate: false },
+                { createdById: creator.id },
+                { assigneeId: creator.id },
+              ],
+            },
+          ]),
+        }),
       }),
     );
   });
+});
+
+describe('Task privacy', () => {
+  it.each([true, false])(
+    'lets the creator set isPrivate to %s',
+    async (isPrivate) => {
+      const { service, task } = createTaskService();
+      task.findFirst.mockResolvedValue({ assigneeId });
+      task.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.updateTask(taskId, { ...payload, isPrivate }, creator);
+
+      expect(task.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { ...payload, isPrivate } }),
+      );
+    },
+  );
+
+  it.each(['false', null])(
+    'rejects a non-boolean privacy flag %j',
+    async (isPrivate) => {
+      const pipe = new ValidationPipe({ whitelist: true, transform: true });
+      await expect(
+        pipe.transform(
+          { ...payload, isPrivate },
+          { type: 'body', metatype: CreateTaskDto },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    },
+  );
 });
 
 describe('Task creator permissions', () => {

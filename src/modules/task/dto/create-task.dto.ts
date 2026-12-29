@@ -1,4 +1,11 @@
-import { IsEnum, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 import { EPriority } from '../../../generated/prisma/enums.js';
 
 export class CreateTaskDto {
@@ -19,4 +26,8 @@ export class CreateTaskDto {
 
   @IsEnum(EPriority)
   priority: EPriority;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isPrivate?: boolean;
 }

@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
@@ -26,6 +27,7 @@ interface ITaskForm {
   title: FormControl<string>;
   body: FormControl<string>;
   assigneeId: FormControl<string>;
+  isPrivate: FormControl<boolean>;
   priority: FormControl<TTaskPriority>;
 }
 
@@ -35,6 +37,7 @@ interface ITaskForm {
     ReactiveFormsModule,
     TranslocoPipe,
     ButtonModule,
+    CheckboxModule,
     DialogModule,
     InputTextModule,
     SelectModule,
@@ -117,6 +120,7 @@ export class TaskFormDialogComponent implements OnInit {
         nonNullable: true,
         validators: Validators.required,
       }),
+      isPrivate: new FormControl(false, { nonNullable: true }),
       priority: new FormControl<TTaskPriority>('low', {
         nonNullable: true,
         validators: Validators.required,
