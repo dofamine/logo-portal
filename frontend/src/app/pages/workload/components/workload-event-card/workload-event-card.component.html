@@ -15,11 +15,5 @@
       <i [attr.aria-label]="'calendar.therapists' | transloco" class="pi pi-users" role="img"></i>
       {{ therapists() }}
     </span>
-    @if (patients()) {
-      <span [title]="patients()">
-        <i [attr.aria-label]="'ui.patients' | transloco" class="pi pi-heart" role="img"></i>
-        {{ patients() }}
-      </span>
-    }
   }
 </button>

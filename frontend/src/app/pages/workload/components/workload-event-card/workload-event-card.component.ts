@@ -29,9 +29,6 @@ export class WorkloadEventCardComponent {
     getCalendarEventColors(this.item(), this.event()?.response === 'pending'),
   );
   protected readonly therapists = computed(() => this.getTherapistNames());
-  protected readonly patients = computed(
-    () => this.event()?.patients.map(getCalendarPersonName).join(', ') ?? '',
-  );
   protected readonly declined = computed(() => {
     const guests = this.event()?.guests ?? [];
     return (

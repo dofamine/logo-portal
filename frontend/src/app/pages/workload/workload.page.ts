@@ -1,9 +1,13 @@
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
+  Injector,
   type OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -69,7 +73,6 @@ export class WorkloadPage implements OnInit {
   protected readonly selectedEvent = signal<TWorkloadItem | null>(null);
   protected readonly loadingWorkload = signal(true);
   protected readonly workloadLoadFailed = signal(false);
-  // Grid layout and labels.
   protected readonly weekStartsOn = calendarWeekStartsOn;
   protected readonly hours = workloadHours;
   protected readonly eventKey = getWorkloadEventKey;
@@ -77,14 +80,14 @@ export class WorkloadPage implements OnInit {
     this.getCurrentTimePosition(),
   );
   protected readonly locale = computed(() => this.languageService.language());
-  protected readonly showAllDay = computed(() =>
-    this.columns().some(({ allDay }) => allDay.length),
-  );
-  protected readonly gridColumns = computed(() =>
-    this.columns()
-      .map(({ lanes }) => `minmax(${9 * lanes}rem, 1fr)`)
-      .join(' '),
-  );
+  private initialScrollPending = true;
+  // Grid layout and labels.
+  private readonly gridScroll =
+    viewChild.required<ElementRef<HTMLElement>>('gridScroll');
+  private readonly scheduleHeader =
+    viewChild.required<ElementRef<HTMLElement>>('scheduleHeader');
+  private readonly timedGrid =
+    viewChild.required<ElementRef<HTMLElement>>('timedGrid');
   private readonly items = signal<TWorkloadItem[]>([]);
   private readonly currentTime = signal(Date.now());
   private readonly refreshWorkload = new Subject<void>();
@@ -93,6 +96,14 @@ export class WorkloadPage implements OnInit {
   );
   protected readonly columns = computed(() =>
     getWorkloadColumns(this.items(), this.dayStart()),
+  );
+  protected readonly showAllDay = computed(() =>
+    this.columns().some(({ allDay }) => allDay.length),
+  );
+  protected readonly gridColumns = computed(() =>
+    this.columns()
+      .map(({ lanes }) => `minmax(${9 * lanes}rem, 1fr)`)
+      .join(' '),
   );
   private readonly timeWindow = computed(() =>
     getWorkloadWindow(this.dayStart()),
@@ -104,6 +115,7 @@ export class WorkloadPage implements OnInit {
     private readonly languageService: LanguageService,
     protected readonly themeService: ThemeService,
     private readonly destroyRef: DestroyRef,
+    private readonly injector: Injector,
   ) {}
 
   ngOnInit(): void {
@@ -133,6 +145,7 @@ export class WorkloadPage implements OnInit {
     )
       return;
     this.selectedDate.set(date);
+    this.initialScrollPending = false;
     this.selectedEvent.set(null);
     this.items.set([]);
     this.loadingWorkload.set(true);
@@ -184,6 +197,7 @@ export class WorkloadPage implements OnInit {
   private updateWorkload(items: TWorkloadItem[]): void {
     this.items.set(items);
     this.loadingWorkload.set(false);
+    this.scheduleInitialScroll();
     const selected = this.selectedEvent();
     if (!selected) return;
 
@@ -203,5 +217,39 @@ export class WorkloadPage implements OnInit {
       );
     });
     this.selectedEvent.set(event ?? null);
+  }
+
+  private scheduleInitialScroll(): void {
+    if (!this.initialScrollPending) return;
+    this.initialScrollPending = false;
+    const day = this.dayStart();
+
+    afterNextRender(
+      {
+        earlyRead: () =>
+          this.dayStart() === day ? this.getCurrentHourScrollTop() : null,
+        write: (top) => {
+          if (top !== null) this.gridScroll().nativeElement.scrollTop = top;
+        },
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private getCurrentHourScrollTop(): number | null {
+    const now = Date.now();
+    const { start, end } = this.timeWindow();
+    if (now < start || now >= end) return null;
+
+    const timedGrid = this.timedGrid().nativeElement;
+    const header = this.scheduleHeader().nativeElement;
+    const hourCount = this.hours.length - 1;
+    const hour = Math.floor((now - start) / ((end - start) / hourCount));
+
+    return (
+      timedGrid.offsetTop -
+      header.offsetHeight +
+      (timedGrid.clientHeight * hour) / hourCount
+    );
   }
 }

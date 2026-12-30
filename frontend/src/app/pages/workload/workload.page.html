@@ -31,10 +31,10 @@
   <p class="workload-status" role="alert">{{ 'workload.loadFailed' | transloco }}</p>
 }
 
-<div [attr.aria-busy]="loadingWorkload()" [attr.aria-label]="'workload.title' | transloco"
+<div #gridScroll [attr.aria-busy]="loadingWorkload()" [attr.aria-label]="'workload.title' | transloco"
      class="grid-scroll portal-calendar" role="region" tabindex="0">
   <div [style.--place-columns]="gridColumns()" class="schedule">
-    <div class="schedule-header">
+    <div #scheduleHeader class="schedule-header">
       <div [title]="'calendar.timeZone' | transloco" class="corner hour-column">CET</div>
       @for (column of columns(); track column.place.value) {
         <div class="place-heading">{{ column.place.label | transloco }}</div>
@@ -54,7 +54,7 @@
       </div>
     }
 
-    <div [style.--hour-count]="hours.length - 1" class="timed-grid">
+    <div #timedGrid [style.--hour-count]="hours.length - 1" class="timed-grid">
       <div class="hour-column hour-labels">
         @for (hour of hours; track hour) {
           <span>{{ hour }}</span>

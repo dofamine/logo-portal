@@ -72,6 +72,7 @@
 }
 
 .grid-scroll {
+    position: relative;
     flex: 1;
     min-height: 0;
     min-width: 0;
@@ -83,7 +84,7 @@
 
 .schedule {
     --hour-width: 3.5rem;
-    --hour-height: 8rem;
+    --hour-height: 5.6rem;
 
     display: grid;
     grid-template-columns: var(--hour-width) var(--place-columns);
@@ -182,6 +183,7 @@
 .timed-booking {
     position: absolute;
     padding: 0 0.1875rem;
+    container: workload-booking / size;
 }
 
 .current-time-line {
