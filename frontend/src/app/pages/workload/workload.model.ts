@@ -1,7 +1,6 @@
-import type { ECalendarPlace } from '@prisma-shared/enums';
-import type { TCalendarItem } from '../calendar/calendar.model';
+import type { TWorkloadItem } from '@scheduling/calendar.contract';
 
-export type TWorkloadItem = TCalendarItem & { place: ECalendarPlace };
+export type { TWorkloadItem } from '@scheduling/calendar.contract';
 
 export interface IWorkloadBooking {
   item: TWorkloadItem;

@@ -20,8 +20,12 @@ import {
   ECalendarPlace,
   ECalendarReminderOffset,
   ECalendarRepeat,
-  ETreatment,
-} from '../../../generated/prisma/enums.js';
+  type ICalendarRange,
+  type ICalendarTiming,
+  type TCalendarEventRequest,
+  type TCalendarRepeat,
+} from '../../../shared/scheduling/calendar.contract.js';
+import { ETreatment } from '../../../generated/prisma/enums.js';
 import {
   CALENDAR_DESCRIPTION_MAX_LENGTH,
   CALENDAR_MAX_OCCURRENCE_INDEX,
@@ -31,7 +35,7 @@ import {
 
 const offsetPattern = /T.*(?:Z|[+-]\d{2}:\d{2})$/;
 
-export class CalendarRangeDto {
+export class CalendarRangeDto implements ICalendarRange {
   @IsISO8601({ strict: true })
   @Matches(offsetPattern)
   start: string;
@@ -49,12 +53,18 @@ export class CalendarEventsQueryDto extends CalendarRangeDto {
   patientId?: string;
 }
 
-export class CalendarTimingDto extends CalendarRangeDto {
+export class CalendarTimingDto
+  extends CalendarRangeDto
+  implements ICalendarTiming
+{
   @IsBoolean()
   allDay = false;
 }
 
-export class CalendarEventDto extends CalendarTimingDto {
+export class CalendarEventDto
+  extends CalendarTimingDto
+  implements TCalendarEventRequest
+{
   @IsString()
   @Matches(/\S/)
   @MaxLength(CALENDAR_TITLE_MAX_LENGTH)
@@ -86,7 +96,7 @@ export class CalendarEventDto extends CalendarTimingDto {
   reminderOffsets?: ECalendarReminderOffset[];
 
   @IsEnum(ECalendarRepeat)
-  repeat: ECalendarRepeat = ECalendarRepeat.none;
+  repeat: TCalendarRepeat = ECalendarRepeat.none;
 
   @IsArray()
   @ArrayUnique()

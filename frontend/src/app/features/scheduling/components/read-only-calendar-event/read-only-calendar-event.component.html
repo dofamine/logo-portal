@@ -1,0 +1,12 @@
+@let item = event();
+@if ('busy' in item) {
+  <p-dialog (visibleChange)="closed.emit()" [draggable]="false" [header]="'calendar.busy' | transloco"
+            [modal]="true" [style]="{ width: 'min(24rem, 95vw)' }" [visible]="true" appendTo="body">
+    <p>{{ timeLabel() }}</p>
+    @if ('place' in item) {
+      <p>{{ ('calendar.place.' + item.place) | transloco }}</p>
+    }
+  </p-dialog>
+} @else {
+  <app-calendar-event-details (closed)="closed.emit()" [event]="item" [readOnly]="true" />
+}

@@ -4,18 +4,18 @@ import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import type { PatientModel } from '../../../../../../shared/models/patient.model';
-import { CalendarPage } from '../../../../../calendar/calendar.page';
+import { CalendarEditorComponent } from '../../../../../../features/scheduling/components/calendar-editor/calendar-editor.component';
 
 @Component({
   selector: 'app-patient-calendar',
-  imports: [CalendarPage],
+  imports: [CalendarEditorComponent],
   templateUrl: './patient-calendar.component.html',
   styleUrl: './patient-calendar.component.css',
 })
 export class PatientCalendarComponent implements IUnsavedChangesPage {
   // Keep the embedded calendar tied to the resolved patient.
   protected readonly patients;
-  private readonly calendarPage = viewChild(CalendarPage);
+  private readonly calendarEditor = viewChild(CalendarEditorComponent);
 
   constructor(route: ActivatedRoute) {
     this.patients = toSignal(
@@ -29,6 +29,6 @@ export class PatientCalendarComponent implements IUnsavedChangesPage {
   }
 
   canLeave(): boolean | Promise<boolean> {
-    return this.calendarPage()?.canLeave() ?? true;
+    return this.calendarEditor()?.canLeave() ?? true;
   }
 }

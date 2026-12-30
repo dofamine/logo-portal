@@ -1,16 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import type {
-  ICalendarEventForm,
   ICalendarOccurrence,
   ICalendarOptions,
   ICalendarPerson,
   ICalendarTiming,
+  TCalendarEventRequest,
   TCalendarItem,
   TCalendarResponse,
   TCalendarScope,
-} from '../calendar.model';
+  TWorkloadItem,
+} from '@scheduling/calendar.contract';
 
 const calendarUrl = '/api/calendar';
 const eventsUrl = calendarUrl + '/events';
@@ -23,15 +24,19 @@ export class CalendarApiService {
     start: Date,
     end: Date,
     patientId?: string,
-  ): Promise<TCalendarItem[]> {
+  ): Observable<TCalendarItem[]> {
     const params = {
       start: start.toISOString(),
       end: end.toISOString(),
       ...(patientId && { patientId }),
     };
-    return firstValueFrom(
-      this.http.get<TCalendarItem[]>(eventsUrl, { params }),
-    );
+    return this.http.get<TCalendarItem[]>(eventsUrl, { params });
+  }
+
+  getWorkloadOccurrences(start: Date, end: Date): Observable<TWorkloadItem[]> {
+    return this.http.get<TWorkloadItem[]>(calendarUrl + '/workload', {
+      params: { start: start.toISOString(), end: end.toISOString() },
+    });
   }
 
   getOptions(): Promise<ICalendarOptions> {
@@ -63,14 +68,14 @@ export class CalendarApiService {
     );
   }
 
-  createEvent(payload: ICalendarEventForm): Promise<void> {
+  createEvent(payload: TCalendarEventRequest): Promise<void> {
     return firstValueFrom(this.http.post<void>(eventsUrl, payload));
   }
 
   updateEvent(
     event: ICalendarOccurrence,
     scope: TCalendarScope,
-    payload: ICalendarEventForm,
+    payload: TCalendarEventRequest,
   ): Promise<void> {
     const params = this.getScopeParams(event, scope);
     return firstValueFrom(

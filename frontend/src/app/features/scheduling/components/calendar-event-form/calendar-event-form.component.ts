@@ -11,8 +11,8 @@ import {
   ECalendarEventType,
   type ECalendarPlace,
   type ECalendarReminderOffset,
-  type ETreatment,
-} from '@prisma-shared/enums';
+} from '@scheduling/calendar.contract';
+import type { ETreatment } from '@prisma-shared/enums';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DatePickerModule } from 'primeng/datepicker';

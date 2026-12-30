@@ -255,6 +255,14 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+To run the PostgreSQL integration tests, point `PORTAL_TEST_DATABASE_URL` at a
+dedicated test database. Apply migrations before running the suite.
+
+```bash
+POSTGRESS_DB_URL="$PORTAL_TEST_DATABASE_URL" npx prisma migrate deploy --config prisma7.config.ts
+npm run test:postgres
+```
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it

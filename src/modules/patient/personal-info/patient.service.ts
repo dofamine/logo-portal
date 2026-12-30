@@ -1,12 +1,12 @@
 import type { Patient, Prisma } from '../../../generated/prisma/client.js';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
+import type { ETreatment } from '../../../generated/prisma/enums.js';
+import { PatientLifecycleService } from '../lifecycle/patient-lifecycle.service.js';
 import {
-  EPatientStatus,
-  type ETreatment,
-} from '../../../generated/prisma/enums.js';
-import { PatientFileService } from '../files/patient-file.service.js';
+  type PatientPersonalInfo,
+  personalInfoSelect,
+} from '../patient-personal-info.js';
 import { patientQuery } from '../patient-query.js';
 import { UpdatePatientDto } from './update-patient.dto.js';
 import { CreatePatientDto } from './create-patient.dto.js';
@@ -24,33 +24,6 @@ const creatorSelect = {
   email: true,
 } as const;
 
-const personalInfoSelect = {
-  name: true,
-  surname: true,
-  birthday: true,
-  birthPlace: true,
-  residentPlace: true,
-  residentAddress: true,
-  livingAddress: true,
-  fiscalCode: true,
-  email: true,
-  notes: true,
-  phoneNumber: true,
-  whatsappNumber: true,
-  createdAt: true,
-  updatedAt: true,
-  status: true,
-  createdBy: {
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      surname: true,
-      birthday: true,
-    },
-  },
-} satisfies Prisma.PatientSelect;
-
 const previewSelect = {
   createdBy: { select: creatorSelect },
   id: true,
@@ -67,10 +40,6 @@ const previewSelect = {
 type PatientPreview = Prisma.PatientGetPayload<{
   select: typeof previewSelect;
 }>;
-type PatientPersonalInfo = Prisma.PatientGetPayload<{
-  select: typeof personalInfoSelect;
-}>;
-
 export interface IPatientPreviewPage {
   patients: (PatientPreview & { preferred: boolean })[];
   nextCursor: string | null;
@@ -86,11 +55,9 @@ export type TPreferredPatient = Pick<
 
 @Injectable()
 export class PatientService {
-  private readonly logger = new Logger(PatientService.name);
-
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly patientFileService: PatientFileService,
+    private readonly patientLifecycleService: PatientLifecycleService,
   ) {}
 
   createPatient(
@@ -202,7 +169,11 @@ export class PatientService {
   ): Promise<PatientPersonalInfo> {
     const personalInfo = { ...data, birthday: birthday && new Date(birthday) };
     const query = status
-      ? this.updatePatientStatus(id, status, personalInfo)
+      ? this.patientLifecycleService.updatePatientStatus(
+          id,
+          status,
+          personalInfo,
+        )
       : this.prismaService.patient.update({
           where: { id },
           data: personalInfo,
@@ -212,118 +183,7 @@ export class PatientService {
     return patientQuery(query, 'Patient', 'Fiscal code is already in use');
   }
 
-  async removePatient(id: string): Promise<void> {
-    await this.deletePatient({ id });
-  }
-
-  @Cron('0 2 1 * *', { timeZone: 'UTC', waitForCompletion: true })
-  async deleteScheduledPatients(): Promise<void> {
-    const due = {
-      status: EPatientStatus.deactivated,
-      scheduledDeletionAt: { lte: new Date() },
-    };
-    const patients = await this.prismaService.patient.findMany({
-      where: due,
-      select: { id: true },
-    });
-    for (const { id } of patients) {
-      await this.deleteScheduledPatient({ id, ...due });
-    }
-  }
-
-  private updatePatientStatus(
-    id: string,
-    status: EPatientStatus,
-    personalInfo: Prisma.PatientUpdateInput,
-  ): Promise<PatientPersonalInfo> {
-    return this.prismaService.$transaction(async (prisma) => {
-      await this.lockPatient(prisma, id);
-      const current = await prisma.patient.findUniqueOrThrow({
-        where: { id },
-        select: {
-          status: true,
-          deactivatedAt: true,
-          scheduledDeletionAt: true,
-        },
-      });
-      const now = new Date();
-
-      return prisma.patient.update({
-        where: { id },
-        data: {
-          ...personalInfo,
-          status,
-          deactivatedAt:
-            status === EPatientStatus.deactivated && current.status !== status
-              ? now
-              : current.deactivatedAt,
-          scheduledDeletionAt: this.getPatientDeletionDate(
-            status,
-            current,
-            now,
-          ),
-        },
-        select: personalInfoSelect,
-      });
-    });
-  }
-
-  private getPatientDeletionDate(
-    status: EPatientStatus,
-    current: Pick<Patient, 'status' | 'scheduledDeletionAt'>,
-    now: Date,
-  ): Date | null {
-    if (status !== EPatientStatus.deactivated) return null;
-    if (current.status === status && current.scheduledDeletionAt)
-      return current.scheduledDeletionAt;
-
-    const date = new Date(now);
-    const month = date.getUTCMonth();
-    date.setUTCFullYear(date.getUTCFullYear() + 10);
-    if (date.getUTCMonth() !== month) date.setUTCDate(0);
-    return date;
-  }
-
-  private async deleteScheduledPatient(
-    where: Prisma.PatientWhereUniqueInput & { id: string },
-  ): Promise<void> {
-    try {
-      await this.deletePatient(where);
-    } catch (error) {
-      if (error instanceof NotFoundException) return;
-      this.logger.error(
-        'Failed to delete scheduled patient ' + where.id,
-        error,
-      );
-    }
-  }
-
-  private async deletePatient(
-    where: Prisma.PatientWhereUniqueInput & { id: string },
-  ): Promise<void> {
-    const { id } = where;
-    const files = await patientQuery(
-      this.prismaService.$transaction(async (prisma) => {
-        await this.lockPatient(prisma, id);
-        // Keep the object keys stable until the foreign key detaches the files.
-        const files = await prisma.$queryRaw<
-          { id: string; objectKey: string }[]
-        >`
-          SELECT id, object_key AS "objectKey"
-          FROM patient_file WHERE "patientId" = ${id} FOR UPDATE`;
-        await prisma.patient.delete({ where, select: { id: true } });
-        return files;
-      }),
-      'Patient',
-    );
-    await this.patientFileService.deleteOrphanedFiles(files);
-  }
-
-  private async lockPatient(
-    prisma: Prisma.TransactionClient,
-    id: string,
-  ): Promise<void> {
-    await prisma.$queryRaw`SELECT capture_patient_years()`;
-    await prisma.$queryRaw`SELECT id FROM patient WHERE id = ${id} FOR UPDATE`;
+  removePatient(id: string): Promise<void> {
+    return this.patientLifecycleService.removePatient(id);
   }
 }

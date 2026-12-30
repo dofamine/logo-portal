@@ -1,3 +1,4 @@
+import { getUniquePageItems } from '../../../../shared/utils/unique-page-items';
 import { CdkDrag, type CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   Component,
@@ -196,13 +197,10 @@ export class TaskColumnComponent implements OnInit, OnChanges {
   }
 
   private setTaskPage(page: ITaskPage): void {
-    if (this.nextCursor()) {
-      const loaded = new Set(this.tasks().map((task) => task.id));
-      const additional = page.tasks.filter((task) => !loaded.has(task.id));
-      this.tasks.update((tasks) => [...tasks, ...additional]);
-    } else {
-      this.tasks.set(page.tasks);
-    }
+    this.tasks.update((tasks) => {
+      const loaded = this.nextCursor() ? tasks : [];
+      return [...loaded, ...getUniquePageItems(loaded, page.tasks)];
+    });
     this.nextCursor.set(page.nextCursor);
   }
 

@@ -25,3 +25,62 @@ h2 {
     font-size: 1.375rem;
 }
 
+.agenda-day {
+    display: grid;
+    gap: 0.375rem;
+    padding-block-start: 0.625rem;
+    border-block-start: 1px solid var(--portal-border);
+}
+
+h3 {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.agenda-events {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.agenda-event,
+.agenda-retry {
+    border: 0;
+    border-radius: 0.375rem;
+    background: var(--portal-surface-raised);
+    color: var(--portal-text);
+    cursor: pointer;
+    font: inherit;
+}
+
+.agenda-event {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.75rem;
+    width: 100%;
+    padding: 0.375rem 0.625rem;
+    border-inline-start: 0.25rem solid var(--event-color);
+    text-align: start;
+}
+
+.agenda-retry {
+    justify-self: start;
+    padding: 0.375rem 0.625rem;
+}
+
+.agenda-event:hover,
+.agenda-retry:hover {
+    background: var(--portal-accent-background);
+}
+
+.agenda-time,
+.agenda-status {
+    color: var(--portal-muted);
+    font-size: 0.875rem;
+}
+
+.agenda-status {
+    margin: 0;
+}

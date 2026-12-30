@@ -1,8 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { getCalendarEventColors } from '../../../calendar/calendar-event-colors';
-import { getCalendarTimeRangeLabel } from '../../../calendar/calendar-time';
-import { getCalendarPersonName } from '../../../calendar/calendar.model';
+import { getCalendarEventColors } from '../../../../features/scheduling/calendar-event-colors';
+import { getCalendarTimeRangeLabel } from '../../../../features/scheduling/calendar-time';
+import { getCalendarPersonName } from '../../../../features/scheduling/calendar.model';
 import type { TWorkloadItem } from '../../workload.model';
 
 @Component({

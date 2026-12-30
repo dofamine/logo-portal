@@ -1,3 +1,4 @@
+import { getUniquePageItems } from '../../../../../../shared/utils/unique-page-items';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedDatePipe } from '../../../../../../core/i18n/localized-date.pipe';
 import {
@@ -13,7 +14,17 @@ import { ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PanelModule } from 'primeng/panel';
-import { debounceTime, merge } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  map,
+  type Observable,
+  of,
+  Subject,
+  switchMap,
+  timer,
+} from 'rxjs';
 import { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import {
   IPatientNote,
@@ -39,6 +50,16 @@ import { VirtualScrollDirective } from './virtual-scroll.directive';
 interface INoteFilters {
   search: FormControl<string>;
   sort: FormControl<TPatientNoteSort>;
+}
+
+interface INotesRequest {
+  cursor: IPatientNoteCursor | null;
+  search: boolean;
+}
+
+interface ILoadedNotesPage {
+  page: IPatientNotePage;
+  append: boolean;
 }
 
 const defaultNoteQuery: IPatientNoteQuery = { search: '', sort: 'desc' };
@@ -75,7 +96,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   readonly noteDialog = signal<TNoteDialog | null>(null);
   readonly dialog = viewChild(PatientNoteDialogComponent);
   readonly savingNote = signal(false);
-  private notesRequestId = 0;
+  private readonly notesRequests = new Subject<INotesRequest | null>();
   private expandNewNotes = false;
 
   constructor(
@@ -92,6 +113,13 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   }
 
   ngOnInit(): void {
+    this.notesRequests
+      .pipe(
+        switchMap((request) => (request ? this.getNotesPage(request) : EMPTY)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ page, append }) => this.setNotesPage(page, append));
+
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data) =>
@@ -133,14 +161,14 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     this.expandedNoteIds.set(new Set());
   }
 
-  async loadMoreNotes(retry = false): Promise<void> {
+  loadMoreNotes(retry = false): void {
     if (this.loadingNotes() || this.savingNote()) return;
 
     const failed = this.notesLoadFailed();
     if (failed && !retry) return;
 
     const cursor = this.nextCursor();
-    if (cursor || failed) await this.loadNotes(cursor);
+    if (cursor || failed) this.notesRequests.next({ cursor, search: false });
   }
 
   async saveNote(payload: ISavePatientNote): Promise<void> {
@@ -178,7 +206,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
   }
 
   private setInitialNotes(page: IPatientNotePage | null): void {
-    this.notesRequestId++;
+    this.notesRequests.next(null);
     this.expandNewNotes = false;
     this.noteFilters.reset(defaultNoteQuery, { emitEvent: false });
     this.noteQuery.set(defaultNoteQuery);
@@ -197,12 +225,15 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
 
   private observeNoteFilters(): void {
     const { search, sort } = this.noteFilters.controls;
-    merge(search.valueChanges.pipe(debounceTime(300)), sort.valueChanges)
+    search.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => void this.updateNoteQuery());
+      .subscribe(() => this.updateNoteQuery(true));
+    sort.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.updateNoteQuery(false));
   }
 
-  private async updateNoteQuery(): Promise<void> {
+  private updateNoteQuery(debounceSearch: boolean): void {
     const { search, sort } = this.noteFilters.getRawValue();
     const term = search.trim();
     const previous = this.noteQuery();
@@ -210,15 +241,12 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
 
     this.noteQuery.set({ search: term, sort });
     this.setNotesPage(null);
-    await this.loadNotes(null);
+    this.notesRequests.next({ cursor: null, search: debounceSearch });
   }
 
   private setNotesPage(page: IPatientNotePage | null, append = false): void {
     const loadedNotes = append ? this.notes() : [];
-    const loadedIds = new Set(loadedNotes.map((note) => note.id));
-    const newNotes = (page?.notes ?? []).filter(
-      (note) => !loadedIds.has(note.id),
-    );
+    const newNotes = getUniquePageItems(loadedNotes, page?.notes ?? []);
     const expandedIds = append ? this.expandedNoteIds() : [];
     const newExpandedIds = this.expandNewNotes
       ? newNotes.map((note) => note.id)
@@ -229,26 +257,24 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
     this.nextCursor.set(page?.nextCursor ?? null);
   }
 
-  private async loadNotes(cursor: IPatientNoteCursor | null): Promise<void> {
-    const requestId = ++this.notesRequestId;
+  private getNotesPage({
+    cursor,
+    search,
+  }: INotesRequest): Observable<ILoadedNotesPage> {
     this.loadingNotes.set(true);
     this.notesLoadFailed.set(false);
-    try {
-      const page = await this.patientNoteService.getNotes(
-        patientId(this.route.snapshot),
-        cursor,
-        this.noteQuery(),
-      );
-      if (this.isCurrentRequest(requestId)) this.setNotesPage(page, !!cursor);
-    } catch {
-      if (this.isCurrentRequest(requestId)) this.notesLoadFailed.set(true);
-    } finally {
-      if (this.isCurrentRequest(requestId)) this.loadingNotes.set(false);
-    }
-  }
+    const id = patientId(this.route.snapshot);
+    const query = this.noteQuery();
 
-  private isCurrentRequest(requestId: number): boolean {
-    return !this.destroyRef.destroyed && requestId === this.notesRequestId;
+    return (search ? timer(300) : of(0)).pipe(
+      switchMap(() => this.patientNoteService.getNotes(id, cursor, query)),
+      map((page) => ({ page, append: cursor !== null })),
+      catchError(() => {
+        this.notesLoadFailed.set(true);
+        return EMPTY;
+      }),
+      finalize(() => this.loadingNotes.set(false)),
+    );
   }
 
   private async saveNoteChange(
@@ -263,7 +289,7 @@ export class PatientDiaryComponent implements OnInit, IUnsavedChangesPage {
       this.noteDialog.set(null);
       this.notifications.success(message);
       this.setNotesPage(null);
-      await this.loadNotes(null);
+      this.notesRequests.next({ cursor: null, search: false });
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {

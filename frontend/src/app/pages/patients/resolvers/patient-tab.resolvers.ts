@@ -1,3 +1,4 @@
+import { catchError, of } from 'rxjs';
 import type { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../../../shared/models/document.model';
 import { DocumentService } from '../services/document.service';
@@ -81,4 +82,4 @@ export const documentsResolver: ResolveFn<IDocument[] | null> = (route) =>
 export const notesResolver: ResolveFn<IPatientNotePage | null> = (route) =>
   inject(PatientNoteService)
     .getNotes(patientId(route))
-    .catch(() => null);
+    .pipe(catchError(() => of(null)));

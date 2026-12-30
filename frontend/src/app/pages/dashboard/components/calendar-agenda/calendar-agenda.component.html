@@ -1,7 +1,40 @@
-<section aria-labelledby="dashboard-calendar-title" class="calendar-agenda">
+<section aria-labelledby="dashboard-calendar-title" class="calendar-agenda portal-calendar">
   <header>
     <h2 id="dashboard-calendar-title">{{ 'calendar.upcomingEvents' | transloco }}</h2>
     <a routerLink="/calendar">{{ 'calendar.openCalendar' | transloco }}</a>
   </header>
-  <app-calendar-page [upcomingList]="true" />
+
+  @if (loadingAgenda()) {
+    <p class="agenda-status" role="status">{{ 'calendar.loadingAgenda' | transloco }}</p>
+  } @else if (agendaLoadFailed()) {
+    <p class="agenda-status" role="alert">{{ 'calendar.eventsLoadFailed' | transloco }}</p>
+    <button (click)="retryAgenda()" class="agenda-retry" type="button">{{ 'ui.retry' | transloco }}</button>
+  } @else {
+    @for (day of days(); track day.start) {
+      <div class="agenda-day">
+        <h3>{{ day.start | date: 'EEEE, d MMM' : timeZone : locale() }}</h3>
+        @if (day.events.length) {
+          <ul class="agenda-events">
+            @for (item of day.events; track eventKey(item, $index)) {
+              <li>
+                <button (click)="selectedEvent.set(item)" [style.--event-color]="eventColors(item).color"
+                        class="agenda-event"
+                        type="button">
+                  <span
+                    class="agenda-time">{{ item.allDay ? ('calendar.allDay' | transloco) : getEventTimeLabel(item) }}</span>
+                  <span>{{ 'busy' in item ? ('calendar.busy' | transloco) : item.title }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="agenda-status">{{ 'calendar.noEventsForDay' | transloco }}</p>
+        }
+      </div>
+    }
+  }
 </section>
+
+@if (selectedEvent(); as event) {
+  <app-read-only-calendar-event (closed)="selectedEvent.set(null)" [event]="event" [locale]="locale()" />
+}

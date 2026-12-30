@@ -1,3 +1,4 @@
+import { getUniquePageItems } from '../../shared/utils/unique-page-items';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { LocalizedLabelsPipe } from '../../core/i18n/localized-labels.pipe';
@@ -257,13 +258,10 @@ export class PatientsPage implements OnInit {
   }
 
   private setPatientPage(page: IPatientListPage): void {
-    this.data.update((patients) => {
-      const loadedIds = new Set(patients.map(({ id }) => id));
-      return [
-        ...patients,
-        ...page.patients.filter(({ id }) => !loadedIds.has(id)),
-      ];
-    });
+    this.data.update((patients) => [
+      ...patients,
+      ...getUniquePageItems(patients, page.patients),
+    ]);
     this.nextCursor.set(page.nextCursor);
     if (page.creators) this.creators.set(page.creators);
   }

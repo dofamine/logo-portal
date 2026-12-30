@@ -1,9 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   Component,
   computed,
   DestroyRef,
   ElementRef,
+  Inject,
   Injector,
   type OnInit,
   signal,
@@ -14,7 +16,6 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
-import { DialogModule } from 'primeng/dialog';
 import {
   catchError,
   merge,
@@ -32,18 +33,21 @@ import { ThemeService } from '../../core/services/theme.service';
 import {
   calendarRefreshIntervalMs,
   calendarWeekStartsOn,
-} from '../calendar/calendar.constants';
+} from '../../features/scheduling/calendar.constants';
 import {
   getCalendarInstant,
   getCalendarPickerDate,
-  getCalendarTimeRangeLabel,
-} from '../calendar/calendar-time';
-import { CalendarEventDetailsComponent } from '../calendar/components/calendar-event-details/calendar-event-details.component';
+} from '../../features/scheduling/calendar-time';
+import { ReadOnlyCalendarEventComponent } from '../../features/scheduling/components/read-only-calendar-event/read-only-calendar-event.component';
 import { WorkloadEventCardComponent } from './components/workload-event-card/workload-event-card.component';
-import { WorkloadApiService } from './workload-api.service';
+import { CalendarApiService } from '../../features/scheduling/calendar-api.service';
+import {
+  getCalendarItemKey,
+  getMatchingCalendarEvent,
+} from '../../features/scheduling/calendar.model';
+import { getVisibleCalendarRefreshes } from '../../features/scheduling/calendar-refresh';
 import {
   getWorkloadColumns,
-  getWorkloadEventKey,
   getWorkloadTimePosition,
   getWorkloadWindow,
   workloadHours,
@@ -57,11 +61,10 @@ import type { TWorkloadItem } from './workload.model';
     TranslocoPipe,
     ButtonModule,
     DatePickerModule,
-    DialogModule,
-    CalendarEventDetailsComponent,
+    ReadOnlyCalendarEventComponent,
     WorkloadEventCardComponent,
   ],
-  providers: [WorkloadApiService],
+  providers: [CalendarApiService],
   templateUrl: './workload.page.html',
   styleUrl: './workload.page.css',
 })
@@ -75,11 +78,19 @@ export class WorkloadPage implements OnInit {
   protected readonly workloadLoadFailed = signal(false);
   protected readonly weekStartsOn = calendarWeekStartsOn;
   protected readonly hours = workloadHours;
-  protected readonly eventKey = getWorkloadEventKey;
+  protected readonly eventKey = getCalendarItemKey;
   protected readonly currentTimePosition = computed(() =>
     this.getCurrentTimePosition(),
   );
   protected readonly locale = computed(() => this.languageService.language());
+  protected readonly showAllDay = computed(() =>
+    this.columns().some(({ allDay }) => allDay.length),
+  );
+  protected readonly gridColumns = computed(() =>
+    this.columns()
+      .map(({ lanes }) => `minmax(${9 * lanes}rem, 1fr)`)
+      .join(' '),
+  );
   private initialScrollPending = true;
   // Grid layout and labels.
   private readonly gridScroll =
@@ -97,36 +108,29 @@ export class WorkloadPage implements OnInit {
   protected readonly columns = computed(() =>
     getWorkloadColumns(this.items(), this.dayStart()),
   );
-  protected readonly showAllDay = computed(() =>
-    this.columns().some(({ allDay }) => allDay.length),
-  );
-  protected readonly gridColumns = computed(() =>
-    this.columns()
-      .map(({ lanes }) => `minmax(${9 * lanes}rem, 1fr)`)
-      .join(' '),
-  );
   private readonly timeWindow = computed(() =>
     getWorkloadWindow(this.dayStart()),
   );
 
   constructor(
-    private readonly workloadApiService: WorkloadApiService,
+    private readonly calendarApiService: CalendarApiService,
     private readonly calendarRefreshService: CalendarRefreshService,
     private readonly languageService: LanguageService,
     protected readonly themeService: ThemeService,
     private readonly destroyRef: DestroyRef,
     private readonly injector: Injector,
+    @Inject(DOCUMENT) private readonly document: Document,
   ) {}
 
   ngOnInit(): void {
     const delay =
       calendarRefreshIntervalMs - (Date.now() % calendarRefreshIntervalMs);
-    const minute = timer(delay, calendarRefreshIntervalMs).pipe(
-      tap(() => this.currentTime.set(Date.now())),
-    );
+    timer(delay, calendarRefreshIntervalMs)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.currentTime.set(Date.now()));
 
     merge(
-      minute,
+      getVisibleCalendarRefreshes(this.document),
       this.refreshWorkload,
       this.calendarRefreshService.refreshRequested$,
     )
@@ -169,10 +173,6 @@ export class WorkloadPage implements OnInit {
     return getWorkloadTimePosition(time, start, end);
   }
 
-  protected getEventTimeLabel(item: TWorkloadItem): string {
-    return getCalendarTimeRangeLabel(item, this.locale());
-  }
-
   private getCurrentTimePosition(): number | null {
     const time =
       Math.floor(this.currentTime() / calendarRefreshIntervalMs) *
@@ -183,7 +183,7 @@ export class WorkloadPage implements OnInit {
 
   private getWorkloadOccurrences(): Observable<TWorkloadItem[]> {
     const end = getCalendarInstant(this.selectedDate(), null, true);
-    return this.workloadApiService
+    return this.calendarApiService
       .getWorkloadOccurrences(this.dayStart(), end)
       .pipe(
         tap(() => this.workloadLoadFailed.set(false)),
@@ -201,22 +201,7 @@ export class WorkloadPage implements OnInit {
     const selected = this.selectedEvent();
     if (!selected) return;
 
-    const event = items.find((item) => {
-      if ('busy' in selected) {
-        return (
-          'busy' in item &&
-          item.place === selected.place &&
-          item.start === selected.start &&
-          item.end === selected.end
-        );
-      }
-      return (
-        !('busy' in item) &&
-        item.id === selected.id &&
-        item.index === selected.index
-      );
-    });
-    this.selectedEvent.set(event ?? null);
+    this.selectedEvent.set(getMatchingCalendarEvent(items, selected));
   }
 
   private scheduleInitialScroll(): void {

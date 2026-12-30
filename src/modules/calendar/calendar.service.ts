@@ -3,16 +3,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type {
+  ICalendarBusyBlock as ICalendarBusyBlockContract,
+  ICalendarOccurrence as ICalendarOccurrenceContract,
+  ICalendarOptions,
+  TCalendarItem as TCalendarItemContract,
+  TWorkloadItem as TWorkloadItemContract,
+} from '../../shared/scheduling/calendar.contract.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
-import {
-  type ECalendarEventType,
-  type ECalendarPlace,
-  type ECalendarReminderOffset,
-  ECalendarRepeat,
-  ECalendarResponse,
-  type ETreatment,
-} from '../../generated/prisma/enums.js';
+import { ECalendarResponse } from '../../generated/prisma/enums.js';
 import type {
   CalendarEventsQueryDto,
   CalendarRangeDto,
@@ -44,46 +44,22 @@ const directoryOrder = [
   { id: 'asc' },
 ] as const;
 
-export interface ICalendarOptions {
-  patients: TCalendarPerson[];
-  guests: TCalendarPerson[];
-}
+type ICalendarOccurrence = ICalendarOccurrenceContract<Date>;
+type ICalendarBusyBlock = ICalendarBusyBlockContract<Date>;
+type TCalendarItem = TCalendarItemContract<Date>;
+type TWorkloadItem = TWorkloadItemContract<Date>;
 
-export interface ICalendarOccurrence {
-  id: string;
-  seriesId: string | null;
-  index: number;
-  start: Date;
-  end: Date;
-  allDay: boolean;
-  title: string;
-  description: string;
-  isPrivate: boolean;
-  eventType: ECalendarEventType;
-  treatment: ETreatment | null;
-  place: ECalendarPlace | null;
-  reminderOffsets: ECalendarReminderOffset[];
-  repeat: ECalendarRepeat;
-  organizer: TCalendarPerson;
-  patients: TCalendarPerson[];
-  guests: { person: TCalendarPerson; status: ECalendarResponse }[];
-  editable: boolean;
-  isOrganizer: boolean;
-  response: ECalendarResponse | null;
-}
+export type {
+  ICalendarOccurrence,
+  ICalendarOptions,
+  TCalendarItem,
+  TWorkloadItem,
+};
 
 type TOccurrenceDates = Pick<
   ICalendarOccurrence,
   'index' | 'start' | 'end' | 'allDay'
 >;
-
-interface ICalendarBusyBlock extends Omit<TOccurrenceDates, 'index'> {
-  busy: true;
-}
-
-export type TCalendarItem = ICalendarOccurrence | ICalendarBusyBlock;
-
-export type TWorkloadItem = TCalendarItem & { place: ECalendarPlace };
 
 interface IScheduledEvent {
   event: TCalendarEventWithPeople;

@@ -4,57 +4,39 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
-import type { CalendarEvent, Prisma } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { ECalendarRepeat } from '../../generated/prisma/enums.js';
 import {
-  ECalendarEventType,
-  ECalendarRepeat,
-  ECalendarResponse,
-} from '../../generated/prisma/enums.js';
-import {
-  getCalendarDayStart,
   getCalendarTiming,
   getEventTiming,
   selectablePatientStatuses,
 } from './calendar-event.js';
+import {
+  getEventFields,
+  getOccurrenceChange,
+  getOccurrenceFields,
+  getSeriesTiming,
+  hasTimingChanged,
+  type TEventFields,
+  type TEventTiming,
+} from './calendar-event-change.js';
+import {
+  eventParticipantFields,
+  getInheritedParticipantCreateData,
+  getParticipantChanges,
+  getParticipantCreateData,
+  getParticipants,
+  getParticipantUpdateData,
+  hasGuestVisibleChanges,
+  type IEventParticipantChanges,
+  type TEventWithParticipants,
+  type TParticipantSelection,
+} from './calendar-participant-changes.js';
 import type {
   CalendarEventDto,
   CalendarScopeDto,
   CalendarTimingDto,
 } from './dto/calendar-event.dto.js';
-
-const eventParticipantFields = {
-  guests: { select: { userId: true, status: true, invitedAt: true } },
-  patients: { select: { patientId: true } },
-} as const satisfies Prisma.CalendarEventInclude;
-
-type TEventWithParticipants = Prisma.CalendarEventGetPayload<{
-  include: typeof eventParticipantFields;
-}>;
-type TEventTiming = ReturnType<typeof getCalendarTiming>;
-type TEventFields = Pick<
-  CalendarEvent,
-  | 'title'
-  | 'description'
-  | 'isPrivate'
-  | 'repeat'
-  | 'eventType'
-  | 'treatment'
-  | 'place'
-  | 'reminderOffsets'
-> &
-  TEventTiming;
-
-interface IParticipantDelta {
-  added: string[];
-  removed: string[];
-}
-
-interface IEventParticipantChanges {
-  guests: IParticipantDelta;
-  patients: IParticipantDelta;
-}
-
-type TParticipantSelection = Pick<CalendarEventDto, 'guestIds' | 'patientIds'>;
 
 interface IOccurrenceParticipants {
   selection: TParticipantSelection;
@@ -73,7 +55,7 @@ export class CalendarEventWriterService {
   constructor(private readonly prismaService: PrismaService) {}
 
   async createEvent(payload: CalendarEventDto, userId: string): Promise<void> {
-    const fields = this.getEventFields(payload);
+    const fields = getEventFields(payload);
     await this.prismaService.$transaction(async (prisma) => {
       await this.validateParticipants(
         prisma,
@@ -85,7 +67,7 @@ export class CalendarEventWriterService {
         data: {
           ...fields,
           organizerId: userId,
-          ...this.createParticipants(payload),
+          ...getParticipantCreateData(payload),
         },
       });
     });
@@ -100,8 +82,8 @@ export class CalendarEventWriterService {
     await this.prismaService.$transaction(async (prisma) => {
       const target = await this.getTarget(prisma, id, scope, userId);
       const event = target.singleOccurrence ? target.source : target.root;
-      const fields = this.getEventFields(payload, event);
-      const changes = this.getParticipantChanges(payload, event);
+      const fields = getEventFields(payload, event);
+      const changes = getParticipantChanges(payload, event);
       await this.validateParticipants(
         prisma,
         changes.guests.added,
@@ -134,7 +116,7 @@ export class CalendarEventWriterService {
         source,
         source.id === root.id ? index : 0,
       );
-      if (!this.hasTimingChanged(previousTiming, timing)) return;
+      if (!hasTimingChanged(previousTiming, timing)) return;
 
       if (target.singleOccurrence) {
         await this.updateOccurrence(prisma, target, { ...source, ...timing });
@@ -145,11 +127,11 @@ export class CalendarEventWriterService {
         prisma,
         root,
         {
-          ...this.getOccurrenceFields(root),
+          ...getOccurrenceFields(root),
           repeat: root.repeat,
-          ...this.getSeriesTiming(target, previousTiming, timing),
+          ...getSeriesTiming(root, previousTiming, timing),
         },
-        this.getParticipants(root),
+        getParticipants(root),
         undefined,
         source.id === root.id ? undefined : { id: source.id, timing },
       );
@@ -244,18 +226,20 @@ export class CalendarEventWriterService {
     selection: TParticipantSelection,
     changes: IEventParticipantChanges,
   ): Promise<void> {
-    if (this.hasTimingChanged(event, fields)) {
+    if (hasTimingChanged(event, fields)) {
       await this.replaceSeries(prisma, event, fields, selection, changes);
       return;
     }
 
     await this.updateSeriesExceptions(prisma, event, fields, changes);
-    const eventUpdatedAt = this.getEventUpdateTime(event, fields, changes);
+    const eventUpdatedAt = hasGuestVisibleChanges(event, fields, changes)
+      ? new Date()
+      : undefined;
     await prisma.calendarEvent.update({
       where: { id: event.id },
       data: {
         ...fields,
-        ...this.getParticipantUpdate(changes, eventUpdatedAt),
+        ...getParticipantUpdateData(changes, eventUpdatedAt),
       },
     });
   }
@@ -266,37 +250,43 @@ export class CalendarEventWriterService {
     event: TEventFields,
     participants?: IOccurrenceParticipants,
   ): Promise<void> {
-    const isException = source.id !== root.id;
-    const previousTiming = getEventTiming(source, isException ? 0 : index);
-    const rescheduled = this.hasTimingChanged(previousTiming, event);
-
-    const eventUpdatedAt = rescheduled
+    const change = getOccurrenceChange(
+      source,
+      index,
+      source.id !== root.id,
+      event,
+    );
+    const eventUpdatedAt = change.reissueInvitations
       ? undefined
       : this.getOccurrenceUpdateTime(source, event, participants);
-    if (isException && !rescheduled) {
+    if (change.operation === 'update') {
       await prisma.calendarEvent.update({
         where: { id: source.id },
         data: {
-          ...this.getOccurrenceFields(event),
+          ...getOccurrenceFields(event),
           ...(participants &&
-            this.getParticipantUpdate(participants.changes, eventUpdatedAt)),
+            getParticipantUpdateData(participants.changes, eventUpdatedAt)),
         },
       });
       return;
     }
 
-    if (isException)
+    if (change.operation === 'replace')
       await prisma.calendarEvent.delete({ where: { id: source.id } });
-    const selection = participants?.selection ?? this.getParticipants(source);
+    const selection = participants?.selection ?? getParticipants(source);
     await prisma.calendarEvent.create({
       data: {
-        ...this.getOccurrenceFields(event),
+        ...getOccurrenceFields(event),
         organizerId: root.organizerId,
         seriesId: root.id,
         occurrenceIndex: index,
-        ...(rescheduled
-          ? this.createParticipants(selection)
-          : this.getInheritedParticipants(source, selection, eventUpdatedAt)),
+        ...(change.reissueInvitations
+          ? getParticipantCreateData(selection)
+          : getInheritedParticipantCreateData(
+              source,
+              selection,
+              eventUpdatedAt,
+            )),
       },
     });
   }
@@ -307,98 +297,12 @@ export class CalendarEventWriterService {
     participants?: IOccurrenceParticipants,
   ): Date | undefined {
     if (!participants) return undefined;
-    return this.getEventUpdateTime(
+    const changed = hasGuestVisibleChanges(
       source,
       { ...event, repeat: source.repeat },
       participants.changes,
     );
-  }
-
-  private getOccurrenceFields({
-    title,
-    description,
-    isPrivate,
-    startAt,
-    endAt,
-    allDay,
-    eventType,
-    treatment,
-    place,
-    reminderOffsets,
-  }: TEventFields): Omit<TEventFields, 'repeat'> {
-    return {
-      title,
-      description,
-      isPrivate,
-      startAt,
-      endAt,
-      allDay,
-      eventType,
-      treatment,
-      place,
-      reminderOffsets,
-    };
-  }
-
-  private getParticipants(
-    event: TEventWithParticipants,
-  ): TParticipantSelection {
-    return {
-      guestIds: event.guests.map(({ userId }) => userId),
-      patientIds: event.patients.map(({ patientId }) => patientId),
-    };
-  }
-
-  private createParticipants(
-    { guestIds, patientIds }: TParticipantSelection,
-    seriesGuests?: ReadonlySet<string>,
-  ): Pick<Prisma.CalendarEventUncheckedCreateInput, 'guests' | 'patients'> {
-    return {
-      guests: {
-        create: guestIds.map((userId) => ({
-          userId,
-          ...(seriesGuests?.has(userId) && { followsSeries: true }),
-        })),
-      },
-      patients: { create: patientIds.map((patientId) => ({ patientId })) },
-    };
-  }
-
-  private getInheritedParticipants(
-    source: TEventWithParticipants,
-    selection: TParticipantSelection,
-    eventUpdatedAt?: Date,
-  ): Pick<Prisma.CalendarEventUncheckedCreateInput, 'guests' | 'patients'> {
-    const invitedGuests = new Map(
-      source.guests.map((guest) => [guest.userId, guest]),
-    );
-    return {
-      ...this.createParticipants(selection),
-      guests: {
-        create: selection.guestIds.map((userId) => {
-          const guest = invitedGuests.get(userId);
-          return guest
-            ? {
-                ...guest,
-                followsSeries: true,
-                ...(guest.status !== ECalendarResponse.declined &&
-                  eventUpdatedAt && { eventUpdatedAt }),
-              }
-            : { userId };
-        }),
-      },
-    };
-  }
-
-  private hasTimingChanged(
-    previous: TEventTiming,
-    next: TEventTiming,
-  ): boolean {
-    return (
-      previous.startAt.getTime() !== next.startAt.getTime() ||
-      previous.endAt.getTime() !== next.endAt.getTime() ||
-      previous.allDay !== next.allDay
-    );
+    return changed ? new Date() : undefined;
   }
 
   private async replaceSeries(
@@ -420,7 +324,7 @@ export class CalendarEventWriterService {
       data: {
         ...fields,
         organizerId: root.organizerId,
-        ...this.createParticipants(selection),
+        ...getParticipantCreateData(selection),
       },
       select: { id: true },
     });
@@ -448,17 +352,14 @@ export class CalendarEventWriterService {
   ): Promise<void> {
     await prisma.calendarEvent.create({
       data: {
-        ...this.getOccurrenceFields({ ...exception, startAt, endAt, allDay }),
+        ...getOccurrenceFields({ ...exception, startAt, endAt, allDay }),
         organizerId: exception.organizerId,
         seriesId,
         occurrenceIndex: exception.occurrenceIndex,
         cancelled: exception.cancelled,
         ...(exception.cancelled
           ? {}
-          : this.createParticipants(
-              this.getParticipants(exception),
-              seriesGuests,
-            )),
+          : getParticipantCreateData(getParticipants(exception), seriesGuests)),
       },
     });
   }
@@ -477,142 +378,6 @@ export class CalendarEventWriterService {
       where: { seriesId: root.id },
       include: eventParticipantFields,
     });
-  }
-
-  private getSeriesTiming(
-    { root }: ICalendarTarget,
-    previous: TEventTiming,
-    timing: TEventTiming,
-  ): TEventTiming {
-    const shifted =
-      root.startAt.getTime() +
-      (timing.startAt.getTime() - previous.startAt.getTime());
-    const startAt = timing.allDay
-      ? getCalendarDayStart(shifted)
-      : new Date(shifted);
-    const endAt = new Date(
-      startAt.getTime() + timing.endAt.getTime() - timing.startAt.getTime(),
-    );
-    return { startAt, endAt, allDay: timing.allDay };
-  }
-
-  private getEventFields(
-    payload: CalendarEventDto,
-    existing?: Pick<CalendarEvent, 'reminderOffsets' | 'isPrivate' | 'place'>,
-  ): TEventFields {
-    const { eventType = ECalendarEventType.meeting, treatment = null } =
-      payload;
-    const isTherapy = eventType === ECalendarEventType.therapy;
-    if (isTherapy !== (treatment !== null)) {
-      throw new BadRequestException('Select one treatment for a therapy event');
-    }
-    if (!isTherapy && payload.place != null) {
-      throw new BadRequestException(
-        'A place can only be set for therapy events',
-      );
-    }
-    const selectedPlace =
-      payload.place === undefined ? (existing?.place ?? null) : payload.place;
-
-    return {
-      ...getCalendarTiming(payload),
-      title: payload.title.trim(),
-      description: payload.description.trim(),
-      isPrivate: payload.isPrivate ?? existing?.isPrivate ?? false,
-      eventType,
-      treatment,
-      place: isTherapy ? selectedPlace : null,
-      reminderOffsets:
-        payload.reminderOffsets ?? existing?.reminderOffsets ?? [],
-      repeat: payload.repeat,
-    };
-  }
-
-  private getParticipantChanges(
-    payload: TParticipantSelection,
-    event: TEventWithParticipants,
-  ): IEventParticipantChanges {
-    return {
-      guests: this.getParticipantDelta(
-        event.guests.map(({ userId }) => userId),
-        payload.guestIds,
-      ),
-      patients: this.getParticipantDelta(
-        event.patients.map(({ patientId }) => patientId),
-        payload.patientIds,
-      ),
-    };
-  }
-
-  private getEventUpdateTime(
-    event: TEventWithParticipants,
-    fields: TEventFields,
-    changes: IEventParticipantChanges,
-  ): Date | undefined {
-    if (!event.guests.length) return undefined;
-
-    const detailFields = [
-      'title',
-      'description',
-      'isPrivate',
-      'repeat',
-      'eventType',
-      'treatment',
-      'place',
-    ] as const;
-    const detailsChanged = detailFields.some(
-      (field) => fields[field] !== event[field],
-    );
-    const remindersChanged =
-      fields.reminderOffsets.length !== event.reminderOffsets.length ||
-      fields.reminderOffsets.some(
-        (offset) => !event.reminderOffsets.includes(offset),
-      );
-    const participantsChanged = Object.values(changes).some(
-      ({ added, removed }) => added.length > 0 || removed.length > 0,
-    );
-    return detailsChanged || remindersChanged || participantsChanged
-      ? new Date()
-      : undefined;
-  }
-
-  private getGuestParticipantUpdate(
-    { added, removed }: IParticipantDelta,
-    eventUpdatedAt?: Date,
-  ): Prisma.CalendarEventUpdateInput['guests'] {
-    if (!added.length && !removed.length && !eventUpdatedAt) return undefined;
-
-    return {
-      deleteMany: removed.length ? { userId: { in: removed } } : undefined,
-      create: added.map((userId) => ({ userId })),
-      updateMany: eventUpdatedAt
-        ? {
-            where: {
-              userId: { notIn: [...added, ...removed] },
-              status: { not: ECalendarResponse.declined },
-            },
-            data: { eventUpdatedAt },
-          }
-        : undefined,
-    };
-  }
-
-  private getParticipantUpdate(
-    { guests, patients }: IEventParticipantChanges,
-    eventUpdatedAt?: Date,
-  ): Prisma.CalendarEventUpdateInput {
-    return {
-      guests: this.getGuestParticipantUpdate(guests, eventUpdatedAt),
-      patients:
-        patients.added.length || patients.removed.length
-          ? {
-              deleteMany: patients.removed.length
-                ? { patientId: { in: patients.removed } }
-                : undefined,
-              create: patients.added.map((patientId) => ({ patientId })),
-            }
-          : undefined,
-    };
   }
 
   private async updateSeriesExceptions(
@@ -693,18 +458,6 @@ export class CalendarEventWriterService {
         skipDuplicates: true,
       });
     }
-  }
-
-  private getParticipantDelta(
-    current: string[],
-    next: string[],
-  ): IParticipantDelta {
-    const existing = new Set(current);
-    const selected = new Set(next);
-    return {
-      added: next.filter((id) => !existing.has(id)),
-      removed: current.filter((id) => !selected.has(id)),
-    };
   }
 
   private async validateParticipants(

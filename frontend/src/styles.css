@@ -1,6 +1,6 @@
 @import 'primeicons/primeicons.css';
 @import './app/shared/styles/ui.css';
-@import './app/pages/calendar/calendar-theme.css';
+@import './app/features/scheduling/calendar-theme.css';
 
 :root {
     font-family: Inter, 'Segoe UI', system-ui, sans-serif;

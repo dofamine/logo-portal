@@ -1,4 +1,4 @@
-import { calendarPlaceOptions } from '../calendar/calendar.model';
+import { calendarPlaceOptions } from '../../features/scheduling/calendar.model';
 import type { IWorkloadBooking, TWorkloadItem } from './workload.model';
 
 interface IWorkloadColumn {
@@ -93,13 +93,4 @@ function getWorkloadBookings(
 
 function setWorkloadLaneCount(group: IWorkloadBooking[], lanes: number): void {
   for (const booking of group) booking.lanes = lanes;
-}
-
-export function getWorkloadEventKey(
-  item: TWorkloadItem,
-  position: number,
-): string {
-  return 'busy' in item
-    ? `busy:${item.start}:${item.end}:${position}`
-    : `${item.id}:${item.index}`;
 }

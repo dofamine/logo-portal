@@ -1,3 +1,4 @@
+import { getCalendarDayStart } from '../../shared/scheduling/calendar-policy.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { CalendarEvent, Prisma } from '../../generated/prisma/client.js';
 import {
@@ -5,11 +6,7 @@ import {
   ECalendarResponse,
   EPatientStatus,
 } from '../../generated/prisma/enums.js';
-import {
-  CALENDAR_CET_OFFSET_MS,
-  CALENDAR_DAY_MS,
-  CALENDAR_MAX_YEAR,
-} from './calendar.constants.js';
+import { CALENDAR_DAY_MS, CALENDAR_MAX_YEAR } from './calendar.constants.js';
 import type {
   CalendarRangeDto,
   CalendarTimingDto,
@@ -179,13 +176,6 @@ export function getOccurrenceIndexes(
     if (!exceptions.has(index)) indexes.push(index);
   }
   return indexes;
-}
-
-export function getCalendarDayStart(timestamp: number): Date {
-  const day = Math.floor(
-    (timestamp + CALENDAR_CET_OFFSET_MS) / CALENDAR_DAY_MS,
-  );
-  return new Date(day * CALENDAR_DAY_MS - CALENDAR_CET_OFFSET_MS);
 }
 
 function getRepeatInterval(repeat: ECalendarRepeat): number {

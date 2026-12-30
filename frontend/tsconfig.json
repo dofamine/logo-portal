@@ -4,6 +4,7 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "paths": {
+      "@scheduling/*": ["../src/shared/scheduling/*"],
       "@shared/week-day-index": ["../src/shared/week-day-index.ts"],
       "@prisma-shared/*": ["../src/generated/prisma/*"],
       "@shared-validation/calendar-date-range": [

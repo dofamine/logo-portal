@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import {
   IPatientNote,
   IPatientNoteCursor,
@@ -17,12 +17,10 @@ export class PatientNoteService {
     patientId: string,
     cursor: IPatientNoteCursor | null = null,
     query?: IPatientNoteQuery,
-  ): Promise<IPatientNotePage> {
-    return firstValueFrom(
-      this.http.get<IPatientNotePage>(this.getNotesUrl(patientId), {
-        params: { ...cursor, ...query },
-      }),
-    );
+  ): Observable<IPatientNotePage> {
+    return this.http.get<IPatientNotePage>(this.getNotesUrl(patientId), {
+      params: { ...cursor, ...query },
+    });
   }
 
   createNote(

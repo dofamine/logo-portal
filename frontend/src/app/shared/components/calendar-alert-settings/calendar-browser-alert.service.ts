@@ -15,7 +15,7 @@ import {
 } from 'rxjs';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { CalendarRefreshService } from '../../../core/services/calendar-refresh.service';
-import { calendarTimeZone } from '../../../pages/calendar/calendar.constants';
+import { calendarTimeZone } from '../../../features/scheduling/calendar.constants';
 import { CalendarAlertSoundService } from './calendar-alert-sound.service';
 import {
   getCalendarAlertSetting,

@@ -2,63 +2,25 @@ import {
   ECalendarEventType,
   ECalendarPlace,
   ECalendarReminderOffset,
-  type ETreatment,
-} from '@prisma-shared/enums';
+  type ICalendarOccurrence,
+  type ICalendarPerson,
+  type TCalendarItem,
+  type TCalendarRepeat,
+  type TCalendarResponse,
+} from '@scheduling/calendar.contract';
 
-export type TCalendarRepeat = 'none' | 'daily' | 'weekly';
-export type TCalendarResponse = 'pending' | 'confirmed' | 'declined';
-export type TCalendarScope = 'occurrence' | 'series';
-
-export interface ICalendarPerson {
-  id: string;
-  name: string;
-  surname: string;
-}
-
-export interface ICalendarOptions {
-  patients: ICalendarPerson[];
-  guests: ICalendarPerson[];
-}
-
-export interface ICalendarTiming {
-  start: string;
-  end: string;
-  allDay: boolean;
-}
-
-interface ICalendarEventFields extends ICalendarTiming {
-  title: string;
-  description: string;
-  isPrivate: boolean;
-  repeat: TCalendarRepeat;
-  eventType: ECalendarEventType;
-  treatment: ETreatment | null;
-  place: ECalendarPlace | null;
-  reminderOffsets: ECalendarReminderOffset[];
-}
-
-export interface ICalendarOccurrence extends ICalendarEventFields {
-  id: string;
-  seriesId: string | null;
-  index: number;
-  organizer: ICalendarPerson;
-  patients: ICalendarPerson[];
-  guests: { person: ICalendarPerson; status: TCalendarResponse }[];
-  editable: boolean;
-  isOrganizer: boolean;
-  response: TCalendarResponse | null;
-}
-
-export interface ICalendarBusyBlock extends ICalendarTiming {
-  busy: true;
-}
-
-export type TCalendarItem = ICalendarOccurrence | ICalendarBusyBlock;
-
-export interface ICalendarEventForm extends ICalendarEventFields {
-  patientIds: string[];
-  guestIds: string[];
-}
+export type {
+  ICalendarBusyBlock,
+  ICalendarEventForm,
+  ICalendarOccurrence,
+  ICalendarOptions,
+  ICalendarPerson,
+  ICalendarTiming,
+  TCalendarItem,
+  TCalendarRepeat,
+  TCalendarResponse,
+  TCalendarScope,
+} from '@scheduling/calendar.contract';
 
 export const calendarGuestStatusDisplay = {
   confirmed: { icon: 'pi-check', label: 'calendar.guestAccepted' },
@@ -129,4 +91,38 @@ export function getCalendarPersonName({
   surname,
 }: ICalendarPerson): string {
   return [name, surname].filter(Boolean).join(' ');
+}
+
+export function getCalendarItemKey(
+  item: TCalendarItem,
+  position: number,
+): string {
+  return 'busy' in item
+    ? `busy:${item.start}:${item.end}:${position}`
+    : `${item.id}:${item.index}`;
+}
+
+export function getMatchingCalendarEvent<T extends TCalendarItem>(
+  items: readonly T[],
+  selected: T,
+): T | null {
+  return (
+    items.find((item) => {
+      if ('busy' in selected) {
+        return (
+          'busy' in item &&
+          item.start === selected.start &&
+          item.end === selected.end &&
+          (!('place' in selected) ||
+            ('place' in item && item.place === selected.place))
+        );
+      }
+
+      return (
+        !('busy' in item) &&
+        item.id === selected.id &&
+        item.index === selected.index
+      );
+    }) ?? null
+  );
 }

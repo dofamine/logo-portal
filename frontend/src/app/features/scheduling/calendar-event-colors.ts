@@ -1,4 +1,4 @@
-import { ECalendarEventType } from '@prisma-shared/enums';
+import { ECalendarEventType } from '@scheduling/calendar.contract';
 import {
   TREATMENT_COLORS,
   TREATMENT_CONTRAST_COLORS,

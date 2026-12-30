@@ -83,14 +83,5 @@
 </div>
 
 @if (selectedEvent(); as event) {
-  @if ('busy' in event) {
-    <p-dialog (visibleChange)="selectedEvent.set(null)" [draggable]="false" [header]="'calendar.busy' | transloco"
-              [modal]="true" [style]="{ width: 'min(24rem, 95vw)' }"
-              [visible]="true" appendTo="body">
-      <p>{{ getEventTimeLabel(event) }}</p>
-      <p>{{ ('calendar.place.' + event.place) | transloco }}</p>
-    </p-dialog>
-  } @else {
-    <app-calendar-event-details (closed)="selectedEvent.set(null)" [event]="event" [readOnly]="true" />
-  }
+  <app-read-only-calendar-event (closed)="selectedEvent.set(null)" [event]="event" [locale]="locale()" />
 }

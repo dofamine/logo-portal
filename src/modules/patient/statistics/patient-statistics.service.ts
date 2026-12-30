@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
+import { capturePatientYears } from '../patient-reporting-snapshot.js';
 import { ETreatment } from '../../../generated/prisma/enums.js';
 import {
   getPatientYearCounts,
@@ -38,7 +39,7 @@ export class PatientStatisticsService {
 
   getActivePatientHistory(): Promise<IPatientYear[]> {
     return this.prismaService.$transaction(async (prisma) => {
-      await prisma.$queryRaw`SELECT capture_patient_years()`;
+      await capturePatientYears(prisma);
 
       const [years, [current]] = await Promise.all([
         prisma.$queryRaw<IRecordedPatientYear[]>`

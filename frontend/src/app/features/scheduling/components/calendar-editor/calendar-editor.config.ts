@@ -9,7 +9,7 @@ import {
   calendarDefaultDurationMinutes,
   calendarTimeZone,
   calendarWeekStartsOn,
-} from './calendar.constants';
+} from '../../calendar.constants';
 
 const clock = {
   hour: '2-digit',
@@ -32,15 +32,6 @@ export const compactCalendarViews = {
   timeGridDay: { titleFormat: { ...compactMonthTitle, day: 'numeric' } },
   listWeek: { titleFormat: compactMonthTitle },
 } satisfies NonNullable<CalendarOptions['views']>;
-
-export const upcomingCalendarOptions: CalendarOptions = {
-  initialView: 'listWeek',
-  views: { listWeek: { duration: { days: 7 }, dateAlignment: 'day' } },
-  headerToolbar: false,
-  height: 'auto',
-  selectable: false,
-  editable: false,
-};
 
 const calendarHeaderToolbar = {
   start: 'addEvent prev,today,next',

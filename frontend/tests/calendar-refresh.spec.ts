@@ -20,9 +20,9 @@ import type { UnsavedChangesService } from '../src/app/core/services/unsaved-cha
 import {
   getCalendarGuestStatuses,
   type ICalendarOccurrence,
-} from '../src/app/pages/calendar/calendar.model';
-import { CalendarPage } from '../src/app/pages/calendar/calendar.page';
-import type { CalendarApiService } from '../src/app/pages/calendar/services/calendar-api.service';
+} from '../src/app/features/scheduling/calendar.model';
+import { CalendarEditorComponent } from '../src/app/features/scheduling/components/calendar-editor/calendar-editor.component';
+import type { CalendarApiService } from '../src/app/features/scheduling/calendar-api.service';
 
 describe('calendar page', () => {
   const refetchEvents = vi.fn();
@@ -56,12 +56,12 @@ describe('calendar page', () => {
   });
 
   function mountCalendar(
-    context: 'personal' | 'dashboard' | 'patient',
-  ): CalendarPage {
+    context: 'personal' | 'patient',
+  ): CalendarEditorComponent {
     const page = runInInjectionContext(
       injector,
       () =>
-        new CalendarPage(
+        new CalendarEditorComponent(
           {
             getCalendarUsers: async () => [colleague],
             getOptions: async () => ({ patients: [], guests: [colleague] }),
@@ -91,14 +91,13 @@ describe('calendar page', () => {
           unselect: () => undefined,
         }),
       }),
-      upcomingList: signal(context === 'dashboard'),
       patient: signal(context === 'patient' ? patient : null),
     });
     page.ngOnInit();
     return page;
   }
 
-  it.each(['personal', 'dashboard', 'patient'] as const)(
+  it.each(['personal', 'patient'] as const)(
     'refreshes the %s calendar every 60 seconds and immediately on an alert',
     (context) => {
       mountCalendar(context);

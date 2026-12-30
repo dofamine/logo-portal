@@ -15,6 +15,7 @@ import { PatientNoteService } from './notes/patient-note.service.js';
 import { TemplateDocumentModule } from '../template-document/template-document.module.js';
 import { PatientTemplateDocumentService } from './files/patient-template-document.service.js';
 import { PatientStatisticsController } from './statistics/patient-statistics.controller.js';
+import { PatientLifecycleService } from './lifecycle/patient-lifecycle.service.js';
 import { PatientStatisticsService } from './statistics/patient-statistics.service.js';
 
 @Module({
@@ -36,6 +37,7 @@ import { PatientStatisticsService } from './statistics/patient-statistics.servic
     PatientCareService,
     PatientActivityService,
     PatientStatisticsService,
+    PatientLifecycleService,
     PatientService,
   ],
 })

@@ -23,30 +23,30 @@ import {
   FullCalendarModule,
 } from '@fullcalendar/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ECalendarEventType, EPatientStatus } from '@prisma-shared/enums';
+import { EPatientStatus } from '@prisma-shared/enums';
+import { ECalendarEventType } from '@scheduling/calendar.contract';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
-import { interval, map, merge } from 'rxjs';
-import { LanguageService } from '../../core/i18n/language.service';
-import { CalendarRefreshService } from '../../core/services/calendar-refresh.service';
-import { ThemeService } from '../../core/services/theme.service';
-import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
-import { MOBILE_WORKSPACE_QUERY } from '../../shared/constants/workspace-breakpoints';
-import { getCalendarEventColors } from './calendar-event-colors';
+import { firstValueFrom, interval, map, merge } from 'rxjs';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { CalendarRefreshService } from '../../../../core/services/calendar-refresh.service';
+import { ThemeService } from '../../../../core/services/theme.service';
+import { UnsavedChangesService } from '../../../../core/services/unsaved-changes.service';
+import { MOBILE_WORKSPACE_QUERY } from '../../../../shared/constants/workspace-breakpoints';
+import { getCalendarEventColors } from '../../calendar-event-colors';
 import {
   calendarOptions,
   calendarUserToolbar,
   compactCalendarViewButtons,
   compactCalendarViews,
-  upcomingCalendarOptions,
-} from './calendar.config';
-import { calendarRefreshIntervalMs } from './calendar.constants';
+} from './calendar-editor.config';
+import { calendarRefreshIntervalMs } from '../../calendar.constants';
 import {
   getCalendarDay,
   getCalendarDefaultTiming,
   getCalendarSelectionTiming,
   getCalendarTimeRangeLabel,
-} from './calendar-time';
+} from '../../calendar-time';
 import {
   getCalendarGuestStatuses,
   getCalendarPersonName,
@@ -59,11 +59,11 @@ import {
   type TCalendarItem,
   type TCalendarResponse,
   type TCalendarScope,
-} from './calendar.model';
-import { CalendarEventDetailsComponent } from './components/calendar-event-details/calendar-event-details.component';
-import { CalendarEventFormComponent } from './components/calendar-event-form/calendar-event-form.component';
-import { CalendarScopeDialogComponent } from './components/calendar-scope-dialog/calendar-scope-dialog.component';
-import { CalendarApiService } from './services/calendar-api.service';
+} from '../../calendar.model';
+import { CalendarEventDetailsComponent } from '../calendar-event-details/calendar-event-details.component';
+import { CalendarEventFormComponent } from '../calendar-event-form/calendar-event-form.component';
+import { CalendarScopeDialogComponent } from '../calendar-scope-dialog/calendar-scope-dialog.component';
+import { CalendarApiService } from '../../calendar-api.service';
 
 interface IEventEditor {
   initial: ICalendarEventForm;
@@ -80,7 +80,7 @@ type TScopePrompt = { event: ICalendarOccurrence } & (
 const emptyDirectory: ICalendarOptions = { patients: [], guests: [] };
 
 @Component({
-  selector: 'app-calendar-page',
+  selector: 'app-calendar-editor',
   imports: [
     FullCalendarModule,
     FormsModule,
@@ -92,23 +92,19 @@ const emptyDirectory: ICalendarOptions = { patients: [], guests: [] };
     CalendarScopeDialogComponent,
   ],
   providers: [CalendarApiService, UnsavedChangesService],
-  templateUrl: './calendar.page.html',
-  styleUrl: './calendar.page.css',
+  templateUrl: './calendar-editor.component.html',
+  styleUrl: './calendar-editor.component.css',
   host: {
     '[class.patient-calendar]': 'patient() !== null',
-    '[class.upcoming-calendar]': 'upcomingList()',
   },
 })
-export class CalendarPage implements OnInit {
+export class CalendarEditorComponent implements OnInit {
   // Calendar and event loading.
   readonly patient = input<
     (ICalendarPerson & { status: EPatientStatus }) | null
   >(null);
-  readonly upcomingList = input(false);
   protected readonly compactToolbar: Signal<boolean>;
-  protected readonly showCalendarPicker = computed(
-    () => !this.patient() && !this.upcomingList(),
-  );
+  protected readonly showCalendarPicker = computed(() => !this.patient());
   protected readonly selectedCalendarUserId = signal('');
   protected readonly calendarUsers = signal<ICalendarPerson[]>([]);
   protected readonly loadingCalendarUsers = signal(false);
@@ -344,15 +340,6 @@ export class CalendarPage implements OnInit {
       ...this.baseOptions,
       locale: this.languageService.language(),
     };
-    if (this.upcomingList()) {
-      return {
-        ...options,
-        ...upcomingCalendarOptions,
-        noEventsText: this.languageService.translate(
-          'calendar.noUpcomingEvents',
-        ),
-      };
-    }
 
     return {
       ...options,
@@ -385,17 +372,15 @@ export class CalendarPage implements OnInit {
       const userId = this.selectedCalendarUserId();
       const events = userId
         ? await this.calendarApiService.getUserOccurrences(userId, start, end)
-        : await this.calendarApiService.getOccurrences(
-            start,
-            end,
-            this.patient()?.id,
+        : await firstValueFrom(
+            this.calendarApiService.getOccurrences(
+              start,
+              end,
+              this.patient()?.id,
+            ),
           );
       if (requestId !== this.eventsRequestId) return [];
-      const now = Date.now();
-      const visibleEvents = this.upcomingList()
-        ? events.filter((event) => Date.parse(event.end) > now)
-        : events;
-      return visibleEvents.map((event) => this.getEventInput(event));
+      return events.map((event) => this.getEventInput(event));
     } catch {
       if (requestId === this.eventsRequestId) this.eventsLoadFailed.set(true);
       return [];
@@ -578,7 +563,7 @@ export class CalendarPage implements OnInit {
     try {
       await change();
       this.closeDialogs();
-      this.reloadEvents();
+      this.calendarRefreshService.requestRefresh();
     } catch {
       const error = showPageError ? this.pageError : this.actionError;
       error.set('calendar.saveFailed');
