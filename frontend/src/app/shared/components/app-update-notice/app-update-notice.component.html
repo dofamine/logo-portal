@@ -1,0 +1,23 @@
+@if (appUpdateService.updateAvailable() && !updateNoticeDismissed()) {
+  <div class="app-update-notice">
+    <p-message severity="info">
+      <div class="app-update-content">
+        <span>{{ 'ui.appUpdateAvailable' | transloco }}</span>
+        <p-button
+          (onClick)="appUpdateService.refreshApplication()"
+          [label]="'ui.updateAppNow' | transloco"
+          [loading]="appUpdateService.refreshing()"
+          icon="pi pi-refresh"
+          size="small"
+        />
+        <p-button
+          (onClick)="updateNoticeDismissed.set(true)"
+          [label]="'ui.updateAppLater' | transloco"
+          [text]="true"
+          severity="secondary"
+          size="small"
+        />
+      </div>
+    </p-message>
+  </div>
+}

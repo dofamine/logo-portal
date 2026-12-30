@@ -7,6 +7,7 @@ import type { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/services/user.service';
+import { AppUpdateService } from '../../../core/services/app-update.service';
 import { errorMessage } from '../../utils/error-message';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 
@@ -24,6 +25,14 @@ export class UserMenuComponent {
       icon: 'pi pi-user',
       routerLink: ['/profile', this.users.currentUser()?.id],
       disabled: this.loading(),
+    },
+    {
+      label: this.appUpdateService.updateAvailable()
+        ? 'ui.updateAppNow'
+        : 'ui.refreshApplication',
+      icon: 'pi pi-refresh',
+      command: () => void this.appUpdateService.refreshApplication(),
+      disabled: this.loading() || this.appUpdateService.refreshing(),
     },
     { separator: true },
     {
@@ -47,6 +56,7 @@ export class UserMenuComponent {
     private readonly notifications: NotificationService,
     private readonly auth: AuthService,
     private readonly router: Router,
+    private readonly appUpdateService: AppUpdateService,
   ) {}
 
   async logout(all = false): Promise<void> {
