@@ -6,6 +6,7 @@ import type {
   ITemplateDocumentUpload,
   ITemplateVariableGroup,
 } from '../../shared/models/template-document.model';
+import { createDocumentFormData } from '../../shared/utils/create-document-form-data';
 
 @Injectable()
 export class TemplateDocumentService {
@@ -27,11 +28,10 @@ export class TemplateDocumentService {
     );
   }
 
-  uploadTemplateDocument(
+  async uploadTemplateDocument(
     upload: ITemplateDocumentUpload,
   ): Promise<ITemplateDocument> {
-    const data = new FormData();
-    data.append('file', upload.file);
+    const data = await createDocumentFormData(upload.file);
     if (upload.displayName) data.append('displayName', upload.displayName);
 
     return firstValueFrom(

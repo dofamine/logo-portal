@@ -1,8 +1,7 @@
 .document-form {
     display: grid;
-    margin-top: 28px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
-    min-width: 30rem;
 }
 
 .document-form p {
@@ -10,6 +9,7 @@
 }
 
 .dialog-actions {
+    flex-wrap: wrap;
     --dialog-action-gap: 0.5rem;
     --dialog-action-margin: 1rem;
 }

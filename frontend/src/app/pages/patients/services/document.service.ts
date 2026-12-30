@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { EPatientFileType } from '@prisma-shared/enums';
 import type { IDocument } from '../../../shared/models/document.model';
+import { createDocumentFormData } from '../../../shared/utils/create-document-form-data';
 
 @Injectable()
 export class DocumentService {
@@ -19,17 +20,17 @@ export class DocumentService {
     );
   }
 
-  uploadDocument(
+  async uploadDocument(
     patientId: string,
     file: File,
     type: EPatientFileType,
   ): Promise<void> {
+    const data = await createDocumentFormData(file);
+
     return firstValueFrom(
-      this.http.post<void>(
-        this.getPatientFilesUrl(patientId),
-        this.createFileFormData(file),
-        { params: { type } },
-      ),
+      this.http.post<void>(this.getPatientFilesUrl(patientId), data, {
+        params: { type },
+      }),
     );
   }
 
@@ -59,13 +60,6 @@ export class DocumentService {
     return firstValueFrom(
       this.http.get<{ url: string }>(doc.resourceUrl + '/download'),
     );
-  }
-
-  private createFileFormData(file: File): FormData {
-    const data = new FormData();
-    data.append('file', file);
-
-    return data;
   }
 
   private getPatientFilesUrl(patientId: string): string {

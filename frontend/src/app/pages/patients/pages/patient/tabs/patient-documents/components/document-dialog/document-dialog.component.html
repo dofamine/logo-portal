@@ -2,7 +2,7 @@
           [closable]="!savingDocumentChanges()"
           [closeOnEscape]="!savingDocumentChanges()"
           [header]="title() | transloco"
-          [modal]="true" [style]="{ width:'fit-content',maxWidth:'95vw' }"
+          [modal]="true" [style]="{ width: '32rem', maxWidth: '95vw' }"
           [visible]="true" appendTo="body">
   @let state = dialogPayload();
   <form (ngSubmit)="submitDocumentAction()" [formGroup]="form" appScrollToInvalid class="document-form">
