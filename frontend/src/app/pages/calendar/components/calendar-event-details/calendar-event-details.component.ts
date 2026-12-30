@@ -9,6 +9,7 @@ import { getCalendarDay, getCalendarLastDay } from '../../calendar-time';
 import { calendarDatePipeTimeZone } from '../../calendar.constants';
 import {
   calendarGuestStatusDisplay,
+  calendarReminderOptions,
   getCalendarPersonName,
   type ICalendarOccurrence,
   type TCalendarResponse,
@@ -24,6 +25,7 @@ export class CalendarEventDetailsComponent {
   // Event details and available actions.
   readonly event = input.required<ICalendarOccurrence>();
   readonly patientCalendar = input(false);
+  readonly readOnly = input(false);
   readonly busy = input(false);
   readonly error = input<string | null>(null);
   readonly closed = output<void>();
@@ -40,6 +42,11 @@ export class CalendarEventDetailsComponent {
   });
   protected readonly timeZone = calendarDatePipeTimeZone;
   protected readonly guestStatusDisplay = calendarGuestStatusDisplay;
+  protected readonly reminders = computed(() =>
+    calendarReminderOptions.filter(({ value }) =>
+      this.event().reminderOffsets.includes(value),
+    ),
+  );
   protected readonly treatmentLabels = TREATMENT_LABELS;
   protected readonly personName = getCalendarPersonName;
 

@@ -1,0 +1,96 @@
+<div [attr.data-color-scheme]="themeService.dark() ? 'dark' : 'light'" class="workload-toolbar portal-calendar">
+  <h1>{{ 'workload.title' | transloco }}</h1>
+  <div class="date-controls">
+    <p-datepicker #datePicker (ngModelChange)="setDate($event)" [ariaLabel]="'ui.date' | transloco"
+                  [firstDayOfWeek]="weekStartsOn" [inputStyle]="{ width: '7.5rem' }"
+                  [ngModel]="selectedDate()" [readonlyInput]="true" [showButtonBar]="true"
+                  [showIcon]="true" appendTo="body">
+      <ng-template #buttonbar>
+        <p-button (onClick)="selectToday(); datePicker.hideOverlay()" [label]="'workload.today' | transloco"
+                  [text]="true" />
+      </ng-template>
+    </p-datepicker>
+    <div class="day-arrows">
+      <button (click)="navigateDay(-1)" [attr.aria-label]="'workload.previousDay' | transloco"
+              [title]="'workload.previousDay' | transloco"
+              class="day-arrow" type="button">
+        <i aria-hidden="true" class="pi pi-chevron-left"></i>
+      </button>
+      <button (click)="navigateDay(1)" [attr.aria-label]="'workload.nextDay' | transloco"
+              [title]="'workload.nextDay' | transloco"
+              class="day-arrow" type="button">
+        <i aria-hidden="true" class="pi pi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (loadingWorkload()) {
+  <p class="workload-status" role="status">{{ 'workload.loading' | transloco }}</p>
+} @else if (workloadLoadFailed()) {
+  <p class="workload-status" role="alert">{{ 'workload.loadFailed' | transloco }}</p>
+}
+
+<div [attr.aria-busy]="loadingWorkload()" [attr.aria-label]="'workload.title' | transloco"
+     class="grid-scroll portal-calendar" role="region" tabindex="0">
+  <div [style.--place-columns]="gridColumns()" class="schedule">
+    <div class="schedule-header">
+      <div [title]="'calendar.timeZone' | transloco" class="corner hour-column">CET</div>
+      @for (column of columns(); track column.place.value) {
+        <div class="place-heading">{{ column.place.label | transloco }}</div>
+      }
+    </div>
+
+    @if (showAllDay()) {
+      <div class="all-day-row">
+        <div class="hour-column all-day-label">{{ 'calendar.allDay' | transloco }}</div>
+        @for (column of columns(); track column.place.value) {
+          <div class="all-day-column">
+            @for (item of column.allDay; track eventKey(item, $index)) {
+              <app-workload-event-card (opened)="selectedEvent.set(item)" [item]="item" [locale]="locale()" />
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div [style.--hour-count]="hours.length - 1" class="timed-grid">
+      <div class="hour-column hour-labels">
+        @for (hour of hours; track hour) {
+          <span>{{ hour }}</span>
+        }
+      </div>
+      @for (column of columns(); track column.place.value) {
+        <div [attr.aria-label]="column.place.label | transloco" class="timed-column" role="group">
+          @for (booking of column.timed; track eventKey(booking.item, $index)) {
+            @let top = getTimePosition(booking.start);
+            <div [style.height.%]="getTimePosition(booking.end) - top"
+                 [style.inset-inline-start.%]="100 * booking.lane / booking.lanes" [style.top.%]="top"
+                 [style.width.%]="100 / booking.lanes"
+                 class="timed-booking">
+              <app-workload-event-card (opened)="selectedEvent.set(booking.item)" [item]="booking.item"
+                                       [locale]="locale()" />
+            </div>
+          }
+        </div>
+      }
+      @let position = currentTimePosition();
+      @if (position !== null) {
+        <div [style.top.%]="position" aria-hidden="true" class="current-time-line"></div>
+      }
+    </div>
+  </div>
+</div>
+
+@if (selectedEvent(); as event) {
+  @if ('busy' in event) {
+    <p-dialog (visibleChange)="selectedEvent.set(null)" [draggable]="false" [header]="'calendar.busy' | transloco"
+              [modal]="true" [style]="{ width: 'min(24rem, 95vw)' }"
+              [visible]="true" appendTo="body">
+      <p>{{ getEventTimeLabel(event) }}</p>
+      <p>{{ ('calendar.place.' + event.place) | transloco }}</p>
+    </p-dialog>
+  } @else {
+    <app-calendar-event-details (closed)="selectedEvent.set(null)" [event]="event" [readOnly]="true" />
+  }
+}

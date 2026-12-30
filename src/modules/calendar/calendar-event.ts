@@ -44,7 +44,7 @@ export type TCalendarPerson = Prisma.UserGetPayload<{
 }>;
 type TEventTiming = Pick<CalendarEvent, 'startAt' | 'endAt' | 'allDay'>;
 type TEventSchedule = TEventTiming & Pick<CalendarEvent, 'repeat'>;
-type TCalendarRange = Pick<TEventTiming, 'startAt' | 'endAt'>;
+export type TCalendarRange = Pick<TEventTiming, 'startAt' | 'endAt'>;
 
 export function getCalendarUser({
   id,
@@ -66,18 +66,22 @@ export function getCalendarEventFilter(
 ): Prisma.CalendarEventWhereInput {
   const personalAccess = getPersonalEventAccess(userId);
   return {
+    ...getCalendarScheduleFilter(range),
+    AND: patientId
+      ? getPatientEventAccess(patientId, personalAccess)
+      : personalAccess,
+  };
+}
+
+export function getCalendarScheduleFilter(
+  range: TCalendarRange,
+): Prisma.CalendarEventWhereInput {
+  return {
     cancelled: false,
     startAt: { lt: range.endAt },
-    AND: [
-      {
-        OR: [
-          { endAt: { gt: range.startAt } },
-          { repeat: { not: ECalendarRepeat.none } },
-        ],
-      },
-      patientId
-        ? getPatientEventAccess(patientId, personalAccess)
-        : personalAccess,
+    OR: [
+      { endAt: { gt: range.startAt } },
+      { repeat: { not: ECalendarRepeat.none } },
     ],
   };
 }

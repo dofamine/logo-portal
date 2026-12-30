@@ -24,12 +24,14 @@ import {
   calendarUserFields,
   getCalendarEventFilter,
   getCalendarRange,
+  getCalendarScheduleFilter,
   getCalendarUser,
   getEventTiming,
   getOccurrenceIndexes,
   selectablePatientStatuses,
   type TCalendarEventWithPeople,
   type TCalendarPerson,
+  type TCalendarRange,
 } from './calendar-event.js';
 import {
   CALENDAR_DAY_MS,
@@ -81,6 +83,8 @@ interface ICalendarBusyBlock extends Omit<TOccurrenceDates, 'index'> {
 
 export type TCalendarItem = ICalendarOccurrence | ICalendarBusyBlock;
 
+export type TWorkloadItem = TCalendarItem & { place: ECalendarPlace };
+
 interface IScheduledEvent {
   event: TCalendarEventWithPeople;
   dates: TOccurrenceDates[];
@@ -116,6 +120,33 @@ export class CalendarService {
     userId: string,
   ): Promise<TCalendarItem[]> {
     return this.getCalendarItems(query, userId, userId, query.patientId);
+  }
+
+  async getWorkloadOccurrences(
+    query: CalendarRangeDto,
+    viewerId: string,
+  ): Promise<TWorkloadItem[]> {
+    const range = this.getValidatedCalendarRange(query);
+    const events = await this.getScheduledEvents(range, {
+      ...getCalendarScheduleFilter(range),
+      place: { not: null },
+    });
+
+    return events.flatMap(({ event, dates }): TWorkloadItem[] => {
+      const { place } = event;
+      if (!place) return [];
+      if (!this.canViewEventDetails(event, viewerId)) {
+        return dates.map((timing) => ({ ...this.getBusyBlock(timing), place }));
+      }
+
+      const details = this.getOccurrenceDetails(event, viewerId);
+      return dates.map((timing) => ({
+        ...details,
+        ...timing,
+        place,
+        editable: false,
+      }));
+    });
   }
 
   async getUserOccurrences(
@@ -204,20 +235,15 @@ export class CalendarService {
     viewerId: string,
     patientId?: string,
   ): Promise<TCalendarItem[]> {
+    const range = this.getValidatedCalendarRange(query);
     const events = await this.getScheduledEvents(
-      query,
-      calendarUserId,
-      patientId,
+      range,
+      getCalendarEventFilter(range, calendarUserId, patientId),
     );
     const showGuestResponse = calendarUserId === viewerId;
     return events.flatMap(({ event, dates }): TCalendarItem[] => {
       if (!this.canViewEventDetails(event, viewerId)) {
-        return dates.map(({ start, end, allDay }) => ({
-          busy: true,
-          start,
-          end,
-          allDay,
-        }));
+        return dates.map((timing) => this.getBusyBlock(timing));
       }
 
       const details = this.getOccurrenceDetails(
@@ -227,6 +253,14 @@ export class CalendarService {
       );
       return dates.map((timing) => ({ ...details, ...timing }));
     });
+  }
+
+  private getBusyBlock({
+    start,
+    end,
+    allDay,
+  }: TOccurrenceDates): ICalendarBusyBlock {
+    return { busy: true, start, end, allDay };
   }
 
   private canViewEventDetails(
@@ -243,11 +277,7 @@ export class CalendarService {
     );
   }
 
-  private async getScheduledEvents(
-    query: CalendarRangeDto,
-    userId: string,
-    patientId?: string,
-  ): Promise<IScheduledEvent[]> {
+  private getValidatedCalendarRange(query: CalendarRangeDto): TCalendarRange {
     const range = getCalendarRange(query);
     if (
       range.endAt.getTime() - range.startAt.getTime() >
@@ -257,8 +287,15 @@ export class CalendarService {
         `Calendar range must be at most ${CALENDAR_MAX_RANGE_DAYS} days`,
       );
     }
+    return range;
+  }
+
+  private async getScheduledEvents(
+    range: TCalendarRange,
+    where: Prisma.CalendarEventWhereInput,
+  ): Promise<IScheduledEvent[]> {
     const events = await this.prismaService.calendarEvent.findMany({
-      where: getCalendarEventFilter(range, userId, patientId),
+      where,
       include: {
         ...calendarPeople,
         exceptions: { select: { occurrenceIndex: true } },

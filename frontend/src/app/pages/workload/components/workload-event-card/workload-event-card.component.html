@@ -1,0 +1,25 @@
+@let booking = event();
+@let eventTitle = booking?.title ?? ('calendar.busy' | transloco);
+<button (click)="opened.emit()" [class.calendar-event-declined]="declined()" [style.background-color]="colors().color"
+        [style.color]="colors().contrastColor" class="event-card"
+        type="button">
+  <span class="time">
+    @if (booking?.isPrivate) {
+      <i [attr.aria-label]="'calendar.privateEvent' | transloco" class="pi pi-lock" role="img"></i>
+    }
+    {{ timeLabel() }}
+  </span>
+  <strong [title]="eventTitle">{{ eventTitle }}</strong>
+  @if (booking) {
+    <span [title]="therapists()">
+      <i [attr.aria-label]="'calendar.therapists' | transloco" class="pi pi-users" role="img"></i>
+      {{ therapists() }}
+    </span>
+    @if (patients()) {
+      <span [title]="patients()">
+        <i [attr.aria-label]="'ui.patients' | transloco" class="pi pi-heart" role="img"></i>
+        {{ patients() }}
+      </span>
+    }
+  }
+</button>

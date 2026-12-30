@@ -31,11 +31,8 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { CalendarRefreshService } from '../../core/services/calendar-refresh.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { UnsavedChangesService } from '../../core/services/unsaved-changes.service';
-import {
-  TREATMENT_COLORS,
-  TREATMENT_CONTRAST_COLORS,
-} from '../../shared/constants/patient-treatments';
 import { MOBILE_WORKSPACE_QUERY } from '../../shared/constants/workspace-breakpoints';
+import { getCalendarEventColors } from './calendar-event-colors';
 import {
   calendarOptions,
   calendarUserToolbar,
@@ -422,14 +419,6 @@ export class CalendarPage implements OnInit {
   private getEventInput(event: TCalendarItem): EventInput {
     if ('busy' in event) return this.getBusyEventInput(event);
 
-    const treatment =
-      event.eventType === ECalendarEventType.therapy ? event.treatment : null;
-    const color = treatment
-      ? TREATMENT_COLORS[treatment]
-      : 'var(--fc-pulse-event)';
-    const contrastColor = treatment
-      ? TREATMENT_CONTRAST_COLORS[treatment]
-      : 'var(--fc-pulse-event-contrast)';
     const { guests } = event;
     const declined =
       guests.length > 0 && guests.every(({ status }) => status === 'declined');
@@ -443,10 +432,7 @@ export class CalendarPage implements OnInit {
       end: event.allDay ? getCalendarDay(event.end) : event.end,
       allDay: event.allDay,
       editable: event.editable,
-      color: pending
-        ? `color-mix(in srgb, ${color} 45%, var(--fc-pulse-background))`
-        : color,
-      contrastColor: pending ? 'var(--fc-pulse-foreground)' : contrastColor,
+      ...getCalendarEventColors(event, pending),
       className: declined ? 'calendar-event-declined' : pendingClass,
       extendedProps: {
         occurrence: event,
@@ -464,8 +450,7 @@ export class CalendarPage implements OnInit {
       allDay: event.allDay,
       editable: false,
       display: 'block',
-      color: 'var(--p-zinc-500, #71717a)',
-      contrastColor: '#fff',
+      ...getCalendarEventColors(event),
       className: 'calendar-event-busy',
       extendedProps: {
         busyTime: getCalendarTimeRangeLabel(

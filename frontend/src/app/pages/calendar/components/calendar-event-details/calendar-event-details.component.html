@@ -16,6 +16,9 @@
     @if (item.repeat !== 'none') {
       · {{ ('calendar.' + item.repeat) | transloco }}
     }
+    @if (readOnly() && item.isPrivate) {
+      · {{ 'calendar.privateEvent' | transloco }}
+    }
   </p>
   @if (patientCalendar()) {
     <p class="event-note">{{ 'calendar.confirmed' | transloco }}</p>
@@ -66,16 +69,26 @@
         </ul>
       </dd>
     }
+    @if (readOnly() && reminders().length) {
+      <dt>{{ 'calendar.reminders' | transloco }}</dt>
+      <dd>
+        <ul>
+          @for (reminder of reminders(); track reminder.value) {
+            <li>{{ reminder.label | transloco }}</li>
+          }
+        </ul>
+      </dd>
+    }
   </dl>
   @if (error(); as errorKey) {
     <p class="event-error" role="alert">{{ errorKey | transloco }}</p>
   }
   <ng-template #footer>
-    @if (item.editable) {
+    @if (!readOnly() && item.editable) {
       <p-button (onClick)="deleted.emit()" [disabled]="busy()" [label]="'ui.delete' | transloco" [text]="true"
                 severity="danger" />
       <p-button (onClick)="edited.emit()" [disabled]="busy()" [label]="'calendar.editEvent' | transloco" />
-    } @else if (!patientCalendar() && item.response) {
+    } @else if (!readOnly() && !patientCalendar() && item.response) {
       <p-button (onClick)="responded.emit('declined')"
                 [disabled]="busy()"
                 [label]="(item.repeat === 'none' ? 'calendar.decline' : 'calendar.declineSeries') | transloco"

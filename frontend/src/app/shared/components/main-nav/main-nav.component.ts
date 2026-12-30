@@ -44,6 +44,12 @@ const workspaceLinks = [
     icon: 'pi-calendar',
     adminOnly: false,
   },
+  {
+    path: '/workload',
+    label: 'workload.title',
+    icon: 'pi-table',
+    adminOnly: true,
+  },
 ];
 
 const navigationGroups = [

@@ -13,6 +13,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { SessionUser } from '../../core/decorators/session-user.decorator.js';
+import { Roles } from '../../core/decorators/roles.decorator.js';
+import { Role } from '../../generated/prisma/enums.js';
 import type { TSessionUser } from '../../shared/types/session-user.js';
 import { CalendarEventWriterService } from './calendar-event-writer.service.js';
 import {
@@ -24,6 +26,7 @@ import {
   type ICalendarOccurrence,
   type ICalendarOptions,
   type TCalendarItem,
+  type TWorkloadItem,
 } from './calendar.service.js';
 import type { TCalendarPerson } from './calendar-event.js';
 import {
@@ -78,6 +81,16 @@ export class CalendarController {
     @SessionUser() user: TSessionUser,
   ): Promise<TCalendarItem[]> {
     return this.calendarService.getOccurrences(query, user.id);
+  }
+
+  @Get('workload')
+  @Roles([Role.admin])
+  @Header('Cache-Control', 'no-store')
+  getWorkloadOccurrences(
+    @Query() query: CalendarRangeDto,
+    @SessionUser() user: TSessionUser,
+  ): Promise<TWorkloadItem[]> {
+    return this.calendarService.getWorkloadOccurrences(query, user.id);
   }
 
   @Get('events/:id')

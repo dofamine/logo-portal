@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import {
   ECalendarEventType,
+  ECalendarPlace,
   ECalendarRepeat,
   ECalendarResponse,
 } from '../../generated/prisma/enums.js';
@@ -203,4 +204,74 @@ describe('viewing another user’s calendar', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(prismaService.calendarEvent.findMany).not.toHaveBeenCalled();
   });
+
+  it('lists bookings across users with a place, hiding private details from non-participants', async () => {
+    prismaService.calendarEvent.findMany.mockResolvedValue([
+      { ...event, place: null },
+      { ...event, place: ECalendarPlace.room1 },
+      { ...event, isPrivate: true, place: ECalendarPlace.online },
+    ]);
+
+    await expect(
+      calendarService.getWorkloadOccurrences(query, viewerId),
+    ).resolves.toStrictEqual([
+      expect.objectContaining({
+        title: event.title,
+        place: ECalendarPlace.room1,
+        editable: false,
+      }),
+      { busy: true, start, end, allDay: false, place: ECalendarPlace.online },
+    ]);
+    expect(prismaService.calendarEvent.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          cancelled: false,
+          startAt: { lt: end },
+          OR: [
+            { endAt: { gt: start } },
+            { repeat: { not: ECalendarRepeat.none } },
+          ],
+          place: { not: null },
+        },
+      }),
+    );
+  });
+
+  it.each([
+    ECalendarResponse.pending,
+    ECalendarResponse.confirmed,
+    ECalendarResponse.declined,
+  ])(
+    'uses the calendar privacy rules for workload guests with response %s',
+    async (status) => {
+      const place = ECalendarPlace.room2;
+      prismaService.calendarEvent.findMany.mockResolvedValue([
+        {
+          ...event,
+          place,
+          isPrivate: true,
+          guests: [
+            { user: { id: viewerId, name: 'Test', surname: 'Viewer' }, status },
+          ],
+        },
+      ]);
+
+      const items = await calendarService.getWorkloadOccurrences(
+        query,
+        viewerId,
+      );
+      expect(items).toStrictEqual(
+        status === ECalendarResponse.declined
+          ? [{ busy: true, start, end, allDay: false, place }]
+          : [
+              expect.objectContaining({
+                title: event.title,
+                place,
+                editable: false,
+                response: status,
+              }),
+            ],
+      );
+    },
+  );
 });

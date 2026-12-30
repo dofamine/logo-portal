@@ -66,6 +66,14 @@ export const privateRoutes: Routes = [
           ),
       },
       {
+        path: 'workload',
+        canActivate: [adminGuard],
+        loadChildren: () =>
+          import('../pages/workload/workload.routes').then(
+            (m) => m.workloadRoutes,
+          ),
+      },
+      {
         path: 'analytics',
         loadChildren: () =>
           import('../pages/analytics/analytics.routes').then(

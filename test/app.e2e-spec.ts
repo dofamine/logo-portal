@@ -6,10 +6,13 @@ import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/core/configs/prisma/prisma.service.js';
 import { AuthService } from '../src/core/services/auth/auth.service.js';
 import { CalendarAlertService } from '../src/modules/calendar/alerts/calendar-alert.service.js';
+import { CalendarService } from '../src/modules/calendar/calendar.service.js';
 
 describe('Application routes', () => {
   const getSessionUser = vi.fn();
   const getAlerts = vi.fn<CalendarAlertService['getAlerts']>();
+  const getWorkloadOccurrences =
+    vi.fn<CalendarService['getWorkloadOccurrences']>();
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -29,6 +32,8 @@ describe('Application routes', () => {
       .useValue({ getSessionUser })
       .overrideProvider(CalendarAlertService)
       .useValue({ getAlerts })
+      .overrideProvider(CalendarService)
+      .useValue({ getWorkloadOccurrences })
       .compile();
 
     app = module.createNestApplication({ logger: false });
@@ -38,6 +43,7 @@ describe('Application routes', () => {
   beforeEach(() => {
     getSessionUser.mockReset().mockResolvedValue(null);
     getAlerts.mockReset();
+    getWorkloadOccurrences.mockReset();
   });
 
   afterAll(async () => {
@@ -82,5 +88,36 @@ describe('Application routes', () => {
       .expect([{ ...alert, start: alert.start.toISOString() }]);
 
     expect(getAlerts).toHaveBeenCalledExactlyOnceWith('user-1');
+  });
+
+  it.each([
+    { role: null, status: 401 },
+    { role: 'therapist', status: 403 },
+  ])('restricts workload access for role $role', async ({ role, status }) => {
+    if (role) getSessionUser.mockResolvedValue({ id: 'user-1', role });
+    await request(app.getHttpServer())
+      .get('/api/calendar/workload')
+      .expect(status);
+    expect(getWorkloadOccurrences).not.toHaveBeenCalled();
+  });
+
+  it('returns uncached workload bookings for the signed-in admin', async () => {
+    const query = {
+      start: '2027-01-01T00:00:00Z',
+      end: '2027-01-02T00:00:00Z',
+    };
+    getSessionUser.mockResolvedValue({ id: 'admin-1', role: 'admin' });
+    getWorkloadOccurrences.mockResolvedValue([]);
+
+    await request(app.getHttpServer())
+      .get('/api/calendar/workload')
+      .query(query)
+      .expect(200)
+      .expect('Cache-Control', 'no-store')
+      .expect([]);
+    expect(getWorkloadOccurrences).toHaveBeenCalledExactlyOnceWith(
+      query,
+      'admin-1',
+    );
   });
 });
