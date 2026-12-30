@@ -106,10 +106,7 @@ export class ContactDialogComponent implements OnInit {
       ],
       profession: createRequiredTextControl(150),
       phoneNumber: ['', [Validators.required, phone]],
-      email: [
-        '',
-        [Validators.required, Validators.email, Validators.maxLength(254)],
-      ],
+      email: ['', [Validators.email, Validators.maxLength(254)]],
       relation: createRequiredTextControl(150),
       residentPlace: createRequiredTextControl(500),
       livingAddress: createRequiredTextControl(500),

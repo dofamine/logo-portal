@@ -6,6 +6,7 @@ import {
   IsString,
   Matches,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 import { DATE_LIMITS } from '../../../shared/validation/calendar-date-range.js';
 import { IsDateWithinPastYears } from '../../../shared/validation/is-date-within-past-years.js';
@@ -48,9 +49,10 @@ export class CreatePatientContactDto {
   birthday: string;
 
   @Transform(trim)
+  @ValidateIf((_contact, value: unknown) => value !== undefined && value !== '')
   @IsEmail()
   @MaxLength(254)
-  email: string;
+  email?: string;
 
   @Transform(trim)
   @Matches(/^\+?\d[\d\s()-]{5,29}$/)

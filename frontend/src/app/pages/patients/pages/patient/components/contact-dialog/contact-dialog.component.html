@@ -104,11 +104,10 @@
       <div class="field">
         @let emailError = (controls.email.dirty || controls.email.touched)
           ? (controls.email.errors | controlError) : '';
-        <label for="contact-email">Email *</label>
+        <label for="contact-email">Email</label>
         <input [attr.aria-describedby]="emailError ? 'contact-email-error' : null" [attr.aria-invalid]="!!emailError"
                [invalid]="!!emailError" formControlName="email"
                id="contact-email" pInputText
-               required
                type="email"
         />
         @if (emailError) {

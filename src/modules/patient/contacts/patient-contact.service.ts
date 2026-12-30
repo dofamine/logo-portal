@@ -25,7 +25,7 @@ function contactData({
   return {
     ...data,
     birthday: new Date(birthday),
-    email: email.toLowerCase(),
+    email: email?.toLowerCase() ?? '',
     fiscalCode: fiscalCode || null,
   };
 }
