@@ -27,6 +27,8 @@ h2 .pi {
     margin: 0;
     padding: 0;
     list-style: none;
+    max-height: 55vh;
+    overflow-y: auto;
 }
 
 .preferred-patient-list li + li {
