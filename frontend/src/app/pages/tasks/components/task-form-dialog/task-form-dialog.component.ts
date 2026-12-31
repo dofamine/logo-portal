@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
 import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import { Component, input, type OnInit, output, signal } from '@angular/core';
@@ -37,6 +38,7 @@ interface ITaskForm {
   selector: 'app-task-form-dialog',
   imports: [
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     TranslocoPipe,

@@ -18,36 +18,30 @@
       <p>{{ state.doc.originalFileName }}</p>
     }
     @if (state.action === 'upload') {
-      @let missingFiles = form.controls.files.touched && form.controls.files.invalid;
+
       <div [appRequiredLabel]="form.controls.files" class="form-field-label">{{ 'ui.documents' | transloco }}</div>
       <app-document-file-picker
         (filesChange)="selectFiles($event)"
         (retry)="retryFileUpload($event)"
+        [appAdditionalErrors]="uploadSelectionError() ? { selection: true } : null"
+        [appFieldErrorKeys]="{ required: 'ui.chooseAFileToContinue', selection: uploadSelectionError() }"
+        [appFieldError]="form.controls.files"
         [disabled]="savingDocumentChanges()"
-        [invalid]="missingFiles || !!uploadSelectionError()"
         [multiple]="true"
         [uploadStates]="uploadStates()"
         accept=".pdf,.docx"
         hint="ui.dropDocumentsHerePdfOrDocxUpTo"
       />
-      @if (missingFiles || uploadSelectionError()) {
-        <p-message severity="error" size="small" variant="simple">
-          {{ (missingFiles ? 'ui.chooseAFileToContinue' : uploadSelectionError()) | transloco }}
-        </p-message>
-      }
     }
     @if (state.action === 'update') {
       @let name = form.controls.name;
-      @let nameError = name.touched || name.dirty ? (name.errors | controlError) : '';
       <label [appRequiredLabel]="name" for="document-name">{{ 'ui.filename' | transloco }}</label>
-      <div class="filename-input">
-        <input [invalid]="!!nameError" [maxLength]="255 - fileExtension().length"
+      <div #nameValidation="appFieldError" [appFieldError]="name" class="filename-input">
+        <input [attr.aria-describedby]="nameValidation.descriptionId" [invalid]="nameValidation.invalid"
+               [maxLength]="255 - fileExtension().length"
                formControlName="name" id="document-name" pInputText />
         <span>{{ fileExtension() }}</span>
       </div>
-      @if (nameError) {
-        <p-message severity="error" size="small" variant="simple">{{ nameError }}</p-message>
-      }
     }
     @if (state.action === 'restore') {
       <p>{{ 'ui.confirmDocumentRestore' | transloco }}</p>

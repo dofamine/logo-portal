@@ -8,7 +8,7 @@
   [visible]="true"
   appendTo="body"
 >
-  @let missingFile = form.controls.file.touched && form.controls.file.invalid;
+
   <form #formState="appStandardForm" (appValidSubmit)="submitTemplateDocument()"
         [appFormBusy]="uploadingTemplateDocument()"
         [formGroup]="form"
@@ -20,23 +20,18 @@
       </div>
       <app-document-file-picker
         (filesChange)="selectTemplateDocument($event)"
+        [appFieldErrorKeys]="{ required: 'ui.chooseAFileToContinue' }"
+        [appFieldError]="form.controls.file"
         [disabled]="uploadingTemplateDocument()"
-        [invalid]="missingFile"
         accept=".docx"
         hint="ui.dropADocxDocumentHereUpTo50"
       />
-      @if (missingFile) {
-        <p-message severity="error" size="small" variant="simple">
-          {{ 'ui.chooseAFileToContinue' | transloco }}
-        </p-message>
-      }
-
       <label for="template-display-name">{{ 'ui.displayNameOptional' | transloco }}</label>
-      <input
-        formControlName="displayName"
-        id="template-display-name"
-        maxlength="1024"
-        pInputText
+      <input appFieldError
+             formControlName="displayName"
+             id="template-display-name"
+             maxlength="1024"
+             pInputText
       />
     </fieldset>
     <div class="dialog-actions">

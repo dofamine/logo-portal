@@ -2,17 +2,18 @@
           [header]="(editing() ? 'calendar.editEvent' : 'calendar.addEvent') | transloco" [modal]="true"
           [style]="{ width: 'min(38rem, 95vw)' }"
           [visible]="true" appendTo="body">
-  @let invalidRange = form.hasError('invalidRange');
+
   <form #formState="appStandardForm" (appValidSubmit)="submitEvent()" [appFormBusy]="saving()" [formGroup]="form"
         appStandardForm class="event-form" id="calendar-event-form">
     <div class="field">
       <label [appRequiredLabel]="form.controls.title"
              for="calendar-title">{{ 'calendar.eventTitle' | transloco }}</label>
-      <input [maxlength]="titleMaxLength" formControlName="title" id="calendar-title" pInputText required />
+      <input [maxlength]="titleMaxLength" appFieldError formControlName="title" id="calendar-title" pInputText
+             required />
     </div>
     <div class="field">
       <label for="calendar-event-type">{{ 'calendar.eventType' | transloco }}</label>
-      <p-select [options]="eventTypeOptions | localizedLabels" appendTo="body"
+      <p-select [options]="eventTypeOptions | localizedLabels" appFieldError appendTo="body"
                 formControlName="eventType" inputId="calendar-event-type" optionLabel="label"
                 optionValue="value" />
     </div>
@@ -21,30 +22,33 @@
         <label [appRequiredLabel]="form.controls.treatment"
                for="calendar-treatment">{{ 'ui.treatment' | transloco }}</label>
         <p-select [options]="treatmentOptions | localizedLabels" [placeholder]="'calendar.selectTreatment' | transloco"
+                  appFieldError
                   [required]="true" appendTo="body" formControlName="treatment" inputId="calendar-treatment"
                   optionLabel="label" optionValue="value" />
       </div>
       <div class="field">
         <label for="calendar-place">{{ 'calendar.place' | transloco }}</label>
         <p-select [options]="placeOptions | localizedLabels" [placeholder]="'calendar.selectPlace' | transloco"
+                  appFieldError
                   [showClear]="true" appendTo="body" formControlName="place" inputId="calendar-place"
                   optionLabel="label" optionValue="value" />
       </div>
     }
     <div class="field">
       <label for="calendar-description">{{ 'calendar.description' | transloco }}</label>
-      <textarea [maxlength]="descriptionMaxLength" formControlName="description" id="calendar-description" pTextarea
+      <textarea [maxlength]="descriptionMaxLength" appFieldError formControlName="description" id="calendar-description"
+                pTextarea
                 rows="3"></textarea>
     </div>
     <div class="all-day">
-      <p-checkbox [binary]="true" formControlName="allDay" inputId="calendar-all-day" />
+      <p-checkbox [binary]="true" appFieldError formControlName="allDay" inputId="calendar-all-day" />
       <label for="calendar-all-day">{{ 'calendar.allDay' | transloco }}</label>
     </div>
     <div class="date-fields">
       <div class="field">
         <label [appRequiredLabel]="form.controls.startDate"
                for="calendar-start">{{ 'calendar.startDate' | transloco }}</label>
-        <p-datepicker [firstDayOfWeek]="weekStartsOn" [showIcon]="true" appendTo="body"
+        <p-datepicker [firstDayOfWeek]="weekStartsOn" [showIcon]="true" appFieldError appendTo="body"
                       dateFormat="dd/mm/yy" formControlName="startDate" inputId="calendar-start" />
       </div>
       @if (!allDay()) {
@@ -52,6 +56,7 @@
           <label [appRequiredLabel]="form.controls.startTime"
                  for="calendar-start-time">{{ 'calendar.startTime' | transloco }}</label>
           <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
+                        appFieldError
                         appendTo="body" formControlName="startTime"
                         hourFormat="24" inputId="calendar-start-time" />
         </div>
@@ -59,8 +64,8 @@
       <div class="field">
         <label [appRequiredLabel]="form.controls.endDate"
                for="calendar-end">{{ 'calendar.endDate' | transloco }}</label>
-        <p-datepicker [attr.data-invalid-field]="invalidRange ? '' : null" [firstDayOfWeek]="weekStartsOn"
-                      [invalid]="invalidRange" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy"
+        <p-datepicker [appAdditionalErrors]="form.errors" [firstDayOfWeek]="weekStartsOn" [showIcon]="true"
+                      appFieldError appendTo="body" dateFormat="dd/mm/yy"
                       formControlName="endDate" inputId="calendar-end" />
       </div>
       @if (!allDay()) {
@@ -68,21 +73,19 @@
           <label [appRequiredLabel]="form.controls.endTime"
                  for="calendar-end-time">{{ 'calendar.endTime' | transloco }}</label>
           <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
+                        appFieldError
                         appendTo="body" formControlName="endTime"
                         hourFormat="24" inputId="calendar-end-time" />
         </div>
       }
     </div>
-    @if (invalidRange) {
-      <p class="form-error" role="alert">{{ 'calendar.invalidRange' | transloco }}</p>
-    }
     @if (!allDay()) {
       <p class="form-note">{{ 'calendar.timeZone' | transloco }}</p>
     }
     @if (editScope() !== 'occurrence') {
       <div class="field">
         <label for="calendar-repeat">{{ 'calendar.repeat' | transloco }}</label>
-        <p-select [options]="repeatOptions | localizedLabels" appendTo="body" formControlName="repeat"
+        <p-select [options]="repeatOptions | localizedLabels" appFieldError appendTo="body" formControlName="repeat"
                   inputId="calendar-repeat" optionLabel="label" optionValue="value" />
         @if (editScope() === 'series' && form.controls.repeat.value !== initial().repeat) {
           <p class="form-note">{{ 'calendar.repeatChange' | transloco }}</p>
@@ -92,7 +95,7 @@
     @if (!patientCalendar()) {
       <div class="field">
         <label for="calendar-patients">{{ 'ui.patients' | transloco }}</label>
-        <p-multiselect #patientSelect [filter]="true" [loading]="loading()"
+        <p-multiselect #patientSelect [filter]="true" [loading]="loading()" appFieldError
                        [options]="patientOptions()"
                        [placeholder]="'calendar.selectPatients' | transloco" [showToggleAll]="false" appendTo="body"
                        formControlName="patientIds"
@@ -109,7 +112,7 @@
       @if (requiredGuestName(); as guestName) {
         <p class="form-note">{{ 'calendar.requiredGuest' | transloco: { name: guestName } }}</p>
       }
-      <p-multiselect #guestSelect [filter]="true" [loading]="loading()" [options]="guestOptions()"
+      <p-multiselect #guestSelect [filter]="true" [loading]="loading()" [options]="guestOptions()" appFieldError
                      [placeholder]="(patientCalendar() ? 'calendar.selectTherapists' : 'calendar.selectGuests') | transloco"
                      [showToggleAll]="false" appendTo="body" formControlName="guestIds"
                      inputId="calendar-guests"
@@ -120,7 +123,7 @@
       </p-multiselect>
     </div>
     <div class="privacy-field">
-      <p-checkbox [binary]="true" formControlName="isPrivate" inputId="calendar-private" />
+      <p-checkbox [binary]="true" appFieldError formControlName="isPrivate" inputId="calendar-private" />
       <label for="calendar-private">
         <i aria-hidden="true" class="pi pi-lock"></i>
         {{ 'calendar.makeItPrivate' | transloco }}
@@ -128,7 +131,7 @@
     </div>
     <div class="field">
       <label for="calendar-reminders">{{ 'calendar.reminders' | transloco }}</label>
-      <p-multiselect #reminderSelect [options]="reminderOptions | localizedLabels"
+      <p-multiselect #reminderSelect [options]="reminderOptions | localizedLabels" appFieldError
                      [placeholder]="'calendar.noReminders' | transloco"
                      [showHeader]="false" appendTo="body" formControlName="reminderOffsets"
                      inputId="calendar-reminders" optionLabel="label" optionValue="value">

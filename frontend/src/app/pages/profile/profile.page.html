@@ -56,51 +56,49 @@
         <div class="profile-fields">
           @for (field of fields; track field.key) {
             @let control = form.controls[field.key];
-            @let validationError = control.errors | fieldError: field : (control.dirty || control.touched || !!control.value);
+
             <div [class.full-width]="field.type === 'textarea'" class="profile-field">
               <label [for]="'profile-' + field.key" class="field-label">{{ field.label | transloco }}</label>
               @if (field.type === 'textarea') {
-                <textarea
-                  [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
-                  [attr.aria-invalid]="validationError ? 'true' : null"
-                  [formControlName]="field.key"
-                  [id]="'profile-' + field.key"
-                  [invalid]="!!validationError"
-                  [maxlength]="field.maxLength"
-                  pTextarea
-                  rows="5"
+                <textarea [appShowFieldError]="!!control.value"
+                          [formControlName]="field.key"
+                          [id]="'profile-' + field.key"
+                          [maxlength]="field.maxLength"
+                          appFieldError
+                          pTextarea
+                          rows="5"
                 ></textarea>
               } @else if (field.type === 'tel') {
-                <app-phone-input
-                  [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
-                  [ariaLabel]="field.label | transloco"
-                  [formControlName]="field.key"
-                  [inputId]="'profile-' + field.key"
-                  [invalid]="!!validationError"
+                <app-phone-input #validation="appFieldError" [appShowFieldError]="!!control.value"
+                                 [ariaDescribedBy]="validation.descriptionId"
+                                 [ariaLabel]="field.label | transloco"
+                                 [formControlName]="field.key"
+                                 [inputId]="'profile-' + field.key"
+                                 [invalid]="validation.invalid"
+                                 appFieldError
+
                 />
               } @else if (field.type === 'birthday') {
-                <app-date-input
-                  [ariaDescribedBy]="validationError ? 'error-' + field.key : null"
-                  [ariaLabel]="field.label | transloco"
-                  [formControlName]="field.key"
-                  [inputId]="'profile-' + field.key"
-                  [invalid]="!!validationError"
-                  autocomplete="bday"
+                <app-date-input #validation="appFieldError" [appShowFieldError]="!!control.value"
+                                [ariaDescribedBy]="validation.descriptionId"
+                                [ariaLabel]="field.label | transloco"
+                                [formControlName]="field.key"
+                                [inputId]="'profile-' + field.key"
+                                [invalid]="validation.invalid"
+                                appFieldError
+
+                                autocomplete="bday"
                 />
               } @else {
-                <input
-                  [attr.aria-describedby]="validationError ? 'error-' + field.key : null"
-                  [attr.aria-invalid]="validationError ? 'true' : null"
-                  [formControlName]="field.key"
-                  [id]="'profile-' + field.key"
-                  [invalid]="!!validationError"
-                  [maxlength]="field.maxLength"
-                  [type]="field.type"
-                  pInputText
+                <input [appFieldErrorKeys]="{ pattern: 'ui.useNoDigits' }"
+                       [appShowFieldError]="!!control.value"
+                       [formControlName]="field.key"
+                       [id]="'profile-' + field.key"
+                       [maxlength]="field.maxLength"
+                       [type]="field.type"
+                       appFieldError
+                       pInputText
                 />
-              }
-              @if (validationError) {
-                <small [id]="'error-' + field.key" class="field-error" role="alert">{{ validationError }}</small>
               }
             </div>
           }

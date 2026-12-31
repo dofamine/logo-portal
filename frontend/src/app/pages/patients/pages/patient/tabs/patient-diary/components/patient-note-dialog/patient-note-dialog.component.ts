@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { formatDate } from '@angular/common';
@@ -17,7 +18,6 @@ import { ISavePatientNote } from '../../../../../../../../shared/models/patient-
 import { DateInputComponent } from '../../../../../../../../shared/forms/date-input/date-input.component';
 import { createRequiredTextControl } from '../../../../../../../../shared/forms/required-text-control';
 import { dateFormatValidator } from '../../../../../../../../shared/forms/validators/dateFormatValidator';
-import { ControlErrorPipe } from '../../../../../../../../shared/pipes/control-error.pipe';
 import { TNoteDialog } from '../../patient-diary.model';
 import { StandardFormDirective } from '../../../../../../../../shared/forms/standard-form.directive';
 
@@ -30,10 +30,10 @@ import { StandardFormDirective } from '../../../../../../../../shared/forms/stan
     InputTextModule,
     TextareaModule,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     DateInputComponent,
-    ControlErrorPipe,
   ],
   templateUrl: './patient-note-dialog.component.html',
   styleUrl: './patient-note-dialog.component.css',

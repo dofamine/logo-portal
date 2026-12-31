@@ -24,7 +24,7 @@
     } @else {
       <label [appRequiredLabel]="selectedTemplateDocument"
              for="generate-document-template">{{ 'ui.templateDocument' | transloco }}</label>
-      <p-select
+      <p-select appFieldError
         [fluid]="true"
         [options]="templateDocuments()"
         [placeholder]="'ui.selectATemplate' | transloco"

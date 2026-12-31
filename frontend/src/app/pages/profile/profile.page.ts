@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../shared/forms/field-error.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { Component, DestroyRef, OnInit, signal } from '@angular/core';
@@ -20,7 +21,6 @@ import { UserService } from '../../core/services/user.service';
 import { errorMessage } from '../../shared/utils/error-message';
 import { PROFILE_FIELDS } from './config';
 import { IProfileForm } from './profile.model';
-import { FieldErrorPipe } from './field-error.pipe';
 import {
   dateFormatValidator,
   dateRangeValidator,
@@ -39,8 +39,8 @@ import { StandardFormDirective } from '../../shared/forms/standard-form.directiv
   imports: [
     TranslocoPipe,
     LocalizedDatePipe,
-    FieldErrorPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     ButtonModule,
     UnsavedChangesDirective,

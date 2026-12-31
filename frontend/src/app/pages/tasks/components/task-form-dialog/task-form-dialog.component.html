@@ -13,11 +13,12 @@
   >
     <div class="task-field">
       <label [appRequiredLabel]="taskForm.controls.title" for="task-title">{{ 'tasks.title' | transloco }}</label>
-      <input formControlName="title" id="task-title" maxlength="200" pInputText required />
+      <input appFieldError formControlName="title" id="task-title" maxlength="200" pInputText required />
     </div>
     <div class="task-field">
       <label [appRequiredLabel]="taskForm.controls.body" for="task-body">{{ 'tasks.body' | transloco }}</label>
-      <textarea formControlName="body" id="task-body" maxlength="20000" pTextarea required rows="5"></textarea>
+      <textarea appFieldError formControlName="body" id="task-body" maxlength="20000" pTextarea required
+                rows="5"></textarea>
     </div>
     <div class="task-field">
       <div class="assignee-heading">
@@ -29,9 +30,9 @@
                   size="small"
                   type="button" />
       </div>
-      <p-select [filterPlaceholder]="'ui.searchByNameOrEmail' | transloco" [filter]="true"
-                [loading]="loadingAssignees()"
-                [options]="assignees()" [placeholder]="'tasks.selectAssignee' | transloco" [required]="true"
+      <p-select [filterPlaceholder]="'ui.searchByNameOrEmail' | transloco" [filter]="true" [loading]="loadingAssignees()"
+                [options]="assignees()"
+                [placeholder]="'tasks.selectAssignee' | transloco" [required]="true" appFieldError
                 appendTo="body"
                 filterBy="displayName" formControlName="assigneeId" inputId="task-assignee"
                 optionLabel="displayName" optionValue="id" />
@@ -41,7 +42,7 @@
       }
     </div>
     <div class="task-privacy">
-      <p-checkbox [binary]="true" formControlName="isPrivate" inputId="task-private" />
+      <p-checkbox [binary]="true" appFieldError formControlName="isPrivate" inputId="task-private" />
       <label for="task-private">
         <i aria-hidden="true" class="pi pi-lock"></i>
         {{ 'tasks.makeItPrivate' | transloco }}
@@ -52,6 +53,7 @@
              for="task-priority">{{ 'tasks.priority' | transloco }}</label>
       <p-select [options]="priorityOptions | localizedLabels" [placeholder]="'tasks.selectPriority' | transloco"
                 [required]="true"
+                appFieldError
                 appendTo="body" formControlName="priority" inputId="task-priority"
                 optionLabel="label" optionValue="value" />
     </div>

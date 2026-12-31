@@ -23,38 +23,27 @@
       <fieldset [disabled]="saving()">
         @let controls = form.controls;
         <div class="field">
-          @let headerError = (controls.header.dirty || controls.header.touched) ? (controls.header.errors | controlError) : '';
           <label [appRequiredLabel]="controls.header" for="note-header">{{ 'ui.header' | transloco }}</label>
-          <input [attr.aria-describedby]="headerError ? 'note-header-error' : null" [invalid]="!!headerError"
+          <input appFieldError
                  formControlName="header" id="note-header"
                  maxlength="200" pInputText />
-          @if (headerError) {
-            <small class="field-error" id="note-header-error" role="alert">{{ headerError }}</small>
-          }
         </div>
         <div class="field">
-          @let therapyDateError = (controls.therapyDate.dirty || controls.therapyDate.touched) ? (controls.therapyDate.errors | controlError) : '';
           <label [appRequiredLabel]="controls.therapyDate"
                  for="note-therapy-date">{{ 'ui.therapyDate' | transloco }}</label>
-          <app-date-input [ariaDescribedBy]="therapyDateError ? 'note-therapy-date-error' : null"
-                          [ariaLabel]="'ui.therapyDate' | transloco"
-                          [invalid]="!!therapyDateError"
+          <app-date-input #validation="appFieldError"
+                          [ariaDescribedBy]="validation.descriptionId"
+                          [ariaLabel]="'ui.therapyDate' | transloco" [invalid]="validation.invalid"
+                          appFieldError
                           formControlName="therapyDate"
                           inputId="note-therapy-date" />
-          @if (therapyDateError) {
-            <small class="field-error" id="note-therapy-date-error" role="alert">{{ therapyDateError }}</small>
-          }
         </div>
         <div class="field">
-          @let contentError = (controls.content.dirty || controls.content.touched) ? (controls.content.errors | controlError) : '';
           <label [appRequiredLabel]="controls.content" for="note-content">{{ 'ui.content' | transloco }}</label>
-          <textarea [attr.aria-describedby]="contentError ? 'note-content-error' : null" [invalid]="!!contentError"
+          <textarea appFieldError
                     formControlName="content" id="note-content" maxlength="20000"
                     pTextarea
                     rows="7"></textarea>
-          @if (contentError) {
-            <small class="field-error" id="note-content-error" role="alert">{{ contentError }}</small>
-          }
         </div>
       </fieldset>
       <div class="dialog-actions">

@@ -22,7 +22,7 @@
       <div class="task-field">
         <label [appRequiredLabel]="statusForm.controls.status"
                for="task-status">{{ 'tasks.status' | transloco }}</label>
-        <p-select [options]="statusOptions | localizedLabels" [readonly]="saving() || confirmingDelete()"
+        <p-select [options]="statusOptions | localizedLabels" [readonly]="saving() || confirmingDelete()" appFieldError
                   appendTo="body"
                   formControlName="status" inputId="task-status" optionLabel="label" optionValue="value" />
       </div>

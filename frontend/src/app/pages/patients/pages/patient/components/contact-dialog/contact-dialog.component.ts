@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, OnInit, output } from '@angular/core';
@@ -14,7 +15,6 @@ import { TextareaModule } from 'primeng/textarea';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { PhoneInputComponent } from '../../../../../../shared/forms/phone-input/phone-input.component';
 import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
-import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import {
   dateFormatValidator,
   dateRangeValidator,
@@ -32,6 +32,7 @@ import { StandardFormDirective } from '../../../../../../shared/forms/standard-f
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     DialogModule,
@@ -40,7 +41,6 @@ import { StandardFormDirective } from '../../../../../../shared/forms/standard-f
     TextareaModule,
     DateInputComponent,
     PhoneInputComponent,
-    ControlErrorPipe,
   ],
   templateUrl: './contact-dialog.component.html',
   styleUrl: './contact-dialog.component.css',

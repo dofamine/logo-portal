@@ -4,7 +4,6 @@
   (onRemove)="removeFile($event.file, fileUpload.files)"
   (onSelect)="filesChange.emit($event.currentFiles.slice())"
   [accept]="accept()"
-  [attr.data-invalid-field]="invalid() ? '' : null"
   [disabled]="disabled()"
   [invalidFileSizeMessageSummary]="'ui.0InvalidFileSize' | transloco"
   [invalidFileSizeMessageDetail]="'ui.maximumUploadSizeIs0' | transloco"

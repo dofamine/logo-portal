@@ -4,145 +4,89 @@
     @let controls = form.controls;
     <div class="patient-fields">
       <div class="patient-field">
-        @let nameError = (controls.name.dirty || controls.name.touched)
-          ? (controls.name.errors | controlError) : '';
         <label [appRequiredLabel]="controls.name" for="patient-name">{{ 'ui.firstName' | transloco }}</label>
-        <input [invalid]="!!nameError" formControlName="name"
+        <input appFieldError formControlName="name"
                id="patient-name" pInputText
                type="text" />
-        @if (nameError) {
-          <small class="field-error" id="patient-error-name" role="alert">{{ nameError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let surnameError = (controls.surname.dirty || controls.surname.touched)
-          ? (controls.surname.errors | controlError) : '';
         <label [appRequiredLabel]="controls.surname" for="patient-surname">{{ 'ui.lastName' | transloco }}</label>
-        <input [invalid]="!!surnameError" formControlName="surname"
+        <input appFieldError formControlName="surname"
                id="patient-surname" pInputText
                type="text" />
-        @if (surnameError) {
-          <small class="field-error" id="patient-error-surname" role="alert">{{ surnameError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let fiscalCodeError = (controls.fiscalCode.dirty || controls.fiscalCode.touched)
-          ? (controls.fiscalCode.errors | controlError) : '';
         <label [appRequiredLabel]="controls.fiscalCode"
                for="patient-fiscalCode">{{ 'ui.fiscalCode2' | transloco }}</label>
-        <input [invalid]="!!fiscalCodeError" formControlName="fiscalCode"
+        <input appFieldError formControlName="fiscalCode"
                id="patient-fiscalCode" pInputText
                type="text" />
-        @if (fiscalCodeError) {
-          <small class="field-error" id="patient-error-fiscalCode" role="alert">{{ fiscalCodeError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let residentPlaceError = (controls.residentPlace.dirty || controls.residentPlace.touched)
-          ? (controls.residentPlace.errors | controlError) : '';
         <label [appRequiredLabel]="controls.residentPlace"
                for="patient-resident-place">{{ 'ui.placeOfResidence2' | transloco }}</label>
-        <input [invalid]="!!residentPlaceError" formControlName="residentPlace" id="patient-resident-place"
+        <input appFieldError formControlName="residentPlace" id="patient-resident-place"
                pInputText required />
-        @if (residentPlaceError) {
-          <small class="field-error" role="alert">{{ residentPlaceError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let residentAddressError = (controls.residentAddress.dirty || controls.residentAddress.touched)
-          ? (controls.residentAddress.errors | controlError) : '';
         <label [appRequiredLabel]="controls.residentAddress"
                for="patient-residentAddress">{{ 'ui.residentAddress' | transloco }}</label>
-        <input [invalid]="!!residentAddressError" formControlName="residentAddress" id="patient-residentAddress"
+        <input appFieldError formControlName="residentAddress" id="patient-residentAddress"
                pInputText />
-        @if (residentAddressError) {
-          <small class="field-error" id="patient-error-residentAddress" role="alert">{{ residentAddressError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let livingAddressError = (controls.livingAddress.dirty || controls.livingAddress.touched)
-          ? (controls.livingAddress.errors | controlError) : '';
         <label [appRequiredLabel]="controls.livingAddress"
                for="patient-livingAddress">{{ 'ui.livingAddress2' | transloco }}</label>
-        <input [invalid]="!!livingAddressError" formControlName="livingAddress" id="patient-livingAddress" pInputText />
-        @if (livingAddressError) {
-          <small class="field-error" id="patient-error-livingAddress" role="alert">{{ livingAddressError }}</small>
-        }
+        <input appFieldError formControlName="livingAddress" id="patient-livingAddress" pInputText />
       </div>
       <div class="patient-field">
-        @let birthday = controls.birthday;
-        @let birthdayError = (birthday.dirty || birthday.touched || birthday.value)
-          ? (birthday.errors | controlError) : '';
         <label [appRequiredLabel]="controls.birthday" for="patient-birthday">{{ 'ui.birthday2' | transloco }}</label>
-        <app-date-input [invalid]="!!birthdayError"
+        <app-date-input #validation="appFieldError" [appShowFieldError]="!!controls.birthday.value"
+                        [ariaDescribedBy]="validation.descriptionId"
+                        [invalid]="validation.invalid" appFieldError
                         autocomplete="bday"
                         formControlName="birthday"
                         inputId="patient-birthday"
         />
-        @if (birthdayError) {
-          <small class="field-error" id="patient-error-birthday" role="alert">{{ birthdayError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let birthPlaceError = (controls.birthPlace.dirty || controls.birthPlace.touched)
-          ? (controls.birthPlace.errors | controlError) : '';
         <label [appRequiredLabel]="controls.birthPlace"
                for="patient-birthPlace">{{ 'ui.birthPlace' | transloco }}</label>
-        <input [invalid]="!!birthPlaceError" formControlName="birthPlace" id="patient-birthPlace" pInputText />
-        @if (birthPlaceError) {
-          <small class="field-error" id="patient-error-birthPlace" role="alert">{{ birthPlaceError }}</small>
-        }
+        <input appFieldError formControlName="birthPlace" id="patient-birthPlace" pInputText />
       </div>
     </div>
     <hr class="personal-info-divider" />
     <div class="patient-fields">
       <div class="patient-field">
-        @let phoneNumberError = (controls.phoneNumber.dirty || controls.phoneNumber.touched)
-          ? (controls.phoneNumber.errors | controlError) : '';
         <label for="patient-phoneNumber">{{ 'ui.phoneNumber' | transloco }}</label>
-        <app-phone-input [invalid]="!!phoneNumberError"
+        <app-phone-input #validation="appFieldError" [ariaDescribedBy]="validation.descriptionId"
+                         [invalid]="validation.invalid"
+                         appFieldError
                          formControlName="phoneNumber"
                          inputId="patient-phoneNumber"
         />
-        @if (phoneNumberError) {
-          <small class="field-error" id="patient-error-phoneNumber" role="alert">{{ phoneNumberError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let whatsapp = controls.whatsappNumber;
-        @let whatsappError = (whatsapp.dirty || whatsapp.touched) ? (whatsapp.errors | controlError) : '';
         <label for="patient-whatsappNumber">{{ 'ui.whatsappNumber' | transloco }}</label>
-        <app-phone-input [ariaDescribedBy]="whatsappError ? 'patient-error-whatsappNumber' : null"
-                         [ariaLabel]="'ui.whatsappNumber' | transloco" [invalid]="!!whatsappError"
+        <app-phone-input #validation="appFieldError"
+                         [ariaDescribedBy]="validation.descriptionId" [ariaLabel]="'ui.whatsappNumber' | transloco"
+                         [invalid]="validation.invalid" appFieldError
                          formControlName="whatsappNumber" inputId="patient-whatsappNumber" />
-        @if (whatsappError) {
-          <small class="field-error" id="patient-error-whatsappNumber" role="alert">{{ whatsappError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let emailError = (controls.email.dirty || controls.email.touched)
-          ? (controls.email.errors | controlError) : '';
         <label for="patient-email">Email</label>
-        <input [invalid]="!!emailError" formControlName="email"
+        <input appFieldError formControlName="email"
                id="patient-email" pInputText
                type="email"
         />
-        @if (emailError) {
-          <small class="field-error" id="patient-error-email" role="alert">{{ emailError }}</small>
-        }
       </div>
       <div class="patient-field full-width">
-        @let notesError = (controls.notes.dirty || controls.notes.touched)
-          ? (controls.notes.errors | controlError) : '';
         <label for="patient-notes">{{ 'ui.personalNotes' | transloco }}</label>
-        <textarea [invalid]="!!notesError"
+        <textarea appFieldError
                   formControlName="notes" id="patient-notes"
                   pTextarea
                   rows="4"
         ></textarea>
-        @if (notesError) {
-          <small class="field-error" id="patient-error-notes" role="alert">{{ notesError }}</small>
-        }
       </div>
     </div>
   </fieldset>

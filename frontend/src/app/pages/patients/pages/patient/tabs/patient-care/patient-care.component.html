@@ -1,34 +1,24 @@
 <form #formState="appStandardForm" (appValidSubmit)="save()" [appFormBusy]="patientForm.saving()" [formGroup]="form"
       appStandardForm>
   <fieldset [appUnsavedChanges]="form.dirty" [disabled]="patientForm.saving()" class="patient-tab-fields">
-    @let controls = form.controls;
     <div class="patient-fields">
       <div class="patient-field">
-        @let diagnosisError = (controls.diagnosis.dirty || controls.diagnosis.touched)
-          ? (controls.diagnosis.errors | controlError) : '';
         <label for="patient-diagnosis">{{ 'ui.diagnosis' | transloco }}</label>
-        <textarea [invalid]="!!diagnosisError"
+        <textarea appFieldError
                   formControlName="diagnosis" id="patient-diagnosis"
                   pTextarea
                   rows="4"
         ></textarea>
-        @if (diagnosisError) {
-          <small class="field-error" id="patient-error-diagnosis" role="alert">{{ diagnosisError }}</small>
-        }
       </div>
       <div class="patient-field">
-        @let diagnosisDate = controls.diagnosisDate;
-        @let diagnosisDateError = (diagnosisDate.dirty || diagnosisDate.touched || diagnosisDate.value)
-          ? (diagnosisDate.errors | controlError) : '';
         <label for="patient-diagnosisDate">{{ 'ui.diagnosisDate' | transloco }}</label>
-        <app-date-input [invalid]="!!diagnosisDateError"
+        <app-date-input #validation="appFieldError" [appShowFieldError]="!!form.controls.diagnosisDate.value"
+                        [ariaDescribedBy]="validation.descriptionId" [invalid]="validation.invalid"
+                        appFieldError
                         autocomplete="off"
                         formControlName="diagnosisDate"
                         inputId="patient-diagnosisDate"
         />
-        @if (diagnosisDateError) {
-          <small class="field-error" id="patient-error-diagnosisDate" role="alert">{{ diagnosisDateError }}</small>
-        }
       </div>
     </div>
     <app-patient-treatments
@@ -42,17 +32,12 @@
       [treatments]="form.controls.treatments"
     />
     <div class="patient-field treatment-notes">
-      @let treatmentNotesError = (controls.treatmentNotes.dirty || controls.treatmentNotes.touched)
-        ? (controls.treatmentNotes.errors | controlError) : '';
       <label for="patient-treatmentNotes">{{ 'ui.treatmentNotes' | transloco }}</label>
-      <textarea [invalid]="!!treatmentNotesError"
+      <textarea appFieldError
                 formControlName="treatmentNotes" id="patient-treatmentNotes"
                 pTextarea
                 rows="4"
       ></textarea>
-      @if (treatmentNotesError) {
-        <small class="field-error" id="patient-error-treatmentNotes" role="alert">{{ treatmentNotesError }}</small>
-      }
     </div>
   </fieldset>
   <app-patient-tab-save

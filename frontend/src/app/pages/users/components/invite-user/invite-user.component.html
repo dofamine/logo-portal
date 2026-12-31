@@ -23,22 +23,17 @@
         appStandardForm>
     <div class="form-field">
       <label [appRequiredLabel]="form.controls.email" for="invite-email">{{ 'ui.emailAddress' | transloco }}</label
-      ><input
-      [fluid]="true"
-      [invalid]="form.controls.email.invalid && (form.controls.email.touched || form.controls.email.dirty)"
-      autocomplete="email"
-      formControlName="email"
-      id="invite-email"
-      pInputText
-      placeholder="colleague@example.com"
-      type="email"
+      ><input [fluid]="true"
+              appFieldError
+
+              autocomplete="email"
+              formControlName="email"
+              id="invite-email"
+              pInputText
+              placeholder="colleague@example.com"
+              type="email"
     />
     </div>
-    @if (form.invalid && (form.touched || form.dirty)) {
-      <p-message severity="error" size="small" variant="simple"
-      >{{ 'ui.enterAValidEmailAddress' | transloco }}
-      </p-message>
-    }
     <div class="dialog-actions">
       <p-button
         (onClick)="visible.set(false)"

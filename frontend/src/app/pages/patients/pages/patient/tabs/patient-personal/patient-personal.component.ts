@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
@@ -17,7 +18,6 @@ import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import { PatientModel } from '../../../../../../shared/models/patient.model';
 import { PatientPersonalInfoService } from '../../../../services/patient-personal-info.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
-import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { PhoneInputComponent } from '../../../../../../shared/forms/phone-input/phone-input.component';
 import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
@@ -37,11 +37,11 @@ import { StandardFormDirective } from '../../../../../../shared/forms/standard-f
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     InputTextModule,
     TextareaModule,
-    ControlErrorPipe,
     DateInputComponent,
     PhoneInputComponent,
     UnsavedChangesDirective,

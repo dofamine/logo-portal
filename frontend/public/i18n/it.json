@@ -533,6 +533,8 @@
   "ui.uploadedBy": "Caricato da",
   "ui.uploadedUploadedOfTotalDocuments": "Documenti caricati: {{uploaded}} su {{total}}.",
   "ui.uploadTemplate": "Carica modello",
+  "ui.useAtLeastLimitCharacters": "Usa almeno {{limit}} caratteri.",
+  "ui.useNoDigits": "Non inserire cifre.",
   "ui.useNoMoreThanLimitCharacters": "Usa al massimo {{limit}} caratteri.",
   "ui.user": "Utente",
   "ui.userId": "ID utente",

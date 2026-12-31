@@ -14,188 +14,112 @@
     <fieldset [disabled]="saving()">
       @let controls = form.controls;
       <div class="field">
-        @let nameError = (controls.name.dirty || controls.name.touched)
-          ? (controls.name.errors | controlError) : '';
         <label [appRequiredLabel]="controls.name" for="contact-name">{{ 'ui.name2' | transloco }}</label>
-        <input [attr.aria-describedby]="nameError ? 'contact-name-error' : null" [attr.aria-invalid]="!!nameError"
-               [invalid]="!!nameError" formControlName="name"
+        <input appFieldError formControlName="name"
                id="contact-name" pInputText
                required
                type="text"
         />
-        @if (nameError) {
-          <small class="field-error" id="contact-name-error" role="alert">{{ nameError }}</small>
-        }
       </div>
       <div class="field">
-        @let surnameError = (controls.surname.dirty || controls.surname.touched)
-          ? (controls.surname.errors | controlError) : '';
         <label [appRequiredLabel]="controls.surname" for="contact-surname">{{ 'ui.surname2' | transloco }}</label>
-        <input [attr.aria-describedby]="surnameError ? 'contact-surname-error' : null"
-               [attr.aria-invalid]="!!surnameError"
-               [invalid]="!!surnameError" formControlName="surname"
+        <input appFieldError formControlName="surname"
                id="contact-surname" pInputText
                required
                type="text"
         />
-        @if (surnameError) {
-          <small class="field-error" id="contact-surname-error" role="alert">{{ surnameError }}</small>
-        }
       </div>
       <div class="field">
-        @let birthPlaceError = (controls.birthPlace.dirty || controls.birthPlace.touched)
-          ? (controls.birthPlace.errors | controlError) : '';
         <label [appRequiredLabel]="controls.birthPlace"
                for="contact-birthPlace">{{ 'ui.placeOfBirth2' | transloco }}</label>
-        <input [attr.aria-describedby]="birthPlaceError ? 'contact-birthPlace-error' : null"
-               [attr.aria-invalid]="!!birthPlaceError"
-               [invalid]="!!birthPlaceError" formControlName="birthPlace"
+        <input appFieldError formControlName="birthPlace"
                id="contact-birthPlace" pInputText
                required
                type="text"
         />
-        @if (birthPlaceError) {
-          <small class="field-error" id="contact-birthPlace-error" role="alert">{{ birthPlaceError }}</small>
-        }
       </div>
       <div class="field">
-        @let birthday = controls.birthday;
-        @let birthdayError = (birthday.dirty || birthday.touched || birthday.value)
-          ? (birthday.errors | controlError) : '';
         <label [appRequiredLabel]="controls.birthday" for="contact-birthday">{{ 'ui.birthday2' | transloco }}</label>
-        <app-date-input [ariaDescribedBy]="birthdayError ? 'contact-birthday-error' : null"
-                        [ariaLabel]="'ui.birthday' | transloco"
-                        [invalid]="!!birthdayError"
+        <app-date-input #validation="appFieldError" [appShowFieldError]="!!controls.birthday.value"
+                        [ariaDescribedBy]="validation.descriptionId"
+                        [ariaLabel]="'ui.birthday' | transloco" [invalid]="validation.invalid"
+                        appFieldError
                         autocomplete="bday"
                         formControlName="birthday"
                         inputId="contact-birthday"
         />
-        @if (birthdayError) {
-          <small class="field-error" id="contact-birthday-error" role="alert">{{ birthdayError }}</small>
-        }
       </div>
       <div class="field">
-        @let professionError = (controls.profession.dirty || controls.profession.touched)
-          ? (controls.profession.errors | controlError) : '';
         <label [appRequiredLabel]="controls.profession"
                for="contact-profession">{{ 'ui.profession2' | transloco }}</label>
-        <input [attr.aria-describedby]="professionError ? 'contact-profession-error' : null"
-               [attr.aria-invalid]="!!professionError"
-               [invalid]="!!professionError" formControlName="profession"
+        <input appFieldError formControlName="profession"
                id="contact-profession" pInputText
                required
                type="text"
         />
-        @if (professionError) {
-          <small class="field-error" id="contact-profession-error" role="alert">{{ professionError }}</small>
-        }
       </div>
       <div class="field">
-        @let phoneNumberError = (controls.phoneNumber.dirty || controls.phoneNumber.touched)
-          ? (controls.phoneNumber.errors | controlError) : '';
         <label [appRequiredLabel]="controls.phoneNumber"
                for="contact-phoneNumber">{{ 'ui.phoneNumber2' | transloco }}</label>
-        <app-phone-input [ariaDescribedBy]="phoneNumberError ? 'contact-phoneNumber-error' : null"
-                         [ariaLabel]="'ui.phoneNumber' | transloco"
-                         [invalid]="!!phoneNumberError"
+        <app-phone-input #validation="appFieldError"
+                         [ariaDescribedBy]="validation.descriptionId"
+                         [ariaLabel]="'ui.phoneNumber' | transloco" [invalid]="validation.invalid"
+                         appFieldError
                          formControlName="phoneNumber"
                          inputId="contact-phoneNumber"
         />
-        @if (phoneNumberError) {
-          <small class="field-error" id="contact-phoneNumber-error" role="alert">{{ phoneNumberError }}</small>
-        }
       </div>
       <div class="field">
-        @let emailError = (controls.email.dirty || controls.email.touched)
-          ? (controls.email.errors | controlError) : '';
         <label for="contact-email">Email</label>
-        <input [attr.aria-describedby]="emailError ? 'contact-email-error' : null" [attr.aria-invalid]="!!emailError"
-               [invalid]="!!emailError" formControlName="email"
+        <input appFieldError formControlName="email"
                id="contact-email" pInputText
                type="email"
         />
-        @if (emailError) {
-          <small class="field-error" id="contact-email-error" role="alert">{{ emailError }}</small>
-        }
       </div>
       <div class="field">
-        @let relationError = (controls.relation.dirty || controls.relation.touched)
-          ? (controls.relation.errors | controlError) : '';
         <label [appRequiredLabel]="controls.relation" for="contact-relation">{{ 'ui.relation2' | transloco }}</label>
-        <input [attr.aria-describedby]="relationError ? 'contact-relation-error' : null"
-               [attr.aria-invalid]="!!relationError"
-               [invalid]="!!relationError" formControlName="relation"
+        <input appFieldError formControlName="relation"
                id="contact-relation" pInputText
                required
                type="text"
         />
-        @if (relationError) {
-          <small class="field-error" id="contact-relation-error" role="alert">{{ relationError }}</small>
-        }
       </div>
       <div class="field">
-        @let residentPlaceError = (controls.residentPlace.dirty || controls.residentPlace.touched)
-          ? (controls.residentPlace.errors | controlError) : '';
         <label [appRequiredLabel]="controls.residentPlace"
                for="contact-resident-place">{{ 'ui.placeOfResidence2' | transloco }}</label>
-        <input [invalid]="!!residentPlaceError" formControlName="residentPlace" id="contact-resident-place"
+        <input appFieldError formControlName="residentPlace" id="contact-resident-place"
                pInputText required />
-        @if (residentPlaceError) {
-          <small class="field-error" role="alert">{{ residentPlaceError }}</small>
-        }
       </div>
       <div class="field">
-        @let livingAddressError = (controls.livingAddress.dirty || controls.livingAddress.touched)
-          ? (controls.livingAddress.errors | controlError) : '';
         <label [appRequiredLabel]="controls.livingAddress"
                for="contact-living-address">{{ 'ui.livingAddress2' | transloco }}</label>
-        <input [invalid]="!!livingAddressError" formControlName="livingAddress" id="contact-living-address"
+        <input appFieldError formControlName="livingAddress" id="contact-living-address"
                pInputText required />
-        @if (livingAddressError) {
-          <small class="field-error" role="alert">{{ livingAddressError }}</small>
-        }
       </div>
       <div class="field">
-        @let whatsupNumberError = (controls.whatsappNumber.dirty || controls.whatsappNumber.touched)
-          ? (controls.whatsappNumber.errors | controlError) : '';
         <label for="contact-whatsupNumber">{{ 'ui.whatsappNumber' | transloco }}</label>
-        <app-phone-input [ariaDescribedBy]="whatsupNumberError ? 'contact-whatsupNumber-error' : null"
-                         [ariaLabel]="'ui.whatsappNumber' | transloco"
-                         [invalid]="!!whatsupNumberError"
+        <app-phone-input #validation="appFieldError"
+                         [ariaDescribedBy]="validation.descriptionId"
+                         [ariaLabel]="'ui.whatsappNumber' | transloco" [invalid]="validation.invalid"
+                         appFieldError
                          formControlName="whatsappNumber"
                          inputId="contact-whatsupNumber"
         />
-        @if (whatsupNumberError) {
-          <small class="field-error" id="contact-whatsupNumber-error" role="alert">{{ whatsupNumberError }}</small>
-        }
       </div>
       <div class="field">
-        @let fiscalCodeError = (controls.fiscalCode.dirty || controls.fiscalCode.touched)
-          ? (controls.fiscalCode.errors | controlError) : '';
         <label for="contact-fiscalCode">{{ 'ui.fiscalCode' | transloco }}</label>
-        <input [attr.aria-describedby]="fiscalCodeError ? 'contact-fiscalCode-error' : null"
-               [attr.aria-invalid]="!!fiscalCodeError"
-               [invalid]="!!fiscalCodeError" formControlName="fiscalCode"
+        <input appFieldError formControlName="fiscalCode"
                id="contact-fiscalCode" pInputText
                type="text"
         />
-        @if (fiscalCodeError) {
-          <small class="field-error" id="contact-fiscalCode-error" role="alert">{{ fiscalCodeError }}</small>
-        }
       </div>
       <div class="field wide">
-        @let notesError = (controls.notes.dirty || controls.notes.touched)
-          ? (controls.notes.errors | controlError) : '';
         <label for="contact-notes">{{ 'ui.notes' | transloco }}</label>
-        <textarea [attr.aria-describedby]="notesError ? 'contact-notes-error' : null" [attr.aria-invalid]="!!notesError"
-                  [invalid]="!!notesError"
+        <textarea appFieldError
                   formControlName="notes" id="contact-notes"
                   pTextarea
                   rows="3"
         ></textarea>
-        @if (notesError) {
-          <small class="field-error" id="contact-notes-error" role="alert">{{ notesError }}</small>
-        }
       </div>
     </fieldset>
     <div class="dialog-actions">

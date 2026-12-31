@@ -68,7 +68,7 @@
   >
     <label [appRequiredLabel]="commentForm.controls.body"
            for="task-comment-body">{{ 'tasks.comment' | transloco }}</label>
-    <textarea [readOnly]="savingComment()" formControlName="body" id="task-comment-body"
+    <textarea [readOnly]="savingComment()" appFieldError formControlName="body" id="task-comment-body"
               maxlength="20000" pTextarea required rows="4"></textarea>
     @if (commentError(); as errorKey) {
       <p role="alert">{{ errorKey | transloco }}</p>

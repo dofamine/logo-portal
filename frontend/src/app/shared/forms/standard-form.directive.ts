@@ -11,9 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroupDirective } from '@angular/forms';
 
-const formContainers = 'form, fieldset, [formGroupName], [formArrayName]';
-const invalidField = `.ng-invalid:not(${formContainers}), [data-invalid-field]`;
-const controlAncestor = `:is(.ng-valid, .ng-invalid):not(${formContainers})`;
+const invalidField = '[data-invalid-field]';
 const fieldInput =
   'input:not([type="hidden"]), textarea, select, [role="combobox"]';
 const otherInput = 'button, [tabindex]';
@@ -92,11 +90,7 @@ export class StandardFormDirective implements OnInit {
       form.querySelectorAll<HTMLElement>(invalidField),
     );
     for (const field of invalidFields) {
-      if (
-        field.closest('form') !== form ||
-        field.parentElement?.closest(controlAncestor)
-      )
-        continue;
+      if (field.closest('form') !== form) continue;
 
       const input = this.getFieldInput(field);
       if (input) return input;

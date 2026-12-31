@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../shared/forms/field-error.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit, signal } from '@angular/core';
@@ -30,7 +31,6 @@ import {
   dateFormatValidator,
   dateRangeValidator,
 } from '../../../../../../shared/forms/validators/dateFormatValidator';
-import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { PatientTreatmentsComponent } from '../../components/patient-treatments/patient-treatments.component';
 import { PatientFormService } from '../../patient-form.service';
@@ -45,10 +45,10 @@ import { StandardFormDirective } from '../../../../../../shared/forms/standard-f
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     TextareaModule,
     DateInputComponent,
-    ControlErrorPipe,
     PatientTreatmentsComponent,
     UnsavedChangesDirective,
     PatientTabSaveComponent,

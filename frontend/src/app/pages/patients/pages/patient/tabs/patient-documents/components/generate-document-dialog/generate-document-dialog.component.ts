@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../../../shared/forms/field-error.directive';
 import { LocalizedMessagePipe } from '../../../../../../../../core/i18n/localized-message.pipe';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, type OnInit, output, signal } from '@angular/core';
@@ -38,6 +39,7 @@ interface IDocumentGenerationForm {
     ButtonModule,
     DialogModule,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     SelectModule,

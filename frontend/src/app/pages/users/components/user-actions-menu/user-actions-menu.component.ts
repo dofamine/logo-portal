@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedLabelsPipe } from '../../../../core/i18n/localized-labels.pipe';
 import { Component, computed, input, output, signal } from '@angular/core';
@@ -32,6 +33,7 @@ import { StandardFormDirective } from '../../../../shared/forms/standard-form.di
     TranslocoPipe,
     LocalizedLabelsPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     ButtonModule,
     DialogModule,

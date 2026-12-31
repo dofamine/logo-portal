@@ -4,8 +4,7 @@
   @for (group of treatments().controls; track group; let index = $index) {
     @let treatment = group.controls.treatment;
     @let frequency = group.controls.frequency;
-    @let treatmentInvalid = treatment.invalid && (treatment.dirty || treatment.touched);
-    @let frequencyInvalid = frequency.invalid && (frequency.dirty || frequency.touched);
+
     @let groupNumber = { number: index + 1 };
 
     <fieldset [formGroup]="group" class="treatment-group">
@@ -13,30 +12,25 @@
       <div class="treatment-field">
         <label [appRequiredLabel]="treatment"
                [for]="'patient-treatment-' + index">{{ 'ui.treatment' | transloco }}</label>
-        <p-select
-          [attr.data-invalid-field]="treatmentInvalid ? '' : null"
-          [inputId]="'patient-treatment-' + index"
-          [invalid]="treatmentInvalid"
-          [options]="options | localizedLabels"
-          [placeholder]="'ui.selectTreatment' | transloco"
-          appendTo="body"
-          formControlName="treatment"
-          optionLabel="label"
-          optionValue="value"
+        <p-select [appFieldErrorKeys]="{ required: 'ui.selectTreatment' }"
+                  [inputId]="'patient-treatment-' + index"
+                  [options]="options | localizedLabels"
+                  [placeholder]="'ui.selectTreatment' | transloco"
+                  appFieldError
+                  appendTo="body"
+                  formControlName="treatment"
+                  optionLabel="label"
+                  optionValue="value"
         />
-        @if (treatmentInvalid) {
-          <small class="field-error" role="alert">{{ 'ui.selectTreatment' | transloco }}</small>
-        }
       </div>
 
       <div class="treatment-field weekday-field">
         <span [appRequiredLabel]="frequency"
               [id]="'patient-frequency-' + index">{{ 'ui.treatmentDays' | transloco }}</span>
         <div
-          [attr.aria-describedby]="frequencyInvalid ? 'patient-frequency-error-' + index : null"
-          [attr.aria-invalid]="frequencyInvalid"
+          [appFieldErrorKeys]="{ required: 'ui.treatmentDaysRequired' }"
+          [appFieldError]="frequency"
           [attr.aria-labelledby]="'patient-frequency-' + index"
-          [attr.data-invalid-field]="frequencyInvalid ? '' : null"
           class="weekday-chips"
           role="group"
         >
@@ -52,27 +46,22 @@
             </button>
           }
         </div>
-        @if (frequencyInvalid) {
-          <small [id]="'patient-frequency-error-' + index" class="field-error" role="alert">
-            {{ 'ui.treatmentDaysRequired' | transloco }}
-          </small>
-        }
       </div>
 
       <div class="treatment-field">
         <label [for]="'patient-therapists-' + index">{{ 'ui.treatmentTherapists' | transloco }}</label>
-        <p-multiselect
-          [inputId]="'patient-therapists-' + index"
-          [loading]="loadingTherapists()"
-          [options]="therapists()"
-          [placeholder]="'ui.selectTherapists' | transloco"
-          [showToggleAll]="false"
-          appendTo="body"
-          display="chip"
-          formControlName="therapistIds"
-          optionDisabled="disabled"
-          optionLabel="label"
-          optionValue="id"
+        <p-multiselect [inputId]="'patient-therapists-' + index"
+                       [loading]="loadingTherapists()"
+                       [options]="therapists()"
+                       [placeholder]="'ui.selectTherapists' | transloco"
+                       [showToggleAll]="false"
+                       appFieldError
+                       appendTo="body"
+                       display="chip"
+                       formControlName="therapistIds"
+                       optionDisabled="disabled"
+                       optionLabel="label"
+                       optionValue="id"
         />
       </div>
 

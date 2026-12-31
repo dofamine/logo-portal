@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
@@ -24,6 +25,7 @@ import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care
     TranslocoPipe,
     LocalizedLabelsPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     RequiredLabelDirective,
     ButtonModule,
     ChipModule,

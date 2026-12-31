@@ -42,17 +42,17 @@
           @if (mode() !== EAuthPageMode.reset) {
             <div class="form-field">
               <label [appRequiredLabel]="form().controls.email" for="email">{{ 'ui.emailAddress' | transloco }}</label>
-              <input
-                [fluid]="true"
-                [invalid]="form().controls.email.touched && form().controls.email.invalid"
-                autocomplete="email"
-                formControlName="email"
-                id="email"
-                name="email"
-                pInputText
-                placeholder="you@example.com"
-                required
-                type="email"
+              <input [fluid]="true"
+                     appFieldError
+
+                     autocomplete="email"
+                     formControlName="email"
+                     id="email"
+                     name="email"
+                     pInputText
+                     placeholder="you@example.com"
+                     required
+                     type="email"
               />
             </div>
           }
@@ -61,53 +61,38 @@
               <label [appRequiredLabel]="form().controls.password" for="password"
               >{{ (mode() === EAuthPageMode.reset ? 'ui.newPassword' : 'ui.password') | transloco }}</label
               >
-              <p-password
-                [autocomplete]="mode() === EAuthPageMode.login ? 'current-password' : 'new-password'"
-                [feedback]="mode() !== EAuthPageMode.login"
-                [fluid]="true"
-                [invalid]="form().controls.password.touched && form().controls.password.invalid"
-                [maxlength]="255"
-                [placeholder]="'ui.atLeast8Characters' | transloco"
-                [toggleMask]="true"
-                formControlName="password"
-                inputId="password"
-                name="password"
-                required
+              <p-password [autocomplete]="mode() === EAuthPageMode.login ? 'current-password' : 'new-password'"
+                          [feedback]="mode() !== EAuthPageMode.login"
+                          [fluid]="true"
+                          [maxlength]="255"
+                          [placeholder]="'ui.atLeast8Characters' | transloco"
+                          [toggleMask]="true"
+                          appFieldError
+                          formControlName="password"
+                          inputId="password"
+                          name="password"
+                          required
               />
             </div>
           }
           @if (mode() === EAuthPageMode.register) {
-            <div [attr.data-invalid-field]="form().controls.confirmPassword.touched && form().hasError('passwordMismatch') ? '' : null"
-                 class="form-field">
+            <div class="form-field">
               <label [appRequiredLabel]="form().controls.confirmPassword"
                      for="confirm-password">{{ 'ui.confirmPassword' | transloco }}</label>
-              <p-password
-                [feedback]="false"
-                [fluid]="true"
-                [invalid]="form().controls.confirmPassword.touched && (form().controls.confirmPassword.invalid || form().hasError('passwordMismatch'))"
-                [maxlength]="255"
-                [toggleMask]="true"
-                autocomplete="new-password"
-                formControlName="confirmPassword"
-                inputId="confirm-password"
-                name="confirmPassword"
-                required
+              <p-password [appAdditionalErrors]="form().errors"
+                          [appFieldErrorKeys]="{ required: 'ui.confirmYourPassword' }"
+                          [feedback]="false"
+                          [fluid]="true"
+                          [maxlength]="255"
+                          [toggleMask]="true"
+                          appFieldError
+                          autocomplete="new-password"
+                          formControlName="confirmPassword"
+                          inputId="confirm-password"
+                          name="confirmPassword"
+                          required
               />
-              @if (form().controls.confirmPassword.touched) {
-                @if (form().controls.confirmPassword.hasError('required')) {
-                  <p-message severity="error" size="small" variant="simple">{{ 'ui.confirmYourPassword' | transloco }}
-                  </p-message>
-                } @else if (form().hasError('passwordMismatch')) {
-                  <p-message severity="error" size="small" variant="simple">{{ 'ui.passwordsDoNotMatch' | transloco }}
-                  </p-message>
-                }
-              }
             </div>
-          }
-          @if (form().touched && (form().controls.email.invalid || form().controls.password.invalid)) {
-            <p-message severity="error" size="small" variant="simple"
-            >{{ 'ui.enterAValidEmailAndWhereRequiredA' | transloco }}
-            </p-message>
           }
           <p-button
             [disabled]="formState.submitDisabled"

@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -30,7 +31,6 @@ import { errorMessage } from '../../shared/utils/error-message';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { StandardFormDirective } from '../../shared/forms/standard-form.directive';
 
@@ -50,13 +50,13 @@ const matchingPasswords: ValidatorFn = (form) =>
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     RouterLink,
     ButtonModule,
     CardModule,
     InputTextModule,
-    MessageModule,
     PasswordModule,
   ],
   templateUrl: './auth.page.html',

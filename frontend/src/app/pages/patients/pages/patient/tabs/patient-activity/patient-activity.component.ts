@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
@@ -28,7 +29,6 @@ import {
   dateFormatValidator,
   dateRangeValidator,
 } from '../../../../../../shared/forms/validators/dateFormatValidator';
-import { ControlErrorPipe } from '../../../../../../shared/pipes/control-error.pipe';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { ACTIVITY_OPTIONS } from '../../../../config';
 import { PatientSchoolComponent } from '../../components/patient-school/patient-school.component';
@@ -44,12 +44,12 @@ import { StandardFormDirective } from '../../../../../../shared/forms/standard-f
     TranslocoPipe,
     LocalizedLabelsPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     InputTextModule,
     SelectModule,
     DateInputComponent,
-    ControlErrorPipe,
     PatientSchoolComponent,
     UnsavedChangesDirective,
     PatientTabSaveComponent,

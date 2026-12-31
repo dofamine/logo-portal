@@ -3,46 +3,42 @@
   <div>
     @for (field of fields; track field.key) {
       @let control = form.controls[field.key];
-      @let invalid = control.invalid && (control.touched || control.dirty);
+
       <div class="form-field">
         <label [appRequiredLabel]="control" [for]="'school-' + field.key"
         >{{ field.label | transloco }}</label
         >
         @switch (field.type) {
           @case ('textarea') {
-            <textarea
-              [invalid]="invalid"
-              formControlName="notes"
-              id="school-notes"
-              maxlength="5000"
-              pTextarea
-              rows="4"
+            <textarea appFieldError
+
+                      formControlName="notes"
+                      id="school-notes"
+                      maxlength="5000"
+                      pTextarea
+                      rows="4"
             ></textarea>
           }
           @case ('tel') {
-            <app-phone-input
-              [invalid]="invalid"
-              formControlName="phoneNumber"
-              inputId="school-phoneNumber"
+            <app-phone-input #validation="appFieldError" [ariaDescribedBy]="validation.descriptionId"
+                             [invalid]="validation.invalid"
+                             appFieldError
+
+                             formControlName="phoneNumber"
+                             inputId="school-phoneNumber"
             />
           }
           @default {
-            <input
-              [autocomplete]="field.autocomplete"
-              [formControlName]="field.key"
-              [id]="'school-' + field.key"
-              [invalid]="invalid"
-              [maxlength]="field.maxLength"
-              [required]="field.required"
-              [type]="field.type"
-              pInputText
+            <input [autocomplete]="field.autocomplete"
+                   [formControlName]="field.key"
+                   [id]="'school-' + field.key"
+                   [maxlength]="field.maxLength"
+                   [required]="field.required"
+                   [type]="field.type"
+                   appFieldError
+                   pInputText
             />
           }
-        }
-        @if (invalid) {
-          <small class="field-error" role="alert">
-            {{ control.errors | controlError }}
-          </small>
         }
       </div>
     }

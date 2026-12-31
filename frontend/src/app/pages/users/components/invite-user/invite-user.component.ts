@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IInvitationForm } from './invitation-form';
@@ -11,7 +12,6 @@ import {
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
 import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 
 @Component({
@@ -19,12 +19,12 @@ import { StandardFormDirective } from '../../../../shared/forms/standard-form.di
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     ButtonModule,
     DialogModule,
     InputTextModule,
-    MessageModule,
   ],
   templateUrl: './invite-user.component.html',
   styleUrl: '../../../../shared/styles/user-dialog.css',

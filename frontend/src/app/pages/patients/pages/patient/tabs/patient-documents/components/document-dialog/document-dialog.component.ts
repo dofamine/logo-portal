@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -17,7 +18,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { MessageModule } from 'primeng/message';
 import { InputTextModule } from 'primeng/inputtext';
 import {
   DocumentFilePickerComponent,
@@ -29,7 +29,6 @@ import type {
   TDocumentSubmission,
 } from '../../documents.model';
 import { StandardFormDirective } from '../../../../../../../../shared/forms/standard-form.directive';
-import { ControlErrorPipe } from '../../../../../../../../shared/pipes/control-error.pipe';
 
 interface IDocumentForm {
   name: FormControl<string>;
@@ -41,13 +40,12 @@ interface IDocumentForm {
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
-    ControlErrorPipe,
     ButtonModule,
     DialogModule,
     DocumentFilePickerComponent,
-    MessageModule,
     InputTextModule,
   ],
   templateUrl: './document-dialog.component.html',

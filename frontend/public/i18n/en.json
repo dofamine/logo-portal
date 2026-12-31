@@ -533,6 +533,8 @@
   "ui.uploadedBy": "Uploaded by",
   "ui.uploadedUploadedOfTotalDocuments": "Uploaded {{uploaded}} of {{total}} documents.",
   "ui.uploadTemplate": "Upload template",
+  "ui.useAtLeastLimitCharacters": "Use at least {{limit}} characters.",
+  "ui.useNoDigits": "Do not enter digits.",
   "ui.useNoMoreThanLimitCharacters": "Use no more than {{limit}} characters.",
   "ui.user": "User",
   "ui.userId": "User ID",

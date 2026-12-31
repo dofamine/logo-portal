@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
 import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -11,7 +12,6 @@ import {
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
 import { DocumentFilePickerComponent } from '../../../../shared/components/document-file-picker/document-file-picker.component';
 import type { ITemplateDocumentUpload } from '../../../../shared/models/template-document.model';
 
@@ -28,8 +28,8 @@ interface ITemplateDocumentForm {
     DialogModule,
     DocumentFilePickerComponent,
     InputTextModule,
-    MessageModule,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
   ],

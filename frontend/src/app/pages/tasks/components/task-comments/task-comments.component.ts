@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
 import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import { NgTemplateOutlet } from '@angular/common';
@@ -27,6 +28,7 @@ interface ITaskCommentForm {
   imports: [
     NgTemplateOutlet,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     TranslocoPipe,

@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
 import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import {
@@ -85,6 +86,7 @@ interface IEventForm {
   selector: 'app-calendar-event-form',
   imports: [
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     TranslocoPipe,

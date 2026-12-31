@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../../shared/forms/field-error.directive';
 import { Component, input, type OnInit, output, signal } from '@angular/core';
 import {
   FormControl,
@@ -30,6 +31,7 @@ interface ITaskStatusForm {
   selector: 'app-task-dialog',
   imports: [
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     TranslocoPipe,

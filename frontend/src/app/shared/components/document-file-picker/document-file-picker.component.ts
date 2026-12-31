@@ -9,7 +9,13 @@ export type TFileUploadStatus = 'uploaded' | 'failed';
 
 @Component({
   selector: 'app-document-file-picker',
-  imports: [TranslocoPipe, BadgeModule, ButtonModule, FileUploadModule, MessageModule],
+  imports: [
+    TranslocoPipe,
+    BadgeModule,
+    ButtonModule,
+    FileUploadModule,
+    MessageModule,
+  ],
   templateUrl: './document-file-picker.component.html',
   styleUrl: './document-file-picker.component.css',
 })
@@ -19,7 +25,6 @@ export class DocumentFilePickerComponent {
   readonly hint = input.required<string>();
   readonly multiple = input(false);
   readonly disabled = input(false);
-  readonly invalid = input(false);
   readonly uploadStates = input<ReadonlyMap<File, TFileUploadStatus>>();
 
   // Selection changes and retry intent.

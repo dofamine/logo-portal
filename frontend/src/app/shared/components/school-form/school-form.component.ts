@@ -1,3 +1,4 @@
+import { FieldErrorDirective } from '../../../shared/forms/field-error.directive';
 import { RequiredLabelDirective } from '../../../shared/forms/required-label.directive';
 import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -22,7 +23,6 @@ import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
 import { ICreateSchool, ISchool } from '../../models/school.model';
 import { createRequiredTextControl } from '../../forms/required-text-control';
-import { ControlErrorPipe } from '../../pipes/control-error.pipe';
 import { PhoneInputComponent } from '../../forms/phone-input/phone-input.component';
 import { SCHOOL_FIELDS, SCHOOL_TEXT_FIELDS } from './school-form.config';
 import { StandardFormDirective } from '../../forms/standard-form.directive';
@@ -42,13 +42,13 @@ interface ISchoolForm {
     LocalizedMessagePipe,
     TranslocoPipe,
     ReactiveFormsModule,
+    FieldErrorDirective,
     StandardFormDirective,
     RequiredLabelDirective,
     ButtonModule,
     InputTextModule,
     TextareaModule,
     MessageModule,
-    ControlErrorPipe,
     PhoneInputComponent,
   ],
   templateUrl: './school-form.component.html',

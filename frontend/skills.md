@@ -81,8 +81,12 @@ Follow the [project coding style](../AGENTS.md) for shared conventions.
   when it stays open, and retain dirty state on failure.
 - Keep the action enabled for dirty forms with validation errors. The shared directive marks all controls
   touched, highlights invalid fields, and focuses and scrolls to the first visible invalid field.
-  Bind inline messages to touched or dirty state. Use `data-invalid-field` on the visible target for
-  custom controls or cross-field errors that lack an Angular control host.
+  Add `appFieldError` to each editable control. It highlights the control and inserts one localized message
+  immediately after it when the control is invalid and touched or dirty. Keep the shared messages in
+  `FIELD_ERROR_MESSAGES` and use the fallback for unknown errors.
+- For custom fields without a form control directive, bind `[appFieldError]` to the reactive control on its
+  visible container. Use `[appAdditionalErrors]` for cross-field errors and `[appFieldErrorKeys]` for
+  field-specific wording. Keep form-wide and request errors in the feature's existing feedback area.
 - Put required validators on the reactive controls and bind `[appRequiredLabel]` on labels, legends,
   or other visible field captions. Let the directive supply the only asterisk and keep label text
   in templates and translations free of required markers. Disable conditional controls when they
