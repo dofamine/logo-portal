@@ -2,17 +2,12 @@ import type { Routes } from '@angular/router';
 
 export const workloadRoutes: Routes = [
   {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'current',
-  },
-  {
-    path: 'current',
+    path: 'actual-workload',
     loadComponent: () => import('./workload.page').then((m) => m.WorkloadPage),
-    title: 'workload.current',
+    title: 'workload.actual',
   },
   {
-    path: 'projected',
+    path: 'projected-workload',
     loadComponent: () =>
       import('./pages/projected-workload/projected-workload.page').then(
         (m) => m.ProjectedWorkloadPage,

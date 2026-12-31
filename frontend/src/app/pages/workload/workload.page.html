@@ -31,7 +31,7 @@
 }
 
 <app-workload-grid (opened)="selectedEvent.set($event)" [currentTime]="currentTime()" [dayStart]="dayStart()"
-                   [items]="items()" [loading]="loadingWorkload()" label="workload.current" />
+                   [items]="items()" [loading]="loadingWorkload()" label="workload.actual" />
 
 @if (selectedEvent(); as event) {
   <app-read-only-calendar-event (closed)="selectedEvent.set(null)" [event]="event" [locale]="locale()" />

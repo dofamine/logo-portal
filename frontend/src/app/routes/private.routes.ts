@@ -66,19 +66,36 @@ export const privateRoutes: Routes = [
           ),
       },
       {
-        path: 'workload',
+        path: 'insights',
         canActivate: [adminGuard],
+        canActivateChild: [adminGuard],
         loadChildren: () =>
-          import('../pages/workload/workload.routes').then(
-            (m) => m.workloadRoutes,
-          ),
+          import('./insights.routes').then((m) => m.insightsRoutes),
+      },
+      {
+        path: 'workload',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: '/insights/actual-workload',
+          },
+          {
+            path: 'current',
+            pathMatch: 'full',
+            redirectTo: '/insights/actual-workload',
+          },
+          {
+            path: 'projected',
+            pathMatch: 'full',
+            redirectTo: '/insights/projected-workload',
+          },
+        ],
       },
       {
         path: 'analytics',
-        loadChildren: () =>
-          import('../pages/analytics/analytics.routes').then(
-            (m) => m.analyticsRoutes,
-          ),
+        pathMatch: 'full',
+        redirectTo: 'insights/analytics',
       },
       {
         path: 'documents',

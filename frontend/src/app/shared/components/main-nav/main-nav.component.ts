@@ -13,12 +13,6 @@ import { UserService } from '../../../core/services/user.service';
 
 const workspaceLinks = [
   { path: '/', label: 'ui.dashboard', icon: 'pi-home', adminOnly: false },
-  {
-    path: '/analytics',
-    label: 'ui.analytics',
-    icon: 'pi-chart-bar',
-    adminOnly: false,
-  },
   { path: '/users', label: 'ui.users', icon: 'pi-users', adminOnly: true },
   {
     path: '/patients',
@@ -48,19 +42,24 @@ const workspaceLinks = [
 
 const navigationGroups = [
   {
-    label: 'workload.title',
-    icon: 'pi-table',
+    label: 'ui.insights',
+    icon: 'pi-chart-bar',
     adminOnly: true,
     links: [
       {
-        path: '/workload/projected',
+        path: '/insights/projected-workload',
         label: 'workload.projected',
         icon: 'pi-calendar-plus',
       },
       {
-        path: '/workload/current',
-        label: 'workload.current',
+        path: '/insights/actual-workload',
+        label: 'workload.actual',
         icon: 'pi-calendar',
+      },
+      {
+        path: '/insights/analytics',
+        label: 'ui.analytics',
+        icon: 'pi-chart-bar',
       },
     ],
   },
