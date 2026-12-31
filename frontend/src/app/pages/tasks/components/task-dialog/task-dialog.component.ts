@@ -1,5 +1,10 @@
 import { Component, input, type OnInit, output, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -14,11 +19,19 @@ import {
 } from '../../tasks.model';
 import { TaskCommentsComponent } from '../task-comments/task-comments.component';
 import { TaskPriorityBadgeComponent } from '../task-priority-badge/task-priority-badge.component';
+import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
+import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
+
+interface ITaskStatusForm {
+  status: FormControl<TTaskStatus>;
+}
 
 @Component({
   selector: 'app-task-dialog',
   imports: [
     ReactiveFormsModule,
+    StandardFormDirective,
+    RequiredLabelDirective,
     TranslocoPipe,
     ButtonModule,
     DialogModule,
@@ -45,13 +58,24 @@ export class TaskDialogComponent implements OnInit {
   readonly deleted = output<void>();
 
   // Status selection and delete confirmation.
-  protected readonly selectedStatus = new FormControl<TTaskStatus>('new', {
-    nonNullable: true,
-  });
+  protected readonly statusForm = this.createStatusForm();
   protected readonly confirmingDelete = signal(false);
   protected readonly statusOptions = taskStatusOptions;
 
   ngOnInit(): void {
-    this.selectedStatus.setValue(this.task().status);
+    this.statusForm.reset({ status: this.task().status });
+  }
+
+  protected submitStatus(): void {
+    this.moved.emit(this.statusForm.controls.status.value);
+  }
+
+  private createStatusForm(): FormGroup<ITaskStatusForm> {
+    return new FormGroup({
+      status: new FormControl<TTaskStatus>('new', {
+        nonNullable: true,
+        validators: Validators.required,
+      }),
+    });
   }
 }

@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IInvitationForm } from './invitation-form';
 import { Component, input, output, signal } from '@angular/core';
@@ -11,14 +12,15 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
-import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-invite-user',
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     ButtonModule,
     DialogModule,
     InputTextModule,
@@ -50,8 +52,6 @@ export class InviteUserComponent {
   submit(): void {
     if (this.disabled() || this.loading()) return;
 
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return;
     this.invited.emit(this.form.controls.email.value.trim().toLowerCase());
     this.visible.set(false);
   }

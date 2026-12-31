@@ -1,5 +1,6 @@
 @import 'primeicons/primeicons.css';
 @import './app/shared/styles/ui.css';
+@import './app/shared/forms/standard-form.css';
 @import './app/features/scheduling/calendar-theme.css';
 
 :root {

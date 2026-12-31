@@ -1,3 +1,5 @@
+import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
+import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, type OnInit, signal } from '@angular/core';
 import {
@@ -25,6 +27,8 @@ interface ITaskCommentForm {
   imports: [
     NgTemplateOutlet,
     ReactiveFormsModule,
+    StandardFormDirective,
+    RequiredLabelDirective,
     TranslocoPipe,
     ButtonModule,
     TextareaModule,

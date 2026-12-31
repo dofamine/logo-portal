@@ -1,3 +1,5 @@
+import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
+import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, output } from '@angular/core';
 import {
@@ -28,6 +30,8 @@ interface ITemplateDocumentForm {
     InputTextModule,
     MessageModule,
     ReactiveFormsModule,
+    StandardFormDirective,
+    RequiredLabelDirective,
   ],
   templateUrl: './template-document-upload.component.html',
   styleUrl: './template-document-upload.component.css',
@@ -42,15 +46,16 @@ export class TemplateDocumentUploadComponent {
   readonly form = this.createUploadForm();
 
   selectTemplateDocument(files: File[]): void {
-    this.form.controls.file.setValue(files[0] ?? null);
+    const file = this.form.controls.file;
+    file.markAsDirty();
+    file.setValue(files[0] ?? null);
   }
 
   submitTemplateDocument(): void {
     if (this.uploadingTemplateDocument()) return;
 
-    this.form.markAllAsTouched();
     const { file, displayName } = this.form.getRawValue();
-    if (this.form.invalid || !file) return;
+    if (!file) return;
 
     this.submitted.emit({ file, displayName: displayName.trim() });
   }

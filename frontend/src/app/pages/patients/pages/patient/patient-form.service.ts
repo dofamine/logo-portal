@@ -25,8 +25,10 @@ export class PatientFormService {
   ): Promise<T | undefined> {
     if (this.saving()) return undefined;
 
-    form.markAllAsTouched();
-    if (!form.valid) return undefined;
+    if (!form.valid) {
+      form.markAllAsTouched();
+      return undefined;
+    }
 
     this.saving.set(true);
     try {

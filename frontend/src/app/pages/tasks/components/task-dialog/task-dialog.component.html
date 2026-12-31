@@ -15,14 +15,19 @@
     </div>
   </ng-template>
   <p class="task-description">{{ selectedTask.body }}</p>
-  @if (canMove()) {
-    <div class="task-field">
-      <label for="task-status">{{ 'tasks.status' | transloco }}</label>
-      <p-select [formControl]="selectedStatus" [options]="statusOptions | localizedLabels"
-                [readonly]="saving() || confirmingDelete()"
-                appendTo="body" inputId="task-status" optionLabel="label" optionValue="value" />
-    </div>
-  }
+  <form #formState="appStandardForm" (appValidSubmit)="submitStatus()"
+        [appFormBusy]="saving() || confirmingDelete() || !canMove()"
+        [formGroup]="statusForm" appStandardForm id="task-status-form">
+    @if (canMove()) {
+      <div class="task-field">
+        <label [appRequiredLabel]="statusForm.controls.status"
+               for="task-status">{{ 'tasks.status' | transloco }}</label>
+        <p-select [options]="statusOptions | localizedLabels" [readonly]="saving() || confirmingDelete()"
+                  appendTo="body"
+                  formControlName="status" inputId="task-status" optionLabel="label" optionValue="value" />
+      </div>
+    }
+  </form>
   <dl class="task-details">
     @if (!canMove()) {
       <dt>{{ 'tasks.status' | transloco }}</dt>
@@ -55,9 +60,9 @@
     }
     <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.close' | transloco" [outlined]="true" />
     @if (canMove()) {
-      <p-button (onClick)="moved.emit(selectedStatus.value)" [disabled]="selectedStatus.value === selectedTask.status"
-                [label]="'ui.save' | transloco"
-                [loading]="saving()" />
+      <button [disabled]="formState.submitDisabled" [loading]="saving()" form="task-status-form" pButton type="submit">
+        {{ 'ui.save' | transloco }}
+      </button>
     }
   </ng-template>
 </p-dialog>

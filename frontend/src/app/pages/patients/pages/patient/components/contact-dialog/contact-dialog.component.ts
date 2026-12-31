@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, OnInit, output } from '@angular/core';
 import {
@@ -24,14 +25,15 @@ import {
   IPatientContact,
 } from '../../../../../../shared/models/contact.model';
 import { TContactForm } from './contact-dialog.model';
-import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-contact-dialog',
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     DialogModule,
     ButtonModule,
     InputTextModule,
@@ -74,8 +76,6 @@ export class ContactDialogComponent implements OnInit {
 
   submitContact(): void {
     if (this.saving()) return;
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return;
     const values = this.form.getRawValue();
     this.submitted.emit({
       ...values,

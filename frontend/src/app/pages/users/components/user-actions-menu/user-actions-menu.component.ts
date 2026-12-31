@@ -24,7 +24,7 @@ import {
   USER_ROLE_OPTIONS,
 } from './config';
 import type { IUserActionRequest, IUserRoleForm } from './user-action.model';
-import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-user-actions-menu',
@@ -32,7 +32,7 @@ import { ScrollToInvalidDirective } from '../../../../shared/directives/scroll-t
     TranslocoPipe,
     LocalizedLabelsPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
     ButtonModule,
     DialogModule,
     RowActionsMenuComponent,
@@ -77,8 +77,6 @@ export class UserActionsMenuComponent {
     const action = this.activeActionType();
     if (!action || this.disabled()) return;
 
-    this.roleForm.markAllAsTouched();
-    if (this.roleForm.invalid) return;
     this.action.emit({
       action,
       payload:

@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
@@ -34,7 +35,7 @@ import { PatientSchoolComponent } from '../../components/patient-school/patient-
 import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
-import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-patient-activity',
@@ -43,7 +44,8 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
     TranslocoPipe,
     LocalizedLabelsPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     InputTextModule,
     SelectModule,
     DateInputComponent,

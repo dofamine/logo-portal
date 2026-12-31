@@ -1,21 +1,18 @@
-form {
-  margin-top: 28px;
-}
-
 p-dialog {
-  white-space: normal;
-  overflow-wrap: anywhere;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .dialog-description {
-  color: var(--portal-muted);
-  font-size: 14px;
-  margin-top: 0;
+    color: var(--portal-muted);
+    font-size: 14px;
+    margin-top: 0;
 }
+
 .dialog-actions {
-  --dialog-action-gap: 10px;
+    --dialog-action-gap: 10px;
 }
 
 label {
-  margin-bottom: 9px;
+    margin-bottom: 9px;
 }

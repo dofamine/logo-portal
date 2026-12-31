@@ -2,18 +2,27 @@
           [draggable]="false" [header]="(task() ? 'tasks.editTask' : 'tasks.createTask') | transloco" [modal]="true"
           [style]="{ width: 'min(34rem, 95vw)' }"
           [visible]="true" appendTo="body">
-  <form (ngSubmit)="submitTask()" [formGroup]="taskForm" class="task-form" id="task-form">
+  <form
+    #formState="appStandardForm"
+    (appValidSubmit)="submitTask()"
+    [appFormBusy]="saving()"
+    [formGroup]="taskForm"
+    appStandardForm
+    class="task-form"
+    id="task-form"
+  >
     <div class="task-field">
-      <label for="task-title">{{ 'tasks.title' | transloco }}</label>
+      <label [appRequiredLabel]="taskForm.controls.title" for="task-title">{{ 'tasks.title' | transloco }}</label>
       <input formControlName="title" id="task-title" maxlength="200" pInputText required />
     </div>
     <div class="task-field">
-      <label for="task-body">{{ 'tasks.body' | transloco }}</label>
+      <label [appRequiredLabel]="taskForm.controls.body" for="task-body">{{ 'tasks.body' | transloco }}</label>
       <textarea formControlName="body" id="task-body" maxlength="20000" pTextarea required rows="5"></textarea>
     </div>
     <div class="task-field">
       <div class="assignee-heading">
-        <label for="task-assignee">{{ 'tasks.assignee' | transloco }}</label>
+        <label [appRequiredLabel]="taskForm.controls.assigneeId"
+               for="task-assignee">{{ 'tasks.assignee' | transloco }}</label>
         <p-button (onClick)="assignToMe()"
                   [disabled]="saving() || !currentUserId() || taskForm.controls.assigneeId.value === currentUserId()"
                   [label]="'tasks.assignToMe' | transloco" [text]="true"
@@ -39,7 +48,8 @@
       </label>
     </div>
     <div class="task-field">
-      <label for="task-priority">{{ 'tasks.priority' | transloco }}</label>
+      <label [appRequiredLabel]="taskForm.controls.priority"
+             for="task-priority">{{ 'tasks.priority' | transloco }}</label>
       <p-select [options]="priorityOptions | localizedLabels" [placeholder]="'tasks.selectPriority' | transloco"
                 [required]="true"
                 appendTo="body" formControlName="priority" inputId="task-priority"
@@ -51,7 +61,7 @@
   }
   <ng-template #footer>
     <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.close' | transloco" [outlined]="true" />
-    <button [disabled]="taskForm.invalid || saving()" form="task-form" pButton type="submit">
+    <button [disabled]="formState.submitDisabled" form="task-form" pButton type="submit">
       {{ (task() ? 'ui.save' : 'ui.create') | transloco }}
     </button>
   </ng-template>

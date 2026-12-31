@@ -43,7 +43,14 @@
         </div>
       }
     </dl>
-    <form appScrollToInvalid (ngSubmit)="saveChanges()" [formGroup]="form" [attr.aria-label]="'ui.editProfile' | transloco">
+    <form
+      #formState="appStandardForm"
+      (appValidSubmit)="saveChanges()"
+      [appFormBusy]="saving()"
+      [attr.aria-label]="'ui.editProfile' | transloco"
+      [formGroup]="form"
+      appStandardForm
+    >
       <fieldset [disabled]="saving()">
         <legend class="sr-only">{{ 'ui.profileDetails' | transloco }}</legend>
         <div class="profile-fields">
@@ -101,10 +108,10 @@
       </fieldset>
       <div class="profile-actions">
         <p-button
-          [disabled]="!hasUnsavedChanges || saving()"
+          [disabled]="formState.submitDisabled"
+          [label]="'ui.saveChanges' | transloco"
           [loading]="saving()"
           icon="pi pi-save"
-          [label]="'ui.saveChanges' | transloco"
           type="submit"
         />
       </div>

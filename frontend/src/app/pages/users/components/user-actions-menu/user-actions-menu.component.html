@@ -1,7 +1,7 @@
 <app-row-actions-menu
-  [label]="'ui.actionsForName' | transloco: { name: user().email }"
-  [items]="menuItems()"
   [disabled]="disabled()"
+  [items]="menuItems()"
+  [label]="'ui.actionsForName' | transloco: { name: user().email }"
 />
 <p-dialog
   (visibleChange)="!$event && closeDialog()"
@@ -14,37 +14,44 @@
   appendTo="body"
 >
   <p class="dialog-description">{{ user().email }}</p>
-  <form appScrollToInvalid (ngSubmit)="onConfirmAction()" [formGroup]="roleForm">
-  @if (activeActionType() === 'changeRole') {
-    <div class="form-field">
-      <label [for]="'user-role-' + user().email">{{ 'ui.role' | transloco }}</label>
-      <p-select
-        [fluid]="true"
-        [inputId]="'user-role-' + user().email"
-        [options]="rolesOptions | localizedLabels"
-        appendTo="body"
-        formControlName="role"
-        optionLabel="label"
-        optionValue="value"
+  <form
+    #formState="appStandardForm"
+    (appValidSubmit)="onConfirmAction()"
+    [appAllowPristineSubmit]="activeActionType() !== 'changeRole'"
+    [appFormBusy]="disabled()"
+    [formGroup]="roleForm"
+    appStandardForm
+  >
+    @if (activeActionType() === 'changeRole') {
+      <div class="form-field">
+        <label [for]="'user-role-' + user().email">{{ 'ui.role' | transloco }}</label>
+        <p-select
+          [fluid]="true"
+          [inputId]="'user-role-' + user().email"
+          [options]="rolesOptions | localizedLabels"
+          appendTo="body"
+          formControlName="role"
+          optionLabel="label"
+          optionValue="value"
+        />
+      </div>
+    } @else {
+      <p>{{ actionMessage() | transloco }}</p>
+    }
+    <div class="dialog-actions">
+      <p-button
+        (onClick)="closeDialog()"
+        [label]="'ui.cancel' | transloco"
+        [text]="true"
+        severity="secondary"
+        type="button"
+      />
+      <p-button
+        [disabled]="formState.submitDisabled"
+        [label]="actionLabel() | transloco"
+        [severity]="activeActionType() === 'deleteInvitation' || activeActionType() === 'deleteUser' ? 'danger' : 'primary'"
+        type="submit"
       />
     </div>
-  } @else {
-    <p>{{ actionMessage() | transloco }}</p>
-  }
-  <div class="dialog-actions">
-    <p-button
-      (onClick)="closeDialog()"
-      [text]="true"
-      [label]="'ui.cancel' | transloco"
-      severity="secondary"
-      type="button"
-    />
-    <p-button
-      [disabled]="disabled()"
-      [label]="actionLabel() | transloco"
-      [severity]="activeActionType() === 'deleteInvitation' || activeActionType() === 'deleteUser' ? 'danger' : 'primary'"
-      type="submit"
-    />
-  </div>
   </form>
 </p-dialog>

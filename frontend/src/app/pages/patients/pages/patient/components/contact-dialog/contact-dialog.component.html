@@ -3,20 +3,20 @@
   [closable]="!saving()"
   [closeOnEscape]="!saving()"
   [draggable]="false"
+  [header]="(contact() ? 'ui.editContact' : 'ui.addContact') | transloco"
   [modal]="true"
   [style]="{ width: '40rem', maxWidth: '95vw' }"
   [visible]="true"
   appendTo="body"
-  [header]="(contact() ? 'ui.editContact' : 'ui.addContact') | transloco"
 >
-  <form appScrollToInvalid (ngSubmit)="submitContact()" [formGroup]="form">
-    <p class="muted">{{ 'ui.fieldsMarkedAreRequired' | transloco }}</p>
+  <form #formState="appStandardForm" (appValidSubmit)="submitContact()" [appFormBusy]="saving()" [formGroup]="form"
+        appStandardForm>
     <fieldset [disabled]="saving()">
       @let controls = form.controls;
       <div class="field">
         @let nameError = (controls.name.dirty || controls.name.touched)
           ? (controls.name.errors | controlError) : '';
-        <label for="contact-name">{{ 'ui.name2' | transloco }}</label>
+        <label [appRequiredLabel]="controls.name" for="contact-name">{{ 'ui.name2' | transloco }}</label>
         <input [attr.aria-describedby]="nameError ? 'contact-name-error' : null" [attr.aria-invalid]="!!nameError"
                [invalid]="!!nameError" formControlName="name"
                id="contact-name" pInputText
@@ -30,7 +30,7 @@
       <div class="field">
         @let surnameError = (controls.surname.dirty || controls.surname.touched)
           ? (controls.surname.errors | controlError) : '';
-        <label for="contact-surname">{{ 'ui.surname2' | transloco }}</label>
+        <label [appRequiredLabel]="controls.surname" for="contact-surname">{{ 'ui.surname2' | transloco }}</label>
         <input [attr.aria-describedby]="surnameError ? 'contact-surname-error' : null"
                [attr.aria-invalid]="!!surnameError"
                [invalid]="!!surnameError" formControlName="surname"
@@ -45,7 +45,8 @@
       <div class="field">
         @let birthPlaceError = (controls.birthPlace.dirty || controls.birthPlace.touched)
           ? (controls.birthPlace.errors | controlError) : '';
-        <label for="contact-birthPlace">{{ 'ui.placeOfBirth2' | transloco }}</label>
+        <label [appRequiredLabel]="controls.birthPlace"
+               for="contact-birthPlace">{{ 'ui.placeOfBirth2' | transloco }}</label>
         <input [attr.aria-describedby]="birthPlaceError ? 'contact-birthPlace-error' : null"
                [attr.aria-invalid]="!!birthPlaceError"
                [invalid]="!!birthPlaceError" formControlName="birthPlace"
@@ -61,9 +62,10 @@
         @let birthday = controls.birthday;
         @let birthdayError = (birthday.dirty || birthday.touched || birthday.value)
           ? (birthday.errors | controlError) : '';
-        <label for="contact-birthday">{{ 'ui.birthday2' | transloco }}</label>
-        <app-date-input [ariaDescribedBy]="birthdayError ? 'contact-birthday-error' : null" [invalid]="!!birthdayError"
+        <label [appRequiredLabel]="controls.birthday" for="contact-birthday">{{ 'ui.birthday2' | transloco }}</label>
+        <app-date-input [ariaDescribedBy]="birthdayError ? 'contact-birthday-error' : null"
                         [ariaLabel]="'ui.birthday' | transloco"
+                        [invalid]="!!birthdayError"
                         autocomplete="bday"
                         formControlName="birthday"
                         inputId="contact-birthday"
@@ -75,7 +77,8 @@
       <div class="field">
         @let professionError = (controls.profession.dirty || controls.profession.touched)
           ? (controls.profession.errors | controlError) : '';
-        <label for="contact-profession">{{ 'ui.profession2' | transloco }}</label>
+        <label [appRequiredLabel]="controls.profession"
+               for="contact-profession">{{ 'ui.profession2' | transloco }}</label>
         <input [attr.aria-describedby]="professionError ? 'contact-profession-error' : null"
                [attr.aria-invalid]="!!professionError"
                [invalid]="!!professionError" formControlName="profession"
@@ -90,10 +93,11 @@
       <div class="field">
         @let phoneNumberError = (controls.phoneNumber.dirty || controls.phoneNumber.touched)
           ? (controls.phoneNumber.errors | controlError) : '';
-        <label for="contact-phoneNumber">{{ 'ui.phoneNumber2' | transloco }}</label>
+        <label [appRequiredLabel]="controls.phoneNumber"
+               for="contact-phoneNumber">{{ 'ui.phoneNumber2' | transloco }}</label>
         <app-phone-input [ariaDescribedBy]="phoneNumberError ? 'contact-phoneNumber-error' : null"
-                         [invalid]="!!phoneNumberError"
                          [ariaLabel]="'ui.phoneNumber' | transloco"
+                         [invalid]="!!phoneNumberError"
                          formControlName="phoneNumber"
                          inputId="contact-phoneNumber"
         />
@@ -117,7 +121,7 @@
       <div class="field">
         @let relationError = (controls.relation.dirty || controls.relation.touched)
           ? (controls.relation.errors | controlError) : '';
-        <label for="contact-relation">{{ 'ui.relation2' | transloco }}</label>
+        <label [appRequiredLabel]="controls.relation" for="contact-relation">{{ 'ui.relation2' | transloco }}</label>
         <input [attr.aria-describedby]="relationError ? 'contact-relation-error' : null"
                [attr.aria-invalid]="!!relationError"
                [invalid]="!!relationError" formControlName="relation"
@@ -132,9 +136,10 @@
       <div class="field">
         @let residentPlaceError = (controls.residentPlace.dirty || controls.residentPlace.touched)
           ? (controls.residentPlace.errors | controlError) : '';
-        <label for="contact-resident-place">{{ 'ui.placeOfResidence2' | transloco }}</label>
-        <input id="contact-resident-place" pInputText formControlName="residentPlace"
-               [invalid]="!!residentPlaceError" required />
+        <label [appRequiredLabel]="controls.residentPlace"
+               for="contact-resident-place">{{ 'ui.placeOfResidence2' | transloco }}</label>
+        <input [invalid]="!!residentPlaceError" formControlName="residentPlace" id="contact-resident-place"
+               pInputText required />
         @if (residentPlaceError) {
           <small class="field-error" role="alert">{{ residentPlaceError }}</small>
         }
@@ -142,21 +147,21 @@
       <div class="field">
         @let livingAddressError = (controls.livingAddress.dirty || controls.livingAddress.touched)
           ? (controls.livingAddress.errors | controlError) : '';
-        <label for="contact-living-address">{{ 'ui.livingAddress2' | transloco }}</label>
-        <input id="contact-living-address" pInputText formControlName="livingAddress"
-               [invalid]="!!livingAddressError" required />
+        <label [appRequiredLabel]="controls.livingAddress"
+               for="contact-living-address">{{ 'ui.livingAddress2' | transloco }}</label>
+        <input [invalid]="!!livingAddressError" formControlName="livingAddress" id="contact-living-address"
+               pInputText required />
         @if (livingAddressError) {
           <small class="field-error" role="alert">{{ livingAddressError }}</small>
         }
       </div>
-      <h3>{{ 'ui.optionalInformation' | transloco }}</h3>
       <div class="field">
         @let whatsupNumberError = (controls.whatsappNumber.dirty || controls.whatsappNumber.touched)
           ? (controls.whatsappNumber.errors | controlError) : '';
         <label for="contact-whatsupNumber">{{ 'ui.whatsappNumber' | transloco }}</label>
         <app-phone-input [ariaDescribedBy]="whatsupNumberError ? 'contact-whatsupNumber-error' : null"
-                         [invalid]="!!whatsupNumberError"
                          [ariaLabel]="'ui.whatsappNumber' | transloco"
+                         [invalid]="!!whatsupNumberError"
                          formControlName="whatsappNumber"
                          inputId="contact-whatsupNumber"
         />
@@ -197,14 +202,14 @@
       <p-button
         (onClick)="closed.emit()"
         [disabled]="saving()"
-        [text]="true"
         [label]="'ui.cancel' | transloco"
+        [text]="true"
         type="button"
       />
       <p-button
-        [disabled]="saving()"
-        [loading]="saving()"
+        [disabled]="formState.submitDisabled"
         [label]="(contact() ? 'ui.saveChanges' : 'ui.createContact') | transloco"
+        [loading]="saving()"
         type="submit"
       />
     </div>

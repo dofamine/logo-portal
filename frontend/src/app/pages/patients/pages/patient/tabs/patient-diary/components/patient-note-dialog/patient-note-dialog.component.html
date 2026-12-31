@@ -18,12 +18,13 @@
                 severity="danger" />
     </div>
   } @else {
-    <form (ngSubmit)="submitNote()" [formGroup]="form" appScrollToInvalid>
+    <form #formState="appStandardForm" (appValidSubmit)="submitNote()" [appFormBusy]="saving()" [formGroup]="form"
+          appStandardForm>
       <fieldset [disabled]="saving()">
         @let controls = form.controls;
         <div class="field">
           @let headerError = (controls.header.dirty || controls.header.touched) ? (controls.header.errors | controlError) : '';
-          <label for="note-header">{{ 'ui.header' | transloco }}</label>
+          <label [appRequiredLabel]="controls.header" for="note-header">{{ 'ui.header' | transloco }}</label>
           <input [attr.aria-describedby]="headerError ? 'note-header-error' : null" [invalid]="!!headerError"
                  formControlName="header" id="note-header"
                  maxlength="200" pInputText />
@@ -33,7 +34,8 @@
         </div>
         <div class="field">
           @let therapyDateError = (controls.therapyDate.dirty || controls.therapyDate.touched) ? (controls.therapyDate.errors | controlError) : '';
-          <label for="note-therapy-date">{{ 'ui.therapyDate' | transloco }}</label>
+          <label [appRequiredLabel]="controls.therapyDate"
+                 for="note-therapy-date">{{ 'ui.therapyDate' | transloco }}</label>
           <app-date-input [ariaDescribedBy]="therapyDateError ? 'note-therapy-date-error' : null"
                           [ariaLabel]="'ui.therapyDate' | transloco"
                           [invalid]="!!therapyDateError"
@@ -45,7 +47,7 @@
         </div>
         <div class="field">
           @let contentError = (controls.content.dirty || controls.content.touched) ? (controls.content.errors | controlError) : '';
-          <label for="note-content">{{ 'ui.content' | transloco }}</label>
+          <label [appRequiredLabel]="controls.content" for="note-content">{{ 'ui.content' | transloco }}</label>
           <textarea [attr.aria-describedby]="contentError ? 'note-content-error' : null" [invalid]="!!contentError"
                     formControlName="content" id="note-content" maxlength="20000"
                     pTextarea
@@ -58,7 +60,7 @@
       <div class="dialog-actions">
         <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.cancel' | transloco" [text]="true"
                   type="button" />
-        <p-button [disabled]="saving()"
+        <p-button [disabled]="formState.submitDisabled"
                   [label]="(dialog.mode === 'create' ? 'ui.create' : 'ui.saveChanges') | transloco"
                   [loading]="saving()" type="submit" />
       </div>

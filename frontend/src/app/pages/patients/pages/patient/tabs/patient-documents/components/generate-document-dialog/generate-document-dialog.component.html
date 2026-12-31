@@ -8,31 +8,38 @@
   [visible]="true"
   appendTo="body"
 >
-  @if (loadingTemplateDocuments()) {
-    <p role="status">{{ 'ui.loadingTemplateDocuments' | transloco }}</p>
-  } @else if (templateDocumentsLoadFailed()) {
-    <app-table-load-error
-      (retry)="loadTemplateDocuments()"
-      [message]="'ui.templateDocumentsCouldNotBeLoaded'"
-    />
-  } @else if (!templateDocuments().length) {
-    <p>{{ 'ui.noTemplateDocumentsAreAvailable' | transloco }}</p>
-  } @else {
-    <label for="generate-document-template">{{ 'ui.templateDocument' | transloco }}</label>
-    <p-select
-      [fluid]="true"
-      [formControl]="selectedTemplateDocument"
-      [options]="templateDocuments()"
-      [placeholder]="'ui.selectATemplate' | transloco"
-      appendTo="body"
-      inputId="generate-document-template"
-      optionDisabled="disabled"
-      optionLabel="label"
-    />
-  }
-  @if (generationError(); as message) {
-    <p role="alert">{{ message | localizedMessage }}</p>
-  }
+  <form #formState="appStandardForm" (appValidSubmit)="generateDocument()"
+        [appFormBusy]="generatingDocument() || loadingTemplateDocuments() || templateDocumentsLoadFailed()"
+        [formGroup]="form" appStandardForm
+        id="generate-document-form">
+    @if (loadingTemplateDocuments()) {
+      <p role="status">{{ 'ui.loadingTemplateDocuments' | transloco }}</p>
+    } @else if (templateDocumentsLoadFailed()) {
+      <app-table-load-error
+        (retry)="loadTemplateDocuments()"
+        [message]="'ui.templateDocumentsCouldNotBeLoaded'"
+      />
+    } @else if (!templateDocuments().length) {
+      <p>{{ 'ui.noTemplateDocumentsAreAvailable' | transloco }}</p>
+    } @else {
+      <label [appRequiredLabel]="selectedTemplateDocument"
+             for="generate-document-template">{{ 'ui.templateDocument' | transloco }}</label>
+      <p-select
+        [fluid]="true"
+        [options]="templateDocuments()"
+        [placeholder]="'ui.selectATemplate' | transloco"
+        [readonly]="generatingDocument()"
+        appendTo="body"
+        formControlName="template"
+        inputId="generate-document-template"
+        optionDisabled="disabled"
+        optionLabel="label"
+      />
+    }
+    @if (generationError(); as message) {
+      <p role="alert">{{ message | localizedMessage }}</p>
+    }
+  </form>
   <ng-template #footer>
     <p-button
       (onClick)="dismissed.emit()"
@@ -46,11 +53,9 @@
       [label]="'ui.preview' | transloco"
       [outlined]="true"
     />
-    <p-button
-      (onClick)="generateDocument()"
-      [disabled]="selectedTemplateDocument.invalid || generatingDocument()"
-      [label]="'ui.generate' | transloco"
-      [loading]="generatingDocument()"
-    />
+    <button [disabled]="formState.submitDisabled" [loading]="generatingDocument()"
+            form="generate-document-form" pButton type="submit">
+      {{ 'ui.generate' | transloco }}
+    </button>
   </ng-template>
 </p-dialog>

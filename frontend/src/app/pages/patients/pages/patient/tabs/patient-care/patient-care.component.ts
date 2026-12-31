@@ -37,7 +37,7 @@ import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { MAX_TREATMENT_GROUPS } from '../../../../config';
-import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-patient-care',
@@ -45,7 +45,7 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
     TextareaModule,
     DateInputComponent,
     ControlErrorPipe,

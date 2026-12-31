@@ -1,0 +1,16 @@
+.form-field-label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.required-form-label::after {
+    content: ' *';
+    color: var(--portal-accent);
+}
+
+form[appStandardForm] :is(input, select, textarea, [formControlName]).ng-invalid:is(.ng-touched, .ng-dirty):not([formControlName] *),
+form[appStandardForm] [data-invalid-field] {
+    outline: 1px solid var(--portal-accent);
+    outline-offset: 1px;
+    border-radius: var(--p-form-field-border-radius, 6px);
+}

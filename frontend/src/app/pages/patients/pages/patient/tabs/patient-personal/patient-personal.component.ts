@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IUnsavedChangesPage } from '../../../../../../core/guards/unsaved-changes.guard';
 import { Component, DestroyRef, OnInit } from '@angular/core';
@@ -28,7 +29,7 @@ import { UnsavedChangesDirective } from '../../../../../../shared/directives/uns
 import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import type { IPatientPersonalInfoRouteData } from '../../../../resolvers/patient-tab.resolvers';
-import { ScrollToInvalidDirective } from '../../../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-patient-personal',
@@ -36,7 +37,8 @@ import { ScrollToInvalidDirective } from '../../../../../../shared/directives/sc
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     InputTextModule,
     TextareaModule,
     ControlErrorPipe,

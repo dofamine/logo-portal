@@ -67,3 +67,25 @@ Follow the [project coding style](../AGENTS.md) for shared conventions.
 - Keep templates to at most 150 lines. Use computed signals for derived state and pipes for formatting. Keep
   transformation methods and complex branching out of templates. Accessibility is not a separate project requirement.
 - Add tests when requested.
+
+## Entity forms
+
+- Use `StandardFormDirective` on each reactive create or edit form. Add `appStandardForm` and
+  `#formState="appStandardForm"` to the form, bind `[appFormBusy]` to the in-flight save state, and call
+  the persistence handler from `(appValidSubmit)`. Bind the submit button's `[disabled]` to
+  `formState.submitDisabled`. Dialog footer buttons outside the form use a native `button` with
+  `type="submit"` and the matching `form` ID.
+- Start forms pristine after loading their initial values, including create forms with prefilled defaults.
+  Focusing and blurring a field leaves the form pristine. Mark user edits made through custom events
+  or array operations dirty explicitly. Reset or mark the form pristine after a successful save
+  when it stays open, and retain dirty state on failure.
+- Keep the action enabled for dirty forms with validation errors. The shared directive marks all controls
+  touched, highlights invalid fields, and focuses and scrolls to the first visible invalid field.
+  Bind inline messages to touched or dirty state. Use `data-invalid-field` on the visible target for
+  custom controls or cross-field errors that lack an Angular control host.
+- Put required validators on the reactive controls and bind `[appRequiredLabel]` on labels, legends,
+  or other visible field captions. Let the directive supply the only asterisk and keep label text
+  in templates and translations free of required markers. Disable conditional controls when they
+  do not apply.
+- Reserve `appAllowPristineSubmit` for actions that do not require editing a form, such as a
+  confirmation-only action or sign-in.

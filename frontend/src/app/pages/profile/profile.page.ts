@@ -31,7 +31,7 @@ import { UnsavedChangesDirective } from '../../shared/directives/unsaved-changes
 import { PhoneInputComponent } from '../../shared/forms/phone-input/phone-input.component';
 import { WhatsappNumberPipe } from '../../shared/pipes/whatsapp-number-pipe';
 import { TelHrefPipe } from '../../shared/pipes/tel-href-pipe';
-import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-profile-page',
@@ -41,7 +41,7 @@ import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-inva
     LocalizedDatePipe,
     FieldErrorPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
     ButtonModule,
     UnsavedChangesDirective,
     InputTextModule,
@@ -88,10 +88,7 @@ export class ProfilePage implements OnInit, IUnsavedChangesPage {
   }
 
   async saveChanges(): Promise<void> {
-    if (this.saving() || !this.hasUnsavedChanges) return;
-
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.saving()) return;
 
     const profile = this.profile();
     if (!profile) return;

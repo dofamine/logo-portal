@@ -1,50 +1,53 @@
-form {
-  margin-top: 28px;
+h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
 }
 
-h2 {
-  margin: 0 0 12px;
-  font-size: 18px;
-}
 .muted {
-  color: var(--portal-muted);
+    color: var(--portal-muted);
 }
 
 .patient-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
 }
+
 .patient-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
 }
+
 label:not(.sr-only) {
-  margin-bottom: 9px;
-  font-weight: 600;
+    margin-bottom: 9px;
+    font-weight: 600;
 }
+
 input,
 textarea,
 p-select {
-  width: 100%;
+    width: 100%;
 }
+
 textarea {
-  resize: vertical;
+    resize: vertical;
 }
+
 .full-width {
-  grid-column: 1 / -1;
+    grid-column: 1 / -1;
 }
+
 @media (max-width: 650px) {
-  .patient-fields {
-    grid-template-columns: 1fr;
-  }
+    .patient-fields {
+        grid-template-columns: 1fr;
+    }
 }
 
 .patient-tab-fields {
-  padding: 0;
-  margin: 0;
-  border: 0;
-  min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
 }

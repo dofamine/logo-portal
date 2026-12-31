@@ -59,8 +59,15 @@
 </section>
 
 <ng-template #commentFormTemplate>
-  <form (ngSubmit)="submitTaskComment()" [formGroup]="commentForm">
-    <label for="task-comment-body">{{ 'tasks.comment' | transloco }}</label>
+  <form
+    #formState="appStandardForm"
+    (appValidSubmit)="submitTaskComment()"
+    [appFormBusy]="savingComment()"
+    [formGroup]="commentForm"
+    appStandardForm
+  >
+    <label [appRequiredLabel]="commentForm.controls.body"
+           for="task-comment-body">{{ 'tasks.comment' | transloco }}</label>
     <textarea [readOnly]="savingComment()" formControlName="body" id="task-comment-body"
               maxlength="20000" pTextarea required rows="4"></textarea>
     @if (commentError(); as errorKey) {
@@ -69,7 +76,7 @@
     <div class="comment-actions">
       <p-button (onClick)="closeCommentAction()" [disabled]="savingComment()" [label]="'ui.cancel' | transloco"
                 [outlined]="true" size="small" type="button" />
-      <p-button [disabled]="commentForm.invalid" [label]="'tasks.submitComment' | transloco"
+      <p-button [disabled]="formState.submitDisabled" [label]="'tasks.submitComment' | transloco"
                 [loading]="savingComment()" size="small" type="submit" />
     </div>
   </form>

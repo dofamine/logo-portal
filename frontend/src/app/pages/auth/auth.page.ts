@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   AUTH_PAGE_BUTTON_LABELS,
@@ -31,7 +32,7 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
-import { ScrollToInvalidDirective } from '../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../shared/forms/standard-form.directive';
 
 interface IAuthForm {
   email: FormControl<string>;
@@ -49,7 +50,8 @@ const matchingPasswords: ValidatorFn = (form) =>
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     RouterLink,
     ButtonModule,
     CardModule,
@@ -63,14 +65,13 @@ const matchingPasswords: ValidatorFn = (form) =>
 export class AuthPage implements OnInit {
   readonly loading = signal(false);
   readonly success = signal('');
-  readonly submitted = signal(false);
   readonly form = computed(() => this.initializeAuthForm());
-  protected readonly EAuthPageMode = EAuthPageMode;
-  private readonly routeData;
-  readonly mode = computed(() => this.routeData()['mode'] as EAuthPageMode);
   readonly title = computed(() => AUTH_PAGE_TITLES[this.mode()]);
   readonly description = computed(() => AUTH_PAGE_DESCRIPTIONS[this.mode()]);
   readonly buttonLabel = computed(() => AUTH_PAGE_BUTTON_LABELS[this.mode()]);
+  protected readonly EAuthPageMode = EAuthPageMode;
+  private readonly routeData;
+  readonly mode = computed(() => this.routeData()['mode'] as EAuthPageMode);
   private readonly routeParams;
   readonly token = computed(() => this.routeParams().get('token') ?? '');
 
@@ -98,10 +99,7 @@ export class AuthPage implements OnInit {
     if (this.loading()) return;
 
     const form = this.form();
-    this.submitted.set(true);
-    form.markAllAsTouched();
-    if (form.invalid || (this.mode() === EAuthPageMode.reset && !this.token()))
-      return;
+    if (this.mode() === EAuthPageMode.reset && !this.token()) return;
 
     const { email, password } = form.getRawValue();
     this.loading.set(true);
@@ -109,7 +107,6 @@ export class AuthPage implements OnInit {
       await this.authenticate(email.trim(), password);
       form.controls.password.reset();
       form.controls.confirmPassword.reset();
-      this.submitted.set(false);
     } catch (error) {
       this.notifications.error(errorMessage(error));
     } finally {

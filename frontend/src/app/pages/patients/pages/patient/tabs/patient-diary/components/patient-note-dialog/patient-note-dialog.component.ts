@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { formatDate } from '@angular/common';
 import { Component, computed, input, OnInit, output } from '@angular/core';
@@ -18,7 +19,7 @@ import { createRequiredTextControl } from '../../../../../../../../shared/forms/
 import { dateFormatValidator } from '../../../../../../../../shared/forms/validators/dateFormatValidator';
 import { ControlErrorPipe } from '../../../../../../../../shared/pipes/control-error.pipe';
 import { TNoteDialog } from '../../patient-diary.model';
-import { ScrollToInvalidDirective } from '../../../../../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../../../../../shared/forms/standard-form.directive';
 
 @Component({
   selector: 'app-patient-note-dialog',
@@ -29,7 +30,8 @@ import { ScrollToInvalidDirective } from '../../../../../../../../shared/directi
     InputTextModule,
     TextareaModule,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     DateInputComponent,
     ControlErrorPipe,
   ],
@@ -62,7 +64,6 @@ export class PatientNoteDialogComponent implements OnInit {
 
   submitNote(): void {
     if (this.saving() || this.state().mode === 'delete') return;
-    this.form.markAllAsTouched();
     if (this.form.valid) this.submitted.emit(this.form.getRawValue());
   }
 

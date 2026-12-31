@@ -1,6 +1,6 @@
 <section aria-labelledby="patient-school-title">
   <header>
-    <h2 class="patient-school-title">{{ 'ui.school2' | transloco }}</h2>
+    <h2 [appRequiredLabel]="schoolControl()" class="patient-school-title">{{ 'ui.school2' | transloco }}</h2>
     @if (invalid()) {
       <p-message severity="error" size="small" variant="simple">{{ 'ui.selectOrAddASchool' | transloco }}</p-message>
     } @else {

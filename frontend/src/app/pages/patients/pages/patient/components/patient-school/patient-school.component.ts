@@ -8,11 +8,12 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { ISchool } from '../../../../../../shared/models/school.model';
+import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { SchoolService } from '../../../../../../core/services/school.service';
 import { errorMessage } from '../../../../../../shared/utils/error-message';
 import { SchoolCardComponent } from '../school-card/school-card.component';
@@ -26,6 +27,7 @@ import { SchoolDialogComponent } from '../../../../../../shared/components/schoo
     ButtonModule,
     MessageModule,
     ReactiveFormsModule,
+    RequiredLabelDirective,
     SelectModule,
     SchoolCardComponent,
     SchoolDialogComponent,
@@ -37,6 +39,7 @@ export class PatientSchoolComponent implements OnInit {
   // Draft selection owned by the patient form.
   readonly selectedSchoolId = input<string | null>(null);
   readonly invalid = input(false);
+  readonly schoolControl = input.required<AbstractControl>();
 
   readonly changed = output<string | null>();
   readonly loading = output<boolean>();

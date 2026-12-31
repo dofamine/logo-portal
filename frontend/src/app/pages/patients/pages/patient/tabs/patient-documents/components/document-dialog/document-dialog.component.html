@@ -5,12 +5,21 @@
           [modal]="true" [style]="{ width: '32rem', maxWidth: '95vw' }"
           [visible]="true" appendTo="body">
   @let state = dialogPayload();
-  <form (ngSubmit)="submitDocumentAction()" [formGroup]="form" appScrollToInvalid class="document-form">
+  <form
+    #formState="appStandardForm"
+    (appValidSubmit)="submitDocumentAction()"
+    [appAllowPristineSubmit]="state.action === 'restore' || state.action === 'delete'"
+    [appFormBusy]="savingDocumentChanges()"
+    [formGroup]="form"
+    appStandardForm
+    class="document-form"
+  >
     @if (state.action !== 'upload') {
       <p>{{ state.doc.originalFileName }}</p>
     }
     @if (state.action === 'upload') {
       @let missingFiles = form.controls.files.touched && form.controls.files.invalid;
+      <div [appRequiredLabel]="form.controls.files" class="form-field-label">{{ 'ui.documents' | transloco }}</div>
       <app-document-file-picker
         (filesChange)="selectFiles($event)"
         (retry)="retryFileUpload($event)"
@@ -30,7 +39,7 @@
     @if (state.action === 'update') {
       @let name = form.controls.name;
       @let nameError = name.touched || name.dirty ? (name.errors | controlError) : '';
-      <label for="document-name">{{ 'ui.filename' | transloco }}</label>
+      <label [appRequiredLabel]="name" for="document-name">{{ 'ui.filename' | transloco }}</label>
       <div class="filename-input">
         <input [invalid]="!!nameError" [maxLength]="255 - fileExtension().length"
                formControlName="name" id="document-name" pInputText />
@@ -52,7 +61,7 @@
                 [label]="(hasUploadAttempts() ? 'ui.close' : 'ui.cancel') | transloco"
                 [text]="true" />
       <p-button
-        [disabled]="savingDocumentChanges()"
+        [disabled]="formState.submitDisabled"
         [label]="title() | transloco" [loading]="savingDocumentChanges()"
         [severity]="state.action === 'delete' ? 'danger' : 'primary'"
         type="submit" />

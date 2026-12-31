@@ -1,26 +1,28 @@
 <p-button
   (onClick)="openInvite()"
   [disabled]="disabled() || loading()"
-  [loading]="loading()"
   [label]="'ui.inviteUser' | transloco"
+  [loading]="loading()"
   styleClass="invite-button"
 />
 <p-dialog
   (visibleChange)="visible.set($event)"
   [closable]="true"
   [closeOnEscape]="false"
+  [header]="'ui.inviteUser' | transloco"
   [modal]="true"
   [style]="{ width: '440px', maxWidth: '95vw' }"
   [visible]="visible()"
-  [header]="'ui.inviteUser' | transloco"
   appendTo="body"
 >
   <p class="dialog-description">
     {{ 'ui.inviteAColleagueToJoinAsATherapist' | transloco }}
   </p>
-  <form appScrollToInvalid (ngSubmit)="submit()" [formGroup]="form">
+  <form #formState="appStandardForm" (appValidSubmit)="submit()" [appFormBusy]="disabled() || loading()"
+        [formGroup]="form"
+        appStandardForm>
     <div class="form-field">
-      <label for="invite-email">{{ 'ui.emailAddress' | transloco }}</label
+      <label [appRequiredLabel]="form.controls.email" for="invite-email">{{ 'ui.emailAddress' | transloco }}</label
       ><input
       [fluid]="true"
       [invalid]="form.controls.email.invalid && (form.controls.email.touched || form.controls.email.dirty)"
@@ -40,15 +42,15 @@
     <div class="dialog-actions">
       <p-button
         (onClick)="visible.set(false)"
-        [text]="true"
         [label]="'ui.cancel' | transloco"
+        [text]="true"
         severity="secondary"
       />
       <p-button
-        [disabled]="disabled() || loading()"
+        [disabled]="formState.submitDisabled"
+        [label]="'ui.send' | transloco"
         [loading]="loading()"
         icon="pi pi-send"
-        [label]="'ui.send' | transloco"
         type="submit"
       />
     </div>

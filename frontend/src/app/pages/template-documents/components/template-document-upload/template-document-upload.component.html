@@ -9,12 +9,15 @@
   appendTo="body"
 >
   @let missingFile = form.controls.file.touched && form.controls.file.invalid;
-  <form
-    (ngSubmit)="submitTemplateDocument()"
-    [formGroup]="form"
-    class="upload-form"
+  <form #formState="appStandardForm" (appValidSubmit)="submitTemplateDocument()"
+        [appFormBusy]="uploadingTemplateDocument()"
+        [formGroup]="form"
+        appStandardForm
+        class="upload-form"
   >
     <fieldset [disabled]="uploadingTemplateDocument()">
+      <div [appRequiredLabel]="form.controls.file" class="form-field-label">{{ 'ui.templateDocument' | transloco }}
+      </div>
       <app-document-file-picker
         (filesChange)="selectTemplateDocument($event)"
         [disabled]="uploadingTemplateDocument()"
@@ -44,6 +47,7 @@
         [text]="true"
       />
       <p-button
+        [disabled]="formState.submitDisabled"
         [label]="'ui.uploadTemplate' | transloco"
         [loading]="uploadingTemplateDocument()"
         type="submit"

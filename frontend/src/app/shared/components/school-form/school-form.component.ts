@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../shared/forms/required-label.directive';
 import { LocalizedMessagePipe } from '../../../core/i18n/localized-message.pipe';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -24,7 +25,7 @@ import { createRequiredTextControl } from '../../forms/required-text-control';
 import { ControlErrorPipe } from '../../pipes/control-error.pipe';
 import { PhoneInputComponent } from '../../forms/phone-input/phone-input.component';
 import { SCHOOL_FIELDS, SCHOOL_TEXT_FIELDS } from './school-form.config';
-import { ScrollToInvalidDirective } from '../../directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../forms/standard-form.directive';
 
 interface ISchoolForm {
   name: FormControl<string>;
@@ -41,7 +42,8 @@ interface ISchoolForm {
     LocalizedMessagePipe,
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     ButtonModule,
     InputTextModule,
     TextareaModule,
@@ -92,9 +94,6 @@ export class SchoolFormComponent implements OnChanges {
 
   submit(): void {
     if (this.saving()) return;
-
-    this.form.markAllAsTouched();
-    if (this.form.invalid) return;
 
     const values = this.form.getRawValue();
     this.submitted.emit({

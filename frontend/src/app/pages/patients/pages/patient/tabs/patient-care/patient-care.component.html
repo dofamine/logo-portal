@@ -1,6 +1,6 @@
-<form (ngSubmit)="save()" [formGroup]="form" appScrollToInvalid>
+<form #formState="appStandardForm" (appValidSubmit)="save()" [appFormBusy]="patientForm.saving()" [formGroup]="form"
+      appStandardForm>
   <fieldset [appUnsavedChanges]="form.dirty" [disabled]="patientForm.saving()" class="patient-tab-fields">
-    <p class="muted">{{ 'ui.optionalInformation' | transloco }}</p>
     @let controls = form.controls;
     <div class="patient-fields">
       <div class="patient-field">
@@ -56,6 +56,7 @@
     </div>
   </fieldset>
   <app-patient-tab-save
+    [disabled]="formState.submitDisabled"
     [saving]="patientForm.saving()"
   />
 </form>

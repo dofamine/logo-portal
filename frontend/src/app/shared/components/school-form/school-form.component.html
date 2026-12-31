@@ -1,40 +1,40 @@
-<form appScrollToInvalid (ngSubmit)="submit()" [formGroup]="form">
-  <p class="muted">{{ 'ui.fieldsMarkedAreRequired' | transloco }}</p>
+<form #formState="appStandardForm" (appValidSubmit)="submit()" [appFormBusy]="saving()" [formGroup]="form"
+      appStandardForm>
   <div>
     @for (field of fields; track field.key) {
       @let control = form.controls[field.key];
       @let invalid = control.invalid && (control.touched || control.dirty);
       <div class="form-field">
-        <label [for]="'school-' + field.key"
-          >{{ field.label | transloco }}{{ field.required ? ' *' : '' }}</label
+        <label [appRequiredLabel]="control" [for]="'school-' + field.key"
+        >{{ field.label | transloco }}</label
         >
         @switch (field.type) {
           @case ('textarea') {
             <textarea
-              id="school-notes"
-              formControlName="notes"
-              maxlength="5000"
-              rows="4"
               [invalid]="invalid"
+              formControlName="notes"
+              id="school-notes"
+              maxlength="5000"
               pTextarea
+              rows="4"
             ></textarea>
           }
           @case ('tel') {
             <app-phone-input
-              inputId="school-phoneNumber"
-              formControlName="phoneNumber"
               [invalid]="invalid"
+              formControlName="phoneNumber"
+              inputId="school-phoneNumber"
             />
           }
           @default {
             <input
-              [id]="'school-' + field.key"
-              [formControlName]="field.key"
-              [type]="field.type"
               [autocomplete]="field.autocomplete"
+              [formControlName]="field.key"
+              [id]="'school-' + field.key"
+              [invalid]="invalid"
               [maxlength]="field.maxLength"
               [required]="field.required"
-              [invalid]="invalid"
+              [type]="field.type"
               pInputText
             />
           }
@@ -54,16 +54,16 @@
     <p-button
       (onClick)="cancelled.emit()"
       [disabled]="saving()"
-      [text]="true"
       [label]="'ui.cancel' | transloco"
+      [text]="true"
       severity="secondary"
       type="button"
     />
     <p-button
-      [disabled]="saving()"
-      [loading]="saving()"
+      [disabled]="formState.submitDisabled"
       [icon]="school() ? 'pi pi-save' : 'pi pi-check'"
       [label]="submitLabel() | transloco"
+      [loading]="saving()"
       type="submit"
     />
   </div>

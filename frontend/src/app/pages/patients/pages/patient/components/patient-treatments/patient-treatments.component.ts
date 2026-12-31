@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalizedLabelsPipe } from '../../../../../../core/i18n/localized-labels.pipe';
 import { Component, input, output } from '@angular/core';
@@ -23,6 +24,7 @@ import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care
     TranslocoPipe,
     LocalizedLabelsPipe,
     ReactiveFormsModule,
+    RequiredLabelDirective,
     ButtonModule,
     ChipModule,
     MultiSelectModule,

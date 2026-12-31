@@ -11,7 +11,8 @@
     <fieldset [formGroup]="group" class="treatment-group">
       <legend class="sr-only">{{ 'ui.treatmentGroupNumber' | transloco: groupNumber }}</legend>
       <div class="treatment-field">
-        <label [for]="'patient-treatment-' + index">{{ 'ui.treatment' | transloco }}</label>
+        <label [appRequiredLabel]="treatment"
+               [for]="'patient-treatment-' + index">{{ 'ui.treatment' | transloco }}</label>
         <p-select
           [attr.data-invalid-field]="treatmentInvalid ? '' : null"
           [inputId]="'patient-treatment-' + index"
@@ -29,7 +30,8 @@
       </div>
 
       <div class="treatment-field weekday-field">
-        <span [id]="'patient-frequency-' + index">{{ 'ui.treatmentDays' | transloco }}</span>
+        <span [appRequiredLabel]="frequency"
+              [id]="'patient-frequency-' + index">{{ 'ui.treatmentDays' | transloco }}</span>
         <div
           [attr.aria-describedby]="frequencyInvalid ? 'patient-frequency-error-' + index : null"
           [attr.aria-invalid]="frequencyInvalid"

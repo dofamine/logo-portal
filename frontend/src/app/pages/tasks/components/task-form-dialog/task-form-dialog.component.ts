@@ -1,3 +1,5 @@
+import { RequiredLabelDirective } from '../../../../shared/forms/required-label.directive';
+import { StandardFormDirective } from '../../../../shared/forms/standard-form.directive';
 import { Component, input, type OnInit, output, signal } from '@angular/core';
 import {
   FormControl,
@@ -35,6 +37,8 @@ interface ITaskForm {
   selector: 'app-task-form-dialog',
   imports: [
     ReactiveFormsModule,
+    StandardFormDirective,
+    RequiredLabelDirective,
     TranslocoPipe,
     ButtonModule,
     CheckboxModule,
@@ -106,7 +110,6 @@ export class TaskFormDialogComponent implements OnInit {
   }
 
   protected submitTask(): void {
-    this.taskForm.markAllAsTouched();
     if (this.taskForm.invalid || this.saving()) return;
 
     this.submitted.emit(this.taskForm.getRawValue());

@@ -1,3 +1,4 @@
+import { RequiredLabelDirective } from '../../../../../../../../shared/forms/required-label.directive';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   Component,
@@ -27,7 +28,7 @@ import type {
   TDocumentDialogPayload,
   TDocumentSubmission,
 } from '../../documents.model';
-import { ScrollToInvalidDirective } from '../../../../../../../../shared/directives/scroll-to-invalid.directive';
+import { StandardFormDirective } from '../../../../../../../../shared/forms/standard-form.directive';
 import { ControlErrorPipe } from '../../../../../../../../shared/pipes/control-error.pipe';
 
 interface IDocumentForm {
@@ -40,7 +41,8 @@ interface IDocumentForm {
   imports: [
     TranslocoPipe,
     ReactiveFormsModule,
-    ScrollToInvalidDirective,
+    StandardFormDirective,
+    RequiredLabelDirective,
     ControlErrorPipe,
     ButtonModule,
     DialogModule,
@@ -100,16 +102,16 @@ export class DocumentDialogComponent implements OnInit {
 
   selectFiles(files: File[]): void {
     this.uploadSelectionError.set('');
-    this.form.controls.files.setValue(files);
+    const selection = this.form.controls.files;
+    selection.markAsDirty();
+    selection.setValue(files);
   }
 
   submitDocumentAction(): void {
     if (this.savingDocumentChanges()) return;
 
-    this.form.markAllAsTouched();
     const { name } = this.form.getRawValue();
     const { action } = this.dialogPayload();
-    if (this.form.invalid) return;
 
     switch (action) {
       case 'upload':

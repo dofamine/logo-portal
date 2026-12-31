@@ -1,11 +1,13 @@
 <p-dialog (visibleChange)="closed.emit()" [closable]="!saving()" [closeOnEscape]="!saving()" [draggable]="false"
           [header]="(editing() ? 'calendar.editEvent' : 'calendar.addEvent') | transloco" [modal]="true"
           [style]="{ width: 'min(38rem, 95vw)' }"
-          [visible]="true"
-          appendTo="body">
-  <form (ngSubmit)="submitEvent()" [formGroup]="form" class="event-form" id="calendar-event-form">
+          [visible]="true" appendTo="body">
+  @let invalidRange = form.hasError('invalidRange');
+  <form #formState="appStandardForm" (appValidSubmit)="submitEvent()" [appFormBusy]="saving()" [formGroup]="form"
+        appStandardForm class="event-form" id="calendar-event-form">
     <div class="field">
-      <label for="calendar-title">{{ 'calendar.eventTitle' | transloco }} *</label>
+      <label [appRequiredLabel]="form.controls.title"
+             for="calendar-title">{{ 'calendar.eventTitle' | transloco }}</label>
       <input [maxlength]="titleMaxLength" formControlName="title" id="calendar-title" pInputText required />
     </div>
     <div class="field">
@@ -16,11 +18,11 @@
     </div>
     @if (isTherapy()) {
       <div class="field">
-        <label for="calendar-treatment">{{ 'ui.treatment' | transloco }} *</label>
+        <label [appRequiredLabel]="form.controls.treatment"
+               for="calendar-treatment">{{ 'ui.treatment' | transloco }}</label>
         <p-select [options]="treatmentOptions | localizedLabels" [placeholder]="'calendar.selectTreatment' | transloco"
-                  [required]="true"
-                  appendTo="body" formControlName="treatment"
-                  inputId="calendar-treatment" optionLabel="label" optionValue="value" />
+                  [required]="true" appendTo="body" formControlName="treatment" inputId="calendar-treatment"
+                  optionLabel="label" optionValue="value" />
       </div>
       <div class="field">
         <label for="calendar-place">{{ 'calendar.place' | transloco }}</label>
@@ -40,33 +42,38 @@
     </div>
     <div class="date-fields">
       <div class="field">
-        <label for="calendar-start">{{ 'calendar.startDate' | transloco }} *</label>
+        <label [appRequiredLabel]="form.controls.startDate"
+               for="calendar-start">{{ 'calendar.startDate' | transloco }}</label>
         <p-datepicker [firstDayOfWeek]="weekStartsOn" [showIcon]="true" appendTo="body"
                       dateFormat="dd/mm/yy" formControlName="startDate" inputId="calendar-start" />
       </div>
       @if (!allDay()) {
         <div class="field">
-          <label for="calendar-start-time">{{ 'calendar.startTime' | transloco }} *</label>
+          <label [appRequiredLabel]="form.controls.startTime"
+                 for="calendar-start-time">{{ 'calendar.startTime' | transloco }}</label>
           <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
                         appendTo="body" formControlName="startTime"
                         hourFormat="24" inputId="calendar-start-time" />
         </div>
       }
       <div class="field">
-        <label for="calendar-end">{{ 'calendar.endDate' | transloco }} *</label>
-        <p-datepicker [firstDayOfWeek]="weekStartsOn" [showIcon]="true" appendTo="body"
-                      dateFormat="dd/mm/yy" formControlName="endDate" inputId="calendar-end" />
+        <label [appRequiredLabel]="form.controls.endDate"
+               for="calendar-end">{{ 'calendar.endDate' | transloco }}</label>
+        <p-datepicker [attr.data-invalid-field]="invalidRange ? '' : null" [firstDayOfWeek]="weekStartsOn"
+                      [invalid]="invalidRange" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy"
+                      formControlName="endDate" inputId="calendar-end" />
       </div>
       @if (!allDay()) {
         <div class="field">
-          <label for="calendar-end-time">{{ 'calendar.endTime' | transloco }} *</label>
+          <label [appRequiredLabel]="form.controls.endTime"
+                 for="calendar-end-time">{{ 'calendar.endTime' | transloco }}</label>
           <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
                         appendTo="body" formControlName="endTime"
                         hourFormat="24" inputId="calendar-end-time" />
         </div>
       }
     </div>
-    @if (form.hasError('invalidRange')) {
+    @if (invalidRange) {
       <p class="form-error" role="alert">{{ 'calendar.invalidRange' | transloco }}</p>
     }
     @if (!allDay()) {
@@ -142,7 +149,7 @@
   </form>
   <ng-template #footer>
     <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.close' | transloco" [outlined]="true" />
-    <button [disabled]="saving() || form.invalid" form="calendar-event-form" pButton type="submit">
+    <button [disabled]="formState.submitDisabled" form="calendar-event-form" pButton type="submit">
       {{ 'ui.save' | transloco }}
     </button>
   </ng-template>

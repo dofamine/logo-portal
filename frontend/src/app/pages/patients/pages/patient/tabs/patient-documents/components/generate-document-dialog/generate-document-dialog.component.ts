@@ -1,7 +1,12 @@
 import { LocalizedMessagePipe } from '../../../../../../../../core/i18n/localized-message.pipe';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input, type OnInit, output, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
@@ -12,11 +17,17 @@ import { DocumentPreviewService } from '../../../../../../../../core/services/do
 import { startDownload } from '../../../../../../../../shared/utils/start-download';
 import type { ITemplateDocument } from '../../../../../../../../shared/models/template-document.model';
 import { TemplateDocumentService } from '../../../../../../../../core/services/template-document.service';
+import { StandardFormDirective } from '../../../../../../../../shared/forms/standard-form.directive';
+import { RequiredLabelDirective } from '../../../../../../../../shared/forms/required-label.directive';
 
 interface ITemplateDocumentOption {
   document: ITemplateDocument;
   label: string;
   disabled: boolean;
+}
+
+interface IDocumentGenerationForm {
+  template: FormControl<ITemplateDocumentOption | null>;
 }
 
 @Component({
@@ -27,6 +38,8 @@ interface ITemplateDocumentOption {
     ButtonModule,
     DialogModule,
     ReactiveFormsModule,
+    StandardFormDirective,
+    RequiredLabelDirective,
     SelectModule,
     TableLoadErrorComponent,
   ],
@@ -40,8 +53,8 @@ export class GenerateDocumentDialogComponent implements OnInit {
 
   // Template selection and loading state.
   readonly templateDocuments = signal<ITemplateDocumentOption[]>([]);
-  readonly selectedTemplateDocument =
-    new FormControl<ITemplateDocumentOption | null>(null, Validators.required);
+  readonly form = this.createGenerationForm();
+  readonly selectedTemplateDocument = this.form.controls.template;
   readonly loadingTemplateDocuments = signal(true);
   readonly templateDocumentsLoadFailed = signal(false);
 
@@ -91,7 +104,6 @@ export class GenerateDocumentDialogComponent implements OnInit {
 
     this.generatingDocument.set(true);
     this.generationError.set('');
-    this.selectedTemplateDocument.disable();
     try {
       const file = await this.documentService.generateDocument(
         this.patientId(),
@@ -102,7 +114,6 @@ export class GenerateDocumentDialogComponent implements OnInit {
     } catch (error) {
       this.generationError.set(errorMessage(error));
     } finally {
-      this.selectedTemplateDocument.enable();
       this.generatingDocument.set(false);
     }
   }
@@ -117,6 +128,15 @@ export class GenerateDocumentDialogComponent implements OnInit {
       () =>
         this.documentService.generateDocument(patientId, selected.document.id),
     );
+  }
+
+  private createGenerationForm(): FormGroup<IDocumentGenerationForm> {
+    return new FormGroup({
+      template: new FormControl<ITemplateDocumentOption | null>(
+        null,
+        Validators.required,
+      ),
+    });
   }
 
   private downloadDocument(file: Blob, fileName: string): void {
