@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   Inject,
   Injector,
   type OnInit,
@@ -39,19 +38,10 @@ import {
   getCalendarPickerDate,
 } from '../../features/scheduling/calendar-time';
 import { ReadOnlyCalendarEventComponent } from '../../features/scheduling/components/read-only-calendar-event/read-only-calendar-event.component';
-import { WorkloadEventCardComponent } from './components/workload-event-card/workload-event-card.component';
+import { WorkloadGridComponent } from './components/workload-grid/workload-grid.component';
 import { CalendarApiService } from '../../features/scheduling/calendar-api.service';
-import {
-  getCalendarItemKey,
-  getMatchingCalendarEvent,
-} from '../../features/scheduling/calendar.model';
+import { getMatchingCalendarEvent } from '../../features/scheduling/calendar.model';
 import { getVisibleCalendarRefreshes } from '../../features/scheduling/calendar-refresh';
-import {
-  getWorkloadColumns,
-  getWorkloadTimePosition,
-  getWorkloadWindow,
-  workloadHours,
-} from './workload-grid';
 import type { TWorkloadItem } from './workload.model';
 
 @Component({
@@ -62,7 +52,7 @@ import type { TWorkloadItem } from './workload.model';
     ButtonModule,
     DatePickerModule,
     ReadOnlyCalendarEventComponent,
-    WorkloadEventCardComponent,
+    WorkloadGridComponent,
   ],
   providers: [CalendarApiService],
   templateUrl: './workload.page.html',
@@ -77,40 +67,17 @@ export class WorkloadPage implements OnInit {
   protected readonly loadingWorkload = signal(true);
   protected readonly workloadLoadFailed = signal(false);
   protected readonly weekStartsOn = calendarWeekStartsOn;
-  protected readonly hours = workloadHours;
-  protected readonly eventKey = getCalendarItemKey;
-  protected readonly currentTimePosition = computed(() =>
-    this.getCurrentTimePosition(),
-  );
   protected readonly locale = computed(() => this.languageService.language());
-  protected readonly showAllDay = computed(() =>
-    this.columns().some(({ allDay }) => allDay.length),
-  );
-  protected readonly gridColumns = computed(() =>
-    this.columns()
-      .map(({ lanes }) => `minmax(${9 * lanes}rem, 1fr)`)
-      .join(' '),
-  );
-  private initialScrollPending = true;
-  // Grid layout and labels.
-  private readonly gridScroll =
-    viewChild.required<ElementRef<HTMLElement>>('gridScroll');
-  private readonly scheduleHeader =
-    viewChild.required<ElementRef<HTMLElement>>('scheduleHeader');
-  private readonly timedGrid =
-    viewChild.required<ElementRef<HTMLElement>>('timedGrid');
-  private readonly items = signal<TWorkloadItem[]>([]);
-  private readonly currentTime = signal(Date.now());
-  private readonly refreshWorkload = new Subject<void>();
-  private readonly dayStart = computed(() =>
+  protected readonly items = signal<TWorkloadItem[]>([]);
+  protected readonly currentTime = signal(Date.now());
+  protected readonly dayStart = computed(() =>
     getCalendarInstant(this.selectedDate()),
   );
-  protected readonly columns = computed(() =>
-    getWorkloadColumns(this.items(), this.dayStart()),
-  );
-  private readonly timeWindow = computed(() =>
-    getWorkloadWindow(this.dayStart()),
-  );
+
+  // Schedule layout and refresh.
+  private initialScrollPending = true;
+  private readonly workloadGrid = viewChild.required(WorkloadGridComponent);
+  private readonly refreshWorkload = new Subject<void>();
 
   constructor(
     private readonly calendarApiService: CalendarApiService,
@@ -168,19 +135,6 @@ export class WorkloadPage implements OnInit {
     this.setDate(getCalendarPickerDate(now.toISOString()));
   }
 
-  protected getTimePosition(time: number): number {
-    const { start, end } = this.timeWindow();
-    return getWorkloadTimePosition(time, start, end);
-  }
-
-  private getCurrentTimePosition(): number | null {
-    const time =
-      Math.floor(this.currentTime() / calendarRefreshIntervalMs) *
-      calendarRefreshIntervalMs;
-    const { start, end } = this.timeWindow();
-    return time >= start && time < end ? this.getTimePosition(time) : null;
-  }
-
   private getWorkloadOccurrences(): Observable<TWorkloadItem[]> {
     const end = getCalendarInstant(this.selectedDate(), null, true);
     return this.calendarApiService
@@ -212,29 +166,14 @@ export class WorkloadPage implements OnInit {
     afterNextRender(
       {
         earlyRead: () =>
-          this.dayStart() === day ? this.getCurrentHourScrollTop() : null,
+          this.dayStart() === day
+            ? this.workloadGrid().getCurrentHourScrollTop()
+            : null,
         write: (top) => {
-          if (top !== null) this.gridScroll().nativeElement.scrollTop = top;
+          if (top !== null) this.workloadGrid().setScrollTop(top);
         },
       },
       { injector: this.injector },
-    );
-  }
-
-  private getCurrentHourScrollTop(): number | null {
-    const now = Date.now();
-    const { start, end } = this.timeWindow();
-    if (now < start || now >= end) return null;
-
-    const timedGrid = this.timedGrid().nativeElement;
-    const header = this.scheduleHeader().nativeElement;
-    const hourCount = this.hours.length - 1;
-    const hour = Math.floor((now - start) / ((end - start) / hourCount));
-
-    return (
-      timedGrid.offsetTop -
-      header.offsetHeight +
-      (timedGrid.clientHeight * hour) / hourCount
     );
   }
 }

@@ -35,18 +35,19 @@ model User {
   sessions           Session[]
   invitations        Invitation[]
   passwordResetToken PasswordResetToken?
-  role               Role                 @default(therapist)
+  role               Role                    @default(therapist)
   patients           Patient[]
   preferredPatients  PatientPreference[]
   uploadedFiles      PatientFile[]
   uploadedTemplates  TemplateDocument[]
   clinicalNotes      PatientNote[]
-  assignedTasks      Task[]               @relation("TaskAssignee")
-  createdTasks       Task[]               @relation("TaskCreator")
+  assignedTasks      Task[]                  @relation("TaskAssignee")
+  createdTasks       Task[]                  @relation("TaskCreator")
   taskComments       TaskComment[]
   calendarEvents     CalendarEvent[]
   calendarInvites    CalendarEventGuest[]
-  assignedTreatments Treatment[]          @relation("TreatmentTherapists")
+  assignedTreatments Treatment[]             @relation("TreatmentTherapists")
+  projectedSlots     ProjectedWorkloadSlot[]
 
   @@map("users")
 }
@@ -264,9 +265,10 @@ model Patient {
   care           PatientCare?
   preferredBy    PatientPreference[]
   calendarEvents CalendarEventPatient[]
+  projectedSlots ProjectedWorkloadPatient[]
   notes          String?
-  phoneNumber    String?                @map("phone_number")
-  whatsappNumber String?                @map("whatsapp_number")
+  phoneNumber    String?                    @map("phone_number")
+  whatsappNumber String?                    @map("whatsapp_number")
 
   status              EPatientStatus @default(pending)
   deactivatedAt       DateTime?      @map("deactivated_at")
@@ -350,6 +352,35 @@ enum ECalendarReminderOffset {
   dayBefore
   hourBefore
   fifteenMinutesBefore
+}
+
+model ProjectedWorkloadSlot {
+  id          String                     @id @default(cuid())
+  weekday     Int
+  title       String                     @db.VarChar(200)
+  description String                     @db.Text
+  startTime   String                     @map("start_time") @db.VarChar(5)
+  endTime     String                     @map("end_time") @db.VarChar(5)
+  treatment   ETreatment
+  place       ECalendarPlace
+  therapistId String                     @map("therapist_id")
+  therapist   User                       @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  patients    ProjectedWorkloadPatient[]
+
+  @@index([weekday, startTime])
+  @@index([therapistId])
+  @@map("projected_workload_slots")
+}
+
+model ProjectedWorkloadPatient {
+  slotId    String                @map("slot_id")
+  patientId String                @map("patient_id")
+  slot      ProjectedWorkloadSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  patient   Patient               @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@id([slotId, patientId])
+  @@index([patientId])
+  @@map("projected_workload_patients")
 }
 
 model CalendarEvent {

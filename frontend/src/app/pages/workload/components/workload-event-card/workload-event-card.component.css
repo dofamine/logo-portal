@@ -1,7 +1,12 @@
 :host {
+    position: relative;
     display: block;
     min-inline-size: 0;
     height: 100%;
+}
+
+:host(:hover) {
+    z-index: 1;
 }
 
 .event-card {
@@ -13,6 +18,7 @@
     padding: 0.2rem 0.4rem;
     border: 0;
     border-radius: 0.4rem;
+    background-color: var(--workload-card-color);
     overflow: hidden;
     cursor: pointer;
     text-align: start;
@@ -22,9 +28,13 @@
     gap: 0.2rem;
 }
 
-.event-card:hover,
+.event-card:hover {
+    box-shadow: 0 0 0.5rem 0.1rem var(--workload-card-color);
+}
+
 .event-card:focus-visible {
-    box-shadow: inset 0 0 0 2px currentColor;
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
 }
 
 .event-card > * {
@@ -42,11 +52,21 @@
     font-variant-numeric: tabular-nums;
 }
 
+.event-card > strong,
+.therapists {
+    font-size: 120%;
+}
+
+.therapists {
+    margin-block-start: auto;
+}
+
 @container workload-booking (height < 3.75rem) {
     .event-card {
         padding-block: 0;
         font-size: 0.6875rem;
         line-height: 1;
+        row-gap: 0.1rem;
     }
 
     .event-card .pi {

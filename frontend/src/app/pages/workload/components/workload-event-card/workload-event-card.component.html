@@ -1,6 +1,7 @@
 @let booking = event();
-@let eventTitle = booking?.title ?? ('calendar.busy' | transloco);
-<button (click)="opened.emit()" [class.calendar-event-declined]="declined()" [style.background-color]="colors().color"
+@let eventTitle = booking?.title ?? slot()?.title ?? ('calendar.busy' | transloco);
+<button (click)="opened.emit()" [class.calendar-event-declined]="declined()"
+        [style.--workload-card-color]="colors().color"
         [style.color]="colors().contrastColor" class="event-card"
         type="button">
   <span class="time">
@@ -10,8 +11,8 @@
     {{ timeLabel() }}
   </span>
   <strong [title]="eventTitle">{{ eventTitle }}</strong>
-  @if (booking) {
-    <span [title]="therapists()">
+  @if (booking || slot()) {
+    <span [title]="therapists()" class="therapists">
       <i [attr.aria-label]="'calendar.therapists' | transloco" class="pi pi-users" role="img"></i>
       {{ therapists() }}
     </span>

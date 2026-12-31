@@ -19,7 +19,10 @@ import {
   selector: 'app-calendar-event-details',
   imports: [DatePipe, TranslocoPipe, ButtonModule, DialogModule],
   templateUrl: './calendar-event-details.component.html',
-  styleUrl: './calendar-event-details.component.css',
+  styleUrls: [
+    '../../event-details.css',
+    './calendar-event-details.component.css',
+  ],
 })
 export class CalendarEventDetailsComponent {
   // Event details and available actions.

@@ -44,18 +44,30 @@ const workspaceLinks = [
     icon: 'pi-calendar',
     adminOnly: false,
   },
-  {
-    path: '/workload',
-    label: 'workload.title',
-    icon: 'pi-table',
-    adminOnly: true,
-  },
 ];
 
 const navigationGroups = [
   {
+    label: 'workload.title',
+    icon: 'pi-table',
+    adminOnly: true,
+    links: [
+      {
+        path: '/workload/projected',
+        label: 'workload.projected',
+        icon: 'pi-calendar-plus',
+      },
+      {
+        path: '/workload/current',
+        label: 'workload.current',
+        icon: 'pi-calendar',
+      },
+    ],
+  },
+  {
     label: 'ui.documents',
     icon: 'pi-folder',
+    adminOnly: false,
     links: [
       {
         path: '/documents/templates',

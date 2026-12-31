@@ -20,26 +20,28 @@
   }
 
   @for (group of navigationGroups; track group.label) {
-    <details
-      #navigationGroup
-      (isActiveChange)="openActiveGroup(navigationGroup, $event)"
-      (keydown.escape)="closeMobileGroupOnEscape($event, navigationGroup)"
-      routerLinkActive="active-group"
-    >
-      <summary
-        (click)="expandGroupSidebar($event, navigationGroup)"
-        [attr.title]="(collapsed() ? group.label : null) | transloco"
+    @if (!group.adminOnly || userService.currentUser()?.role === adminRole) {
+      <details
+        #navigationGroup
+        (isActiveChange)="openActiveGroup(navigationGroup, $event)"
+        (keydown.escape)="closeMobileGroupOnEscape($event, navigationGroup)"
+        routerLinkActive="active-group"
       >
-        <i [class]="'pi ' + group.icon" aria-hidden="true"></i><span>{{ group.label | transloco }}</span>
-        <i aria-hidden="true" class="pi pi-chevron-down nav-chevron"></i>
-      </summary>
-      <div class="nav-group-links">
-        @for (link of group.links; track link.path) {
-          <a [routerLink]="link.path" ariaCurrentWhenActive="page" routerLinkActive="active">
-            <i [class]="'pi ' + link.icon" aria-hidden="true"></i><span>{{ link.label | transloco }}</span>
-          </a>
-        }
-      </div>
-    </details>
+        <summary
+          (click)="expandGroupSidebar($event, navigationGroup)"
+          [attr.title]="(collapsed() ? group.label : null) | transloco"
+        >
+          <i [class]="'pi ' + group.icon" aria-hidden="true"></i><span>{{ group.label | transloco }}</span>
+          <i aria-hidden="true" class="pi pi-chevron-down nav-chevron"></i>
+        </summary>
+        <div class="nav-group-links">
+          @for (link of group.links; track link.path) {
+            <a [routerLink]="link.path" ariaCurrentWhenActive="page" routerLinkActive="active">
+              <i [class]="'pi ' + link.icon" aria-hidden="true"></i><span>{{ link.label | transloco }}</span>
+            </a>
+          }
+        </div>
+      </details>
+    }
   }
 </nav>

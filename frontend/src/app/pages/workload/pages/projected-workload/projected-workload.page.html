@@ -1,0 +1,29 @@
+<div [attr.data-color-scheme]="themeService.dark() ? 'dark' : 'light'" class="workload-toolbar portal-calendar">
+  <app-weekday-selector (daySelected)="setDay($event)" [label]="'ui.treatmentDays' | transloco"
+                        [selectedDays]="selectedDays()" />
+  <div class="date-controls">
+    <p-button (onClick)="openSlotForm()" [ariaLabel]="'workload.addSlot' | transloco"
+              [label]="'workload.addSlot' | transloco" icon="pi pi-plus" />
+  </div>
+</div>
+
+@if (loadingSlots()) {
+  <p class="workload-status" role="status">{{ 'workload.loading' | transloco }}</p>
+} @else if (slotsLoadFailed()) {
+  <p class="workload-status" role="alert">{{ 'workload.loadFailed' | transloco }}</p>
+}
+
+<app-workload-grid (opened)="selectedSlot.set($event.slot)" [dayStart]="dayStart" [items]="items()"
+                   [loading]="loadingSlots()" label="workload.projected" />
+
+@if (selectedSlot(); as slot) {
+  <app-projected-slot-preview (closed)="selectedSlot.set(null)" (edited)="openSlotForm(slot)" [slot]="slot" />
+}
+
+@if (formOpen()) {
+  <app-projected-slot-form (closed)="formOpen.set(false)" (optionsRetried)="loadOptions()" (saved)="saveSlot($event)"
+                           [loadingOptions]="loadingOptions()" [optionsLoadFailed]="optionsLoadFailed()"
+                           [options]="options()"
+                           [saveFailed]="slotSaveFailed()" [saving]="savingSlot()" [slot]="slotBeingEdited()"
+                           [weekday]="selectedDay()" />
+}

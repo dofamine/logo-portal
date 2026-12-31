@@ -1,0 +1,36 @@
+<p-dialog (visibleChange)="closed.emit()" [draggable]="false" [header]="slot().title" [modal]="true"
+          [style]="{ width: 'min(34rem, 95vw)' }" [visible]="true" appendTo="body">
+  <ng-template #header>
+    <div class="preview-header">
+      <span class="p-dialog-title">{{ slot().title }}</span>
+      <p-button (onClick)="edited.emit()" [ariaLabel]="'workload.editSlot' | transloco"
+                [text]="true" [title]="'workload.editSlot' | transloco" icon="pi pi-pencil" />
+    </div>
+  </ng-template>
+  @let item = slot();
+  <p class="event-date">
+    <time [attr.datetime]="item.startTime">{{ item.startTime }}</time>
+    –
+    <time [attr.datetime]="item.endTime">{{ item.endTime }}</time>
+  </p>
+  <p class="event-note">{{ 'calendar.timeZone' | transloco }}</p>
+  @if (item.description) {
+    <p class="event-description">{{ item.description }}</p>
+  }
+  <dl>
+    <dt>{{ 'calendar.eventType' | transloco }}</dt>
+    <dd>{{ 'calendar.therapy' | transloco }} · {{ treatmentLabels[item.treatment] | transloco }}</dd>
+    <dt>{{ 'calendar.place' | transloco }}</dt>
+    <dd>{{ ('calendar.place.' + item.place) | transloco }}</dd>
+    <dt>{{ 'ui.therapist' | transloco }}</dt>
+    <dd>{{ personName(item.therapist) }}</dd>
+    <dt>{{ 'ui.patients' | transloco }}</dt>
+    <dd>
+      <ul>
+        @for (person of item.patients; track person.id) {
+          <li>{{ personName(person) }}</li>
+        }
+      </ul>
+    </dd>
+  </dl>
+</p-dialog>

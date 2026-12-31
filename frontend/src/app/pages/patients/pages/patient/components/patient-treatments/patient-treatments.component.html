@@ -27,25 +27,14 @@
       <div class="treatment-field weekday-field">
         <span [appRequiredLabel]="frequency"
               [id]="'patient-frequency-' + index">{{ 'ui.treatmentDays' | transloco }}</span>
-        <div
+        <app-weekday-selector
+          (daySelected)="updateFrequency(frequency, $event)"
           [appFieldErrorKeys]="{ required: 'ui.treatmentDaysRequired' }"
           [appFieldError]="frequency"
-          [attr.aria-labelledby]="'patient-frequency-' + index"
-          class="weekday-chips"
-          role="group"
-        >
-          @for (day of weekDays; track day) {
-            <button
-              (click)="updateFrequency(frequency, day)"
-              [attr.aria-pressed]="frequency.value.includes(day)"
-              [disabled]="saving() || frequency.disabled"
-              class="weekday-chip"
-              type="button"
-            >
-              <p-chip [label]="('ui.weekdayShort.' + day) | transloco" />
-            </button>
-          }
-        </div>
+          [disabled]="saving() || frequency.disabled"
+          [labelledBy]="'patient-frequency-' + index"
+          [selectedDays]="frequency.value"
+        />
       </div>
 
       <div class="treatment-field">

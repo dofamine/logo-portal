@@ -1,0 +1,8 @@
+<div [attr.aria-label]="label()" [attr.aria-labelledby]="labelledBy()" class="weekday-chips" role="group">
+  @for (day of weekDays; track day) {
+    <button (click)="daySelected.emit(day)" [attr.aria-pressed]="selectedDays().includes(day)"
+            [disabled]="disabled()" class="weekday-chip" type="button">
+      <p-chip [label]="('ui.weekdayShort.' + day) | transloco" />
+    </button>
+  }
+</div>

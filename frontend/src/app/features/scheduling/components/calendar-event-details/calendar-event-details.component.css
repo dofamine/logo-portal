@@ -1,47 +1,14 @@
-.event-date, .event-note {
-    margin: 0 0 0.4rem;
-}
-
-.event-date, dt {
-    font-weight: 600;
-}
-
-.event-note, .guest-status {
-    color: var(--portal-muted);
-    font-size: 0.875rem;
-}
-
 .guest-status {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
     margin-inline-start: 0.35rem;
+    color: var(--portal-muted);
+    font-size: 0.875rem;
 }
 
 .guest-status .pi {
     font-size: inherit;
-}
-
-.event-description {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-dl {
-    margin-block-end: 0;
-}
-
-dt:not(:first-child) {
-    margin-block-start: 0.75rem;
-}
-
-dd, ul {
-    margin: 0;
-}
-
-ul {
-    list-style: none;
-    padding: 0;
 }
 
 .event-error {

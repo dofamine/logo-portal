@@ -8,6 +8,8 @@ import { TemplateDocumentModule } from './template-document/template-document.mo
 import { TaskModule } from './task/task.module.js';
 import { CalendarModule } from './calendar/calendar.module.js';
 
+import { ProjectedWorkloadModule } from './projected-workload/projected-workload.module.js';
+
 const apiModules = [
   UserModule,
   AdminModule,
@@ -16,6 +18,7 @@ const apiModules = [
   TemplateDocumentModule,
   TaskModule,
   CalendarModule,
+  ProjectedWorkloadModule,
 ];
 
 @Module({

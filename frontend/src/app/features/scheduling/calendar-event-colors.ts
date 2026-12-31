@@ -3,7 +3,7 @@ import {
   TREATMENT_COLORS,
   TREATMENT_CONTRAST_COLORS,
 } from '../../shared/constants/patient-treatments';
-import type { TCalendarItem } from './calendar.model';
+import type { ICalendarBusyBlock, ICalendarOccurrence } from './calendar.model';
 
 interface ICalendarEventColors {
   color: string;
@@ -11,7 +11,9 @@ interface ICalendarEventColors {
 }
 
 export function getCalendarEventColors(
-  event: TCalendarItem,
+  event:
+    | Pick<ICalendarBusyBlock, 'busy'>
+    | Pick<ICalendarOccurrence, 'eventType' | 'treatment'>,
   pending = false,
 ): ICalendarEventColors {
   if ('busy' in event) {

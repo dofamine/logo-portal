@@ -1,0 +1,149 @@
+:host {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+.grid-scroll:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: -2px;
+}
+
+.grid-scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    border: 1px solid var(--portal-border);
+    border-radius: 0.625rem;
+    background: var(--portal-surface);
+}
+
+.schedule {
+    --hour-width: 3.5rem;
+    --hour-height: 5.6rem;
+
+    display: grid;
+    grid-template-columns: var(--hour-width) var(--place-columns);
+    min-width: 100%;
+}
+
+.schedule-header,
+.all-day-row,
+.timed-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+}
+
+.schedule-header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    border-block-end: 1px solid var(--portal-border);
+}
+
+.corner,
+.place-heading,
+.all-day-label {
+    padding: 0.625rem 0.25rem;
+    background: var(--portal-surface);
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.hour-column {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 3;
+    background: var(--portal-surface);
+    color: var(--portal-muted);
+    border-inline-end: 1px solid var(--portal-border);
+}
+
+.place-heading + .place-heading,
+.timed-column + .timed-column,
+.all-day-column + .all-day-column {
+    border-inline-start: 1px solid var(--portal-border);
+}
+
+.all-day-row {
+    border-block-end: 1px solid var(--portal-border);
+}
+
+.all-day-label {
+    font-size: 0.75rem;
+}
+
+.all-day-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.25rem;
+}
+
+.timed-grid {
+    position: relative;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(var(--hour-height) * var(--hour-count));
+    margin-block-end: 1rem;
+}
+
+.hour-labels {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hour-labels span {
+    flex: 0 0 var(--hour-height);
+    padding-block-start: 0.15rem;
+}
+
+.hour-labels span:last-child {
+    flex-basis: auto;
+}
+
+.timed-column {
+    position: relative;
+    border-block-end: 1px solid var(--portal-border);
+    background: repeating-linear-gradient(
+            to bottom,
+            var(--portal-border) 0 1px,
+            transparent 1px var(--hour-height)
+    );
+}
+
+.timed-booking {
+    position: absolute;
+    padding: 0 0.1875rem;
+    container: workload-booking / size;
+}
+
+.timed-booking:hover {
+    z-index: 1;
+}
+
+.current-time-line {
+    position: absolute;
+    z-index: 2;
+    inset-inline: var(--hour-width) 0;
+    border-block-start: 2px solid var(--fc-pulse-now);
+    pointer-events: none;
+}
+
+.current-time-line::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: -0.3rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--fc-pulse-now);
+}

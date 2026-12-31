@@ -1,28 +1,54 @@
-import { calendarPlaceOptions } from '../../features/scheduling/calendar.model';
-import type { IWorkloadBooking, TWorkloadItem } from './workload.model';
+import { workloadRooms } from '@scheduling/projected-workload.contract';
+import type { IWorkloadBooking, TWorkloadGridItem } from './workload.model';
 
-interface IWorkloadColumn {
-  place: (typeof calendarPlaceOptions)[number];
-  allDay: TWorkloadItem[];
-  timed: IWorkloadBooking[];
+interface IWorkloadColumn<T extends TWorkloadGridItem> {
+  place: (typeof workloadPlaceOptions)[number];
+  allDay: T[];
+  timed: IWorkloadBooking<T>[];
   lanes: number;
 }
 
 const hourMs = 3_600_000;
 const startHour = 7;
 const endHour = 22;
-export const workloadHours = Array.from(
-  { length: endHour - startHour + 1 },
-  (_, index) => String(startHour + index).padStart(2, '0') + ':00',
-);
+export const workloadPlaceOptions = workloadRooms.map((value) => ({
+  value,
+  label: 'calendar.place.' + value,
+}));
 
-export function getWorkloadWindow(dayStart: Date): {
-  start: number;
-  end: number;
-} {
+export function getWorkloadHours(
+  firstHour: number,
+  lastHour: number,
+): string[] {
+  return Array.from(
+    { length: lastHour - firstHour + 1 },
+    (_, index) => String(firstHour + index).padStart(2, '0') + ':00',
+  );
+}
+
+export function getWorkloadWindow(
+  dayStart: Date,
+  items: readonly TWorkloadGridItem[] = [],
+): { start: number; end: number; firstHour: number; lastHour: number } {
+  const day = dayStart.getTime();
+  let firstHour = startHour;
+  let lastHour = endHour;
+  for (const item of items) {
+    if (!('slot' in item)) continue;
+    firstHour = Math.min(
+      firstHour,
+      Math.floor((Date.parse(item.start) - day) / hourMs),
+    );
+    lastHour = Math.max(
+      lastHour,
+      Math.ceil((Date.parse(item.end) - day) / hourMs),
+    );
+  }
   return {
-    start: dayStart.getTime() + startHour * hourMs,
-    end: dayStart.getTime() + endHour * hourMs,
+    start: day + firstHour * hourMs,
+    end: day + lastHour * hourMs,
+    firstHour,
+    lastHour,
   };
 }
 
@@ -34,12 +60,11 @@ export function getWorkloadTimePosition(
   return (100 * (time - start)) / (end - start);
 }
 
-export function getWorkloadColumns(
-  items: TWorkloadItem[],
-  dayStart: Date,
-): IWorkloadColumn[] {
-  const { start, end } = getWorkloadWindow(dayStart);
-  return calendarPlaceOptions.map((place) => {
+export function getWorkloadColumns<T extends TWorkloadGridItem>(
+  items: readonly T[],
+  { start, end }: { start: number; end: number },
+): IWorkloadColumn<T>[] {
+  return workloadPlaceOptions.map((place) => {
     const events = items.filter((item) => item.place === place.value);
     const allDay = events.filter((item) => item.allDay);
     const timed = getWorkloadBookings(events, start, end);
@@ -51,11 +76,11 @@ export function getWorkloadColumns(
   });
 }
 
-function getWorkloadBookings(
-  items: TWorkloadItem[],
+function getWorkloadBookings<T extends TWorkloadGridItem>(
+  items: T[],
   windowStart: number,
   windowEnd: number,
-): IWorkloadBooking[] {
+): IWorkloadBooking<T>[] {
   const bookings = items
     .filter((item) => !item.allDay)
     .map((item) => ({
@@ -70,7 +95,7 @@ function getWorkloadBookings(
       (first, second) => first.start - second.start || second.end - first.end,
     );
 
-  let group: IWorkloadBooking[] = [];
+  let group: IWorkloadBooking<T>[] = [];
   let laneEnds: number[] = [];
   let groupEnd = -Infinity;
 
@@ -91,6 +116,9 @@ function getWorkloadBookings(
   return bookings;
 }
 
-function setWorkloadLaneCount(group: IWorkloadBooking[], lanes: number): void {
+function setWorkloadLaneCount<T extends TWorkloadGridItem>(
+  group: IWorkloadBooking<T>[],
+  lanes: number,
+): void {
   for (const booking of group) booking.lanes = lanes;
 }

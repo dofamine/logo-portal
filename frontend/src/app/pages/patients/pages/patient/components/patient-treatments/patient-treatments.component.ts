@@ -10,10 +10,10 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { ChipModule } from 'primeng/chip';
+import { WeekdaySelectorComponent } from '../../../../../../shared/components/weekday-selector/weekday-selector.component';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
-import { EWeekDayIndex } from '@shared/week-day-index';
+import type { EWeekDayIndex } from '@shared/week-day-index';
 import { TREATMENT_OPTIONS } from '../../../../../../shared/constants/patient-treatments';
 import { MAX_TREATMENT_GROUPS } from '../../../../config';
 import type { ITherapistOption } from '../../../../services/patient-care.service';
@@ -28,7 +28,7 @@ import type { IPatientTreatmentForm } from '../../tabs/patient-care/patient-care
     FieldErrorDirective,
     RequiredLabelDirective,
     ButtonModule,
-    ChipModule,
+    WeekdaySelectorComponent,
     MultiSelectModule,
     SelectModule,
   ],
@@ -52,9 +52,6 @@ export class PatientTreatmentsComponent {
   // Treatment options and limits.
   readonly options = TREATMENT_OPTIONS;
   readonly maxGroups = MAX_TREATMENT_GROUPS;
-  readonly weekDays = Object.values(EWeekDayIndex).filter(
-    (value) => typeof value === 'number',
-  );
 
   updateFrequency(
     control: FormControl<EWeekDayIndex[]>,

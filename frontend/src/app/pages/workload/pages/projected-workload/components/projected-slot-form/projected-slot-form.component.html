@@ -1,0 +1,72 @@
+<p-dialog (visibleChange)="closed.emit()" [closable]="!saving()" [closeOnEscape]="!saving()" [draggable]="false"
+          [header]="(slot() ? 'workload.editSlot' : 'workload.addSlot') | transloco" [modal]="true"
+          [style]="{ width: 'min(38rem, 95vw)' }" [visible]="true" appendTo="body">
+  <form #formState="appStandardForm" (appValidSubmit)="submitSlot()" [appFormBusy]="saving()" [formGroup]="form"
+        appStandardForm class="slot-form" id="projected-slot-form">
+    <div class="field">
+      <label [appRequiredLabel]="form.controls.title" for="slot-title">{{ 'workload.slotTitle' | transloco }}</label>
+      <input [maxlength]="titleMaxLength" appFieldError formControlName="title" id="slot-title" pInputText />
+    </div>
+    <div class="field">
+      <label for="slot-description">{{ 'calendar.description' | transloco }}</label>
+      <textarea [maxlength]="descriptionMaxLength" appFieldError formControlName="description"
+                id="slot-description" pTextarea rows="3"></textarea>
+    </div>
+    <div class="time-fields">
+      <div class="field">
+        <label [appRequiredLabel]="form.controls.startTime"
+               for="slot-start">{{ 'calendar.startTime' | transloco }}</label>
+        <p-datepicker [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
+                      appFieldError appendTo="body" dataType="string" formControlName="startTime"
+                      hourFormat="24" inputId="slot-start" />
+      </div>
+      <div class="field">
+        <label [appRequiredLabel]="form.controls.endTime" for="slot-end">{{ 'calendar.endTime' | transloco }}</label>
+        <p-datepicker [appAdditionalErrors]="form.errors"
+                      [appFieldErrorKeys]="{ invalidRange: 'workload.invalidTimeRange' }"
+                      [defaultDate]="timeReference" [stepMinute]="timePickerStepMinutes" [timeOnly]="true"
+                      appFieldError appendTo="body" dataType="string" formControlName="endTime"
+                      hourFormat="24" inputId="slot-end" />
+      </div>
+    </div>
+    <div class="field">
+      <label [appRequiredLabel]="form.controls.treatment" for="slot-treatment">{{ 'ui.treatment' | transloco }}</label>
+      <p-select [options]="treatmentOptions | localizedLabels" [placeholder]="'calendar.selectTreatment' | transloco"
+                appFieldError appendTo="body" formControlName="treatment" inputId="slot-treatment"
+                optionLabel="label" optionValue="value" />
+    </div>
+    <div class="field">
+      <label [appRequiredLabel]="form.controls.place" for="slot-place">{{ 'calendar.place' | transloco }}</label>
+      <p-select [options]="placeOptions | localizedLabels" [placeholder]="'calendar.selectPlace' | transloco"
+                appFieldError appendTo="body" formControlName="place" inputId="slot-place"
+                optionLabel="label" optionValue="value" />
+    </div>
+    <div class="field">
+      <label [appRequiredLabel]="form.controls.patientIds" for="slot-patients">{{ 'ui.patients' | transloco }}</label>
+      <p-multiselect [filter]="true" [loading]="loadingOptions()" [options]="patients()"
+                     [placeholder]="'calendar.selectPatients' | transloco" appFieldError appendTo="body"
+                     formControlName="patientIds" inputId="slot-patients" optionLabel="label" optionValue="id" />
+    </div>
+    <div class="field">
+      <label [appRequiredLabel]="form.controls.therapistId"
+             for="slot-therapist">{{ 'ui.therapist' | transloco }}</label>
+      <p-select [filter]="true" [loading]="loadingOptions()" [options]="therapists()" appFieldError appendTo="body"
+                formControlName="therapistId" inputId="slot-therapist" optionLabel="label" optionValue="id" />
+    </div>
+    @if (optionsLoadFailed()) {
+      <div class="form-feedback">
+        <p role="alert">{{ 'workload.optionsLoadFailed' | transloco }}</p>
+        <p-button (onClick)="optionsRetried.emit()" [label]="'ui.retry' | transloco" [text]="true" type="button" />
+      </div>
+    }
+    @if (saveFailed()) {
+      <p role="alert">{{ 'workload.saveFailed' | transloco }}</p>
+    }
+  </form>
+  <ng-template #footer>
+    <p-button (onClick)="closed.emit()" [disabled]="saving()" [label]="'ui.cancel' | transloco" [text]="true" />
+    <button [disabled]="formState.submitDisabled || !options()" form="projected-slot-form" pButton type="submit">
+      {{ 'ui.save' | transloco }}
+    </button>
+  </ng-template>
+</p-dialog>
