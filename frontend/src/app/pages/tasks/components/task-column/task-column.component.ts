@@ -38,6 +38,7 @@ import type {
   ITaskCursor,
   ITaskMove,
   ITaskPage,
+  TRelatedTasks,
   TTaskSort,
   TTaskStatus,
 } from '../../tasks.model';
@@ -77,6 +78,7 @@ export class TaskColumnComponent implements OnInit, OnChanges {
   // Board inputs and actions.
   readonly status = input.required<TTaskStatus>();
   readonly assigneeIds = input.required<string[]>();
+  readonly relatedTasks = input<TRelatedTasks | null>('all');
   readonly busy = input.required<boolean>();
   readonly currentUserId = input.required<string | undefined>();
   readonly editRequested = output<ITask>();
@@ -113,8 +115,11 @@ export class TaskColumnComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    const assignees = changes['assigneeIds'];
-    if (assignees && !assignees.firstChange) this.refreshTasks();
+    const filtersChanged = [
+      changes['assigneeIds'],
+      changes['relatedTasks'],
+    ].some((change) => change && !change.firstChange);
+    if (filtersChanged) this.refreshTasks();
   }
 
   refreshTasks(): void {
@@ -175,15 +180,17 @@ export class TaskColumnComponent implements OnInit, OnChanges {
       this.tasks.set([]);
       this.nextCursor.set(null);
     }
-    this.loadingTasks.set(true);
     this.tasksLoadFailed.set(false);
+    const relatedTasks = this.relatedTasks();
+    if (relatedTasks === null) return of({ tasks: [], nextCursor: null });
 
+    this.loadingTasks.set(true);
     const start = request === 'search' ? timer(250) : of(0);
     return start.pipe(
       switchMap(() =>
         this.tasksService.getTasks(
           this.status(),
-          this.filters.getRawValue(),
+          { ...this.filters.getRawValue(), relatedTasks },
           this.nextCursor(),
           this.assigneeIds(),
         ),

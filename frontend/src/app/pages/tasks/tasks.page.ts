@@ -13,8 +13,10 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { ToggleButtonModule } from 'primeng/togglebutton';
 import { MultiselectActionsComponent } from '../../shared/components/multiselect-actions/multiselect-actions.component';
 import { map } from 'rxjs';
+import { LanguageService } from '../../core/i18n/language.service';
 import { TasksService } from '../../core/services/tasks.service';
 import { UserService } from '../../core/services/user.service';
 import { TaskColumnComponent } from './components/task-column/task-column.component';
@@ -27,6 +29,7 @@ import {
   type ITaskMove,
   type ITaskPerson,
   taskStatuses,
+  type TRelatedTasks,
   type TTaskDialog,
   type TTaskStatus,
 } from './tasks.model';
@@ -40,6 +43,7 @@ import {
     ButtonModule,
     ReactiveFormsModule,
     MultiSelectModule,
+    ToggleButtonModule,
     MultiselectActionsComponent,
     TaskColumnComponent,
     TaskDialogComponent,
@@ -57,6 +61,11 @@ export class TasksPage implements OnInit {
   );
   protected readonly loadingAssignees = signal(false);
   protected readonly assigneesLoadFailed = signal(false);
+
+  // Privacy filters for tasks involving the current user.
+  protected readonly showPrivate = new FormControl(true, { nonNullable: true });
+  protected readonly showPublic = new FormControl(true, { nonNullable: true });
+  protected readonly relatedTasks = computed(() => this.getRelatedTasks());
   // Board and dialog state.
   protected readonly statuses = taskStatuses;
   protected readonly dialog = signal<TTaskDialog | null>(null);
@@ -65,12 +74,19 @@ export class TasksPage implements OnInit {
   protected readonly currentUserId = computed(
     () => this.userService.currentUser()?.id,
   );
+  private readonly privateVisible = toSignal(this.showPrivate.valueChanges, {
+    initialValue: true,
+  });
+  private readonly publicVisible = toSignal(this.showPublic.valueChanges, {
+    initialValue: true,
+  });
   private readonly assignees = signal<ITaskPerson[]>([]);
   private readonly columns = viewChildren(TaskColumnComponent);
 
   constructor(
     private readonly tasksService: TasksService,
     private readonly userService: UserService,
+    private readonly languageService: LanguageService,
   ) {}
 
   ngOnInit(): void {
@@ -153,14 +169,36 @@ export class TasksPage implements OnInit {
     return toSignal(selection, { initialValue: [] });
   }
 
-  private getAssigneeOptions(): ReturnType<typeof getTaskAssigneeOption>[] {
+  private getRelatedTasks(): TRelatedTasks | null {
+    const showPrivate = this.privateVisible();
+    const showPublic = this.publicVisible();
+    if (showPrivate && showPublic) return 'all';
+    if (showPrivate) return 'private';
+    if (showPublic) return 'public';
+    return null;
+  }
+
+  private getAssigneeOptions(): {
+    id: string;
+    displayName: string;
+    label: string;
+  }[] {
     const people = this.assignees();
-    const options = people.map(getTaskAssigneeOption);
     const user = this.userService.currentUser();
-    if (user && !people.some((person) => person.id === user.id)) {
-      options.unshift(getTaskAssigneeOption({ ...user, surname: '' }));
-    }
-    return options;
+    const options = people
+      .filter(({ id }) => id !== user?.id)
+      .map(getTaskAssigneeOption)
+      .map((option) => ({ ...option, label: option.displayName }));
+    if (!user) return options;
+
+    const ownAssignee = people.find(({ id }) => id === user.id);
+    const ownOption = getTaskAssigneeOption(
+      ownAssignee ?? { ...user, surname: '' },
+    );
+    return [
+      { ...ownOption, label: this.languageService.translate('tasks.myBoard') },
+      ...options,
+    ];
   }
 
   private async saveTask(

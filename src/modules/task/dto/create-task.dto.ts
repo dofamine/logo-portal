@@ -14,10 +14,10 @@ export class CreateTaskDto {
   @MaxLength(200)
   title: string;
 
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
-  @Matches(/\S/)
   @MaxLength(20000)
-  body: string;
+  body?: string;
 
   @IsString()
   @Matches(/\S/)

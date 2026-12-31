@@ -3,6 +3,7 @@ import { EPriority, ETaskStatus } from '@prisma-shared/enums';
 export type TTaskStatus = ETaskStatus;
 export type TTaskPriority = EPriority;
 export type TTaskSort = 'asc' | 'desc';
+export type TRelatedTasks = 'all' | 'private' | 'public';
 
 export const taskStatuses = Object.values(ETaskStatus);
 export const taskStatusOptions = taskStatuses.map((value) => ({
@@ -48,6 +49,7 @@ export interface ITaskFilters {
   search: string;
   dateSort: TTaskSort;
   prioritySort: TTaskSort | '';
+  relatedTasks: TRelatedTasks;
 }
 
 export interface ITaskCursor {

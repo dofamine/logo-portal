@@ -4,9 +4,15 @@ import type { ListTasksDto } from './dto/list-tasks.dto.js';
 
 export function getTaskVisibilityFilter(
   userId: string,
-): Pick<Prisma.TaskWhereInput, 'OR'> {
+  relatedTasks?: ListTasksDto['relatedTasks'],
+): Pick<Prisma.TaskWhereInput, 'OR' | 'isPrivate'> {
+  const related = [{ createdById: userId }, { assigneeId: userId }];
+  if (!relatedTasks) return { OR: [{ isPrivate: false }, ...related] };
+  if (relatedTasks === 'all') return { OR: related };
+
   return {
-    OR: [{ isPrivate: false }, { createdById: userId }, { assigneeId: userId }],
+    isPrivate: relatedTasks === 'private',
+    OR: related,
   };
 }
 

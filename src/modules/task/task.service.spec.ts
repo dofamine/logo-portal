@@ -22,6 +22,7 @@ const payload = {
 
 function createTaskService() {
   const task = {
+    create: vi.fn(),
     findMany: vi.fn(),
     findFirst: vi.fn(),
     updateMany: vi.fn(),
@@ -31,6 +32,29 @@ function createTaskService() {
   const service = new TaskService({ task, user } as unknown as PrismaService);
   return { service, task, user };
 }
+
+describe('Task creation', () => {
+  it.each([undefined, '', '   '])('accepts a blank body %j', async (body) => {
+    const { service, task, user } = createTaskService();
+    user.findFirst.mockResolvedValue({ id: creator.id });
+    const pipe = new ValidationPipe({ whitelist: true, transform: true });
+    const taskPayload = await pipe.transform(
+      { ...payload, body, assigneeId: creator.id },
+      { type: 'body', metatype: CreateTaskDto },
+    );
+
+    await service.createTask(taskPayload, creator);
+
+    expect(task.create).toHaveBeenCalledExactlyOnceWith({
+      data: {
+        ...payload,
+        body: '',
+        assigneeId: creator.id,
+        createdById: creator.id,
+      },
+    });
+  });
+});
 
 describe('Task board assignee filter', () => {
   it.each([
@@ -68,6 +92,40 @@ describe('Task board assignee filter', () => {
 });
 
 describe('Task privacy', () => {
+  it.each([
+    ['all', {}],
+    ['private', { isPrivate: true }],
+    ['public', { isPrivate: false }],
+  ])(
+    'filters related tasks across selected boards (%s)',
+    async (relatedTasks, privacy) => {
+      const { service, task } = createTaskService();
+      task.findMany.mockResolvedValue([]);
+      const assigneeIds = [creator.id, assigneeId];
+      const pipe = new ValidationPipe({ whitelist: true, transform: true });
+      const query = await pipe.transform(
+        { status: 'done', assigneeIds, relatedTasks },
+        { type: 'query', metatype: ListTasksDto },
+      );
+
+      await service.getTasks(query, creator.id);
+
+      expect(task.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            assigneeId: { in: assigneeIds },
+            AND: expect.arrayContaining([
+              {
+                ...privacy,
+                OR: [{ createdById: creator.id }, { assigneeId: creator.id }],
+              },
+            ]),
+          }),
+        }),
+      );
+    },
+  );
+
   it.each([true, false])(
     'lets the creator set isPrivate to %s',
     async (isPrivate) => {

@@ -73,7 +73,6 @@ h2 span {
     align-content: start;
     overflow: auto;
     min-height: 120px;
-    padding: 4px;
     border-radius: 7px;
 }
 
@@ -156,7 +155,8 @@ h2 span {
     text-overflow: ellipsis;
 }
 
-.task-heading app-task-priority-badge {
+.task-heading app-task-priority-badge,
+.task-private-icon {
     flex-shrink: 0;
 }
 

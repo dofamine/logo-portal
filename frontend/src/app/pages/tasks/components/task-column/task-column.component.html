@@ -40,6 +40,11 @@
                cdkDrag class="task-card">
         <button (click)="opened.emit(task)" [disabled]="busy()" class="task-card-content" type="button">
           <span [class.editable]="canEdit" class="task-heading">
+            @if (task.isPrivate) {
+              @let privateLabel = 'tasks.privateTask' | transloco;
+              <i [attr.aria-label]="privateLabel" [title]="privateLabel" class="pi pi-lock task-private-icon"
+                 role="img"></i>
+            }
             <strong [title]="task.title">{{ task.title }}</strong>
             <app-task-priority-badge [priority]="task.priority" />
           </span>

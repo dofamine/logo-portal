@@ -10,7 +10,7 @@ import {
 import { CalendarEventWriterService } from './calendar-event-writer.service.js';
 import { CalendarEventDto } from './dto/calendar-event.dto.js';
 
-describe('calendar settings on edits', () => {
+describe('calendar event writes', () => {
   const organizerId = 'organizer-1';
   const invitedAt = new Date('2027-01-03T08:30:00Z');
   const reminderOffsets = [ECalendarReminderOffset.dayBefore];
@@ -40,6 +40,7 @@ describe('calendar settings on edits', () => {
   const transaction = {
     $queryRaw: vi.fn().mockResolvedValue([{ id: series.id }]),
     user: { count: vi.fn().mockResolvedValue(1) },
+    patient: { count: vi.fn().mockResolvedValue(1) },
     calendarEvent: {
       findUniqueOrThrow: vi.fn().mockResolvedValue(series),
       findUnique: vi.fn().mockResolvedValue(null),
@@ -74,6 +75,33 @@ describe('calendar settings on edits', () => {
       ...overrides,
     });
   }
+
+  it.each<[Partial<CalendarEventDto>, string]>([
+    [{ patientIds: ['patient-1'] }, 'Select a place'],
+    [{ place: ECalendarPlace.room2 }, 'Select at least one patient'],
+  ])(
+    'rejects incomplete therapy events on creation (%s)',
+    async (fields, message) => {
+      await expect(
+        calendarEventWriterService.createEvent(createEdit(fields), organizerId),
+      ).rejects.toThrow(message);
+      expect(transaction.calendarEvent.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it('creates a therapy event with a place and patient', async () => {
+    const payload = createEdit({
+      place: ECalendarPlace.room2,
+      patientIds: ['patient-1'],
+    });
+    await calendarEventWriterService.createEvent(payload, organizerId);
+    expect(transaction.calendarEvent.create).toHaveBeenCalledExactlyOnceWith({
+      data: expect.objectContaining({
+        place: ECalendarPlace.room2,
+        patients: { create: [{ patientId: 'patient-1' }] },
+      }),
+    });
+  });
 
   it('keeps place, privacy, reminders, and existing invitations when creating an exception', async () => {
     await calendarEventWriterService.updateEvent(

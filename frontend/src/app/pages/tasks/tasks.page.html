@@ -1,6 +1,18 @@
 <section aria-labelledby="task-board-title" class="surface-panel tasks-page">
   <header class="table-heading tasks-heading">
-    <h1 id="task-board-title">{{ 'tasks.tasks' | transloco }}</h1>
+    <div class="task-board-title">
+      <h1 id="task-board-title">{{ 'tasks.tasks' | transloco }}</h1>
+      <div class="task-privacy-filters">
+        @let privateLabel = 'tasks.showPrivate' | transloco;
+        @let publicLabel = 'tasks.showPublic' | transloco;
+        <p-togglebutton [ariaLabel]="privateLabel" [formControl]="showPrivate"
+                        [offLabel]="privateLabel" [onLabel]="privateLabel"
+                        iconPos="left" offIcon="pi pi-times" onIcon="pi pi-check" size="small" />
+        <p-togglebutton [ariaLabel]="publicLabel" [formControl]="showPublic"
+                        [offLabel]="publicLabel" [onLabel]="publicLabel"
+                        iconPos="left" offIcon="pi pi-times" onIcon="pi pi-check" size="small" />
+      </div>
+    </div>
     <div class="task-board-actions">
       <div class="assignee-filter">
         <label for="board-assignee">{{ 'tasks.assignees' | transloco }}</label>
@@ -10,10 +22,13 @@
                        [formControl]="assigneeControl" [loading]="loadingAssignees()"
                        [maxSelectedLabels]="1" [options]="assigneeOptions()"
                        [placeholder]="'tasks.selectAssignees' | transloco" [readonly]="savingTask()"
-                       [showClear]="true" [showToggleAll]="false" appendTo="body" filterBy="displayName"
-                       inputId="board-assignee" optionLabel="displayName" optionValue="id">
+                       [showClear]="true" [showToggleAll]="false" appendTo="body" filterBy="label,displayName"
+                       inputId="board-assignee" optionLabel="label" optionValue="id">
           <ng-template #header>
             <app-multiselect-actions [select]="assigneeSelect" />
+          </ng-template>
+          <ng-template #item let-option>
+            <span [class.task-board-own-option]="option.id === currentUserId()">{{ option.label }}</span>
           </ng-template>
         </p-multiselect>
       </div>
@@ -36,7 +51,8 @@
       @for (status of statuses; track status) {
         <app-task-column (editRequested)="openTaskForm($event)" (moved)="moveTask($event)"
                          (opened)="openTask($event)" [assigneeIds]="assigneeIds"
-                         [busy]="savingTask()" [currentUserId]="currentUserId()" [status]="status" />
+                         [busy]="savingTask()" [currentUserId]="currentUserId()"
+                         [relatedTasks]="relatedTasks()" [status]="status" />
       }
     </div>
   } @else {

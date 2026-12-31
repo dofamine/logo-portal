@@ -5,7 +5,10 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../core/configs/prisma/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { ECalendarRepeat } from '../../generated/prisma/enums.js';
+import {
+  ECalendarEventType,
+  ECalendarRepeat,
+} from '../../generated/prisma/enums.js';
 import {
   getCalendarTiming,
   getEventTiming,
@@ -56,6 +59,16 @@ export class CalendarEventWriterService {
 
   async createEvent(payload: CalendarEventDto, userId: string): Promise<void> {
     const fields = getEventFields(payload);
+    if (fields.eventType === ECalendarEventType.therapy) {
+      if (!fields.place)
+        throw new BadRequestException('Select a place for a therapy event');
+      if (!payload.patientIds.length) {
+        throw new BadRequestException(
+          'Select at least one patient for a therapy event',
+        );
+      }
+    }
+
     await this.prismaService.$transaction(async (prisma) => {
       await this.validateParticipants(
         prisma,

@@ -25,10 +25,11 @@ export class TasksService {
     cursor: ITaskCursor | null,
     assigneeIds: string[],
   ): Observable<ITaskPage> {
-    const { search, dateSort, prioritySort } = filters;
+    const { search, dateSort, prioritySort, relatedTasks } = filters;
     const params = {
       status,
       assigneeIds,
+      relatedTasks,
       search: search.trim(),
       dateSort,
       ...(prioritySort ? { prioritySort } : {}),

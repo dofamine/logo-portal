@@ -41,6 +41,12 @@
     gap: 12px;
 }
 
+[role='option']:has(> .task-board-own-option):has(+ [role='option']) {
+    border-bottom: 1px solid var(--portal-border);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
 * {
     box-sizing: border-box;
 }

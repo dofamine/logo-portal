@@ -92,7 +92,7 @@ export class TaskService {
         assigneeId: query.assigneeIds ? { in: query.assigneeIds } : userId,
         status: query.status,
         AND: [
-          getTaskVisibilityFilter(userId),
+          getTaskVisibilityFilter(userId, query.relatedTasks),
           getTaskSearchFilter(query.search),
           paginated ? getTaskCursorFilter(query) : {},
         ],
@@ -133,8 +133,9 @@ export class TaskService {
 
   async createTask(payload: CreateTaskDto, user: TSessionUser): Promise<void> {
     await this.validateAssignee(payload.assigneeId, user);
+    const fields = this.getTaskFields(payload);
     await this.prismaService.task.create({
-      data: { ...this.getTaskFields(payload), createdById: user.id },
+      data: { ...fields, body: fields.body ?? '', createdById: user.id },
     });
   }
 
@@ -225,7 +226,7 @@ export class TaskService {
   private getTaskFields(payload: CreateTaskDto): CreateTaskDto {
     return {
       title: payload.title.trim(),
-      body: payload.body.trim(),
+      body: payload.body?.trim(),
       priority: payload.priority,
       assigneeId: payload.assigneeId,
       isPrivate: payload.isPrivate,

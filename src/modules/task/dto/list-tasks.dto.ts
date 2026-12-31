@@ -28,6 +28,10 @@ export class ListTasksDto {
   assigneeIds?: string[];
 
   @IsOptional()
+  @IsIn(['all', 'private', 'public'])
+  relatedTasks?: 'all' | 'private' | 'public';
+
+  @IsOptional()
   @IsString()
   @MaxLength(200)
   search?: string;

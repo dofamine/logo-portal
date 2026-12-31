@@ -22,12 +22,18 @@
     margin: 0;
 }
 
+.task-board-title,
+.task-privacy-filters,
 .task-board-actions,
 .assignee-error {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+}
+
+.task-privacy-filters {
+    gap: 8px;
 }
 
 .task-board-actions {

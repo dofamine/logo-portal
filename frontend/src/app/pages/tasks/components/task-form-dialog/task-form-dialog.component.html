@@ -16,8 +16,8 @@
       <input appFieldError formControlName="title" id="task-title" maxlength="200" pInputText required />
     </div>
     <div class="task-field">
-      <label [appRequiredLabel]="taskForm.controls.body" for="task-body">{{ 'tasks.body' | transloco }}</label>
-      <textarea appFieldError formControlName="body" id="task-body" maxlength="20000" pTextarea required
+      <label for="task-body">{{ 'tasks.body' | transloco }}</label>
+      <textarea appFieldError formControlName="body" id="task-body" maxlength="20000" pTextarea
                 rows="5"></textarea>
     </div>
     <div class="task-field">

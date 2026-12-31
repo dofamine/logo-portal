@@ -6,6 +6,10 @@
           [visible]="true" appendTo="body">
   <ng-template #header>
     <div class="task-preview-heading">
+      @if (selectedTask.isPrivate) {
+        @let privateLabel = 'tasks.privateTask' | transloco;
+        <i [attr.aria-label]="privateLabel" [title]="privateLabel" class="pi pi-lock" role="img"></i>
+      }
       <span class="p-dialog-title">{{ selectedTask.title }}</span>
       <app-task-priority-badge [priority]="selectedTask.priority" />
       @if (canManage()) {

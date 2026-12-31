@@ -120,7 +120,10 @@ export class TaskFormDialogComponent implements OnInit {
   private createTaskForm(): FormGroup<ITaskForm> {
     return new FormGroup<ITaskForm>({
       title: createRequiredTextControl(200),
-      body: createRequiredTextControl(20000),
+      body: new FormControl('', {
+        nonNullable: true,
+        validators: Validators.maxLength(20000),
+      }),
       assigneeId: new FormControl('', {
         nonNullable: true,
         validators: Validators.required,

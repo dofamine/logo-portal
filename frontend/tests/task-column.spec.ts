@@ -120,4 +120,38 @@ describe('Done column requests', () => {
       assigneeIds,
     );
   });
+
+  it('clears paging when both privacy toggles are off and restarts when one is enabled', () => {
+    getTasks.mockReturnValueOnce(of({ tasks: [], nextCursor: cursor }));
+    column.refreshTasks();
+    const stale = new Subject<ITaskPage>();
+    getTasks.mockReturnValueOnce(stale);
+    column['loadMoreTasks']();
+    const relatedTasks = signal<'all' | 'private' | null>('all');
+    Object.assign(column, { relatedTasks });
+
+    relatedTasks.set(null);
+    column.ngOnChanges({
+      relatedTasks: {
+        previousValue: 'all',
+        currentValue: null,
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    });
+    stale.next({ tasks: [], nextCursor: cursor });
+
+    expect(column['nextCursor']()).toBeNull();
+    expect(column['loadingTasks']()).toBe(false);
+    expect(getTasks).toHaveBeenCalledTimes(3);
+
+    relatedTasks.set('private');
+    column.refreshTasks();
+    expect(getTasks).toHaveBeenLastCalledWith(
+      'done',
+      expect.objectContaining({ relatedTasks: 'private' }),
+      null,
+      ['current-user'],
+    );
+  });
 });

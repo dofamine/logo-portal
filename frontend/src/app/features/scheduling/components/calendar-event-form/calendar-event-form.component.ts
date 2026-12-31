@@ -257,14 +257,29 @@ export class CalendarEventFormComponent implements OnInit {
   }
 
   private updateConditionalControls(): void {
-    const { allDay, endTime, eventType, startTime, treatment } =
-      this.form.controls;
+    const {
+      allDay,
+      endTime,
+      eventType,
+      patientIds,
+      place,
+      startTime,
+      treatment,
+    } = this.form.controls;
+    const isTherapy = eventType.value === ECalendarEventType.therapy;
+    const creatingTherapy = isTherapy && !this.editing();
+
     this.setControlEnabled(startTime, !allDay.value);
     this.setControlEnabled(endTime, !allDay.value);
-    this.setControlEnabled(
-      treatment,
-      eventType.value === ECalendarEventType.therapy,
-    );
+    this.setControlEnabled(treatment, isTherapy);
+    this.setControlEnabled(place, isTherapy);
+
+    for (const control of [place, patientIds]) {
+      if (creatingTherapy) control.addValidators(Validators.required);
+      else control.removeValidators(Validators.required);
+      control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+    }
+
     this.form.updateValueAndValidity({ emitEvent: false });
   }
 

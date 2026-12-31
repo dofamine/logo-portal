@@ -27,10 +27,11 @@
                   optionLabel="label" optionValue="value" />
       </div>
       <div class="field">
-        <label for="calendar-place">{{ 'calendar.place' | transloco }}</label>
+        <label [appRequiredLabel]="form.controls.place"
+               for="calendar-place">{{ 'calendar.place' | transloco }}</label>
         <p-select [options]="placeOptions | localizedLabels" [placeholder]="'calendar.selectPlace' | transloco"
                   appFieldError
-                  [showClear]="true" appendTo="body" formControlName="place" inputId="calendar-place"
+                  [showClear]="editing()" appendTo="body" formControlName="place" inputId="calendar-place"
                   optionLabel="label" optionValue="value" />
       </div>
     }
@@ -94,7 +95,8 @@
     }
     @if (!patientCalendar()) {
       <div class="field">
-        <label for="calendar-patients">{{ 'ui.patients' | transloco }}</label>
+        <label [appRequiredLabel]="form.controls.patientIds"
+               for="calendar-patients">{{ 'ui.patients' | transloco }}</label>
         <p-multiselect #patientSelect [filter]="true" [loading]="loading()" appFieldError
                        [options]="patientOptions()"
                        [placeholder]="'calendar.selectPatients' | transloco" [showToggleAll]="false" appendTo="body"
