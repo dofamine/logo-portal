@@ -173,5 +173,5 @@
     gap: 0.5rem;
     align-items: center;
     margin: 0;
-    color: var(--portal-accent);
+    color: var(--portal-danger);
 }

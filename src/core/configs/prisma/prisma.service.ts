@@ -12,7 +12,7 @@ export class PrismaService
     const adapter = new PrismaPg({
       connectionString: configService.getOrThrow<string>('POSTGRESS_DB_URL'),
     });
-    super({ adapter, log: ['query'] });
+    super({ adapter, log: ['error'] });
   }
 
   async onModuleDestroy() {

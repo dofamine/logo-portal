@@ -16,9 +16,10 @@
     --portal-border: #e4e4e7;
     --portal-text: #27272a;
     --portal-muted: #71717a;
-    --portal-accent: #b91c1c;
-    --portal-accent-background: #fee2e2;
-    --portal-accent-contrast: #ffffff;
+    --portal-accent: var(--p-primary-color);
+    --portal-accent-background: var(--p-highlight-background);
+    --portal-accent-contrast: var(--p-primary-contrast-color);
+    --portal-danger: #b91c1c;
 }
 
 :root.portal-dark {
@@ -29,9 +30,7 @@
     --portal-border: #3f3f46;
     --portal-text: #f4f4f5;
     --portal-muted: #a1a1aa;
-    --portal-accent: #f87171;
-    --portal-accent-background: rgba(248, 113, 113, 0.14);
-    --portal-accent-contrast: #09090b;
+    --portal-danger: #f87171;
 }
 
 .header-actions {
@@ -118,15 +117,8 @@ a {
 }
 
 .brand-mark {
-    display: grid;
-    place-items: center;
-    width: 40px;
     flex-shrink: 0;
-    height: 40px;
     border-radius: 10px;
-    color: var(--portal-accent-contrast);
-    background: var(--portal-accent);
-    font-weight: 800;
 }
 
 .header-caption,
@@ -330,7 +322,7 @@ p-card {
 }
 
 .danger-menu-item .p-menu-item-link {
-    color: var(--portal-accent);
+    color: var(--portal-danger);
 }
 
 app-users-page .filter-row .p-datatable-inline-filter > p-columnfilterformelement {

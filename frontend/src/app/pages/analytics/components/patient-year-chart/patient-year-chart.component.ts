@@ -25,6 +25,7 @@ import {
   type TPatientYearHistoryKind,
 } from '../../../../core/services/patient.service';
 import { ThemeService } from '../../../../core/services/theme.service';
+import { PORTAL_PRIMARY_COLORS } from '../../../../core/theme/logo-portal.preset';
 import { TableLoadErrorComponent } from '../../../../shared/components/table-load-error/table-load-error.component';
 import { TREATMENT_OPTIONS } from '../../../../shared/constants/patient-treatments';
 
@@ -111,7 +112,7 @@ export class PatientYearChartComponent implements OnInit {
 
   private getChartOptions(): AgCartesianChartOptions<TPatientHistoryDatum> {
     const dark = this.themeService.dark();
-    const totalColor = dark ? '#f87171' : '#b91c1c';
+    const totalColor = PORTAL_PRIMARY_COLORS[dark ? 'dark' : 'light'];
     const numberFormatter = new Intl.NumberFormat(
       this.languageService.locale(),
     );

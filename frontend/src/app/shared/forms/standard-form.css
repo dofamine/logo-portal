@@ -5,11 +5,11 @@
 
 .required-form-label::after {
     content: ' *';
-    color: var(--portal-accent);
+    color: var(--portal-danger);
 }
 
 form[appStandardForm] [data-invalid-field] {
-    outline: 1px solid var(--portal-accent);
+    outline: 1px solid var(--portal-danger);
     outline-offset: 1px;
     border-radius: var(--p-form-field-border-radius, 6px);
 }
@@ -17,6 +17,6 @@ form[appStandardForm] [data-invalid-field] {
 .standard-field-error {
     display: block;
     margin-block-start: 0.25rem;
-    color: var(--portal-accent);
+    color: var(--portal-danger);
     font-size: 0.8125rem;
 }

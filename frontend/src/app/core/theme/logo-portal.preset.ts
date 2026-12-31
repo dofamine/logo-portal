@@ -1,28 +1,33 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
+export const PORTAL_PRIMARY_COLORS = {
+  light: '#9d376d',
+  dark: '#e5a1c9',
+} as const;
+
 export const LogoPortalPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '{red.50}',
-      100: '{red.100}',
-      200: '{red.200}',
-      300: '{red.300}',
-      400: '{red.400}',
-      500: '{red.500}',
-      600: '{red.600}',
-      700: '{red.700}',
-      800: '{red.800}',
-      900: '{red.900}',
-      950: '{red.950}',
+      50: '#fcf2f8',
+      100: '#f7e1ee',
+      200: '#f1cee2',
+      300: '#ebb7d5',
+      400: PORTAL_PRIMARY_COLORS.dark,
+      500: '#cf79ab',
+      600: '#b84f89',
+      700: PORTAL_PRIMARY_COLORS.light,
+      800: '#7d2b57',
+      900: '#622143',
+      950: '#3e122a',
     },
     colorScheme: {
       dark: {
         primary: {
-          color: '{red.400}',
+          color: '{primary.400}',
           contrastColor: '{zinc.950}',
-          hoverColor: '{red.300}',
-          activeColor: '{red.200}',
+          hoverColor: '{primary.300}',
+          activeColor: '{primary.200}',
         },
         surface: {
           0: '#ffffff',
@@ -39,18 +44,18 @@ export const LogoPortalPreset = definePreset(Aura, {
           950: '#09090b',
         },
         highlight: {
-          background: 'rgba(248, 113, 113, 0.14)',
-          focusBackground: 'rgba(248, 113, 113, 0.22)',
-          color: '{red.300}',
-          focusColor: '{red.200}',
+          background: 'color-mix(in srgb, {primary.400} 14%, transparent)',
+          focusBackground: 'color-mix(in srgb, {primary.400} 22%, transparent)',
+          color: '{primary.300}',
+          focusColor: '{primary.200}',
         },
       },
       light: {
         primary: {
-          color: '{red.700}',
+          color: '{primary.700}',
           contrastColor: '#ffffff',
-          hoverColor: '{red.800}',
-          activeColor: '{red.900}',
+          hoverColor: '{primary.800}',
+          activeColor: '{primary.900}',
         },
         surface: {
           0: '#ffffff',
@@ -67,10 +72,10 @@ export const LogoPortalPreset = definePreset(Aura, {
           950: '{zinc.950}',
         },
         highlight: {
-          background: '{red.50}',
-          focusBackground: '{red.100}',
-          color: '{red.800}',
-          focusColor: '{red.900}',
+          background: '{primary.100}',
+          focusBackground: '{primary.200}',
+          color: '{primary.800}',
+          focusColor: '{primary.900}',
         },
       },
     },

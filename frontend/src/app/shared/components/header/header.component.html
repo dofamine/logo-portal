@@ -1,7 +1,8 @@
 <header class="site-header">
-  <a [attr.aria-label]="'ui.logopediaPortalHome' | transloco" class="brand" routerLink="/"
-  ><span aria-hidden="true" class="brand-mark">L</span> Logopedia Portal</a
-  >
+  <a [attr.aria-label]="'ui.logopediaPortalHome' | transloco" class="brand" routerLink="/">
+    <img alt="" class="brand-mark" height="40" src="icons/favicon.svg" width="40" />
+    Logopedia Portal
+  </a>
   <div class="header-actions">
     <p-button
       (onClick)="theme.toggleTheme()"

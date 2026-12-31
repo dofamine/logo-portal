@@ -17,5 +17,5 @@
 }
 
 .scope-error {
-    color: var(--portal-accent);
+    color: var(--portal-danger);
 }
