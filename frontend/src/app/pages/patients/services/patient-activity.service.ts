@@ -9,11 +9,15 @@ export interface IPatientActivityInput {
   activity: EActivity;
   schoolId: string | null;
   profession: string | null;
-  classInfo: IPatientClass | null;
+  classInfo: (IPatientClass & { schoolYear: string }) | null;
 }
 
-export interface IPatientActivity extends IPatientActivityInput {
+export interface IPatientActivity extends Omit<
+  IPatientActivityInput,
+  'classInfo'
+> {
   id: string;
+  classInfo: IPatientClass | null;
 }
 
 @Injectable()

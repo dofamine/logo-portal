@@ -138,9 +138,9 @@ model School {
 }
 
 model ClassInfo {
-  class   String
-  section String?
-  date    DateTime @db.Date
+  class      String
+  section    String?
+  schoolYear String? @map("school_year") @db.VarChar(9)
 
   patientActivity   PatientActivity @relation(fields: [patientActivityId], references: [id], onDelete: Cascade)
   patientActivityId String          @unique

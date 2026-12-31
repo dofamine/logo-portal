@@ -15,12 +15,12 @@ type ActivityWithClass = Prisma.PatientActivityGetPayload<{
 
 function classData({
   class: name,
-  date,
+  schoolYear,
   section,
 }: PatientClassDto): Prisma.ClassInfoCreateWithoutPatientActivityInput {
   return {
     class: name.trim(),
-    date: new Date(date),
+    schoolYear,
     section: section?.trim() || null,
   };
 }
@@ -120,7 +120,7 @@ export class PatientActivityService {
       return {
         update: {
           class: info.class?.trim(),
-          date: info.date === undefined ? undefined : new Date(info.date),
+          schoolYear: info.schoolYear,
           section:
             info.section === undefined
               ? undefined
@@ -128,28 +128,30 @@ export class PatientActivityService {
         },
       };
     }
-    if (info.class === undefined || info.date === undefined) {
+    if (info.class === undefined || info.schoolYear === undefined) {
       throw new BadRequestException(
-        'A new class requires a class name and date.',
+        'A new class requires a class name and school year.',
       );
     }
     return {
-      create: classData({ ...info, class: info.class, date: info.date }),
+      create: classData({
+        ...info,
+        class: info.class,
+        schoolYear: info.schoolYear,
+      }),
     };
   }
 
   private validateStudent(
     activity: EActivity | undefined,
     schoolId: string | null | undefined,
-    classInfo: { class: string } | null | undefined,
+    classInfo: Pick<PatientClassDto, 'class'> | null | undefined,
   ): void {
     if (
       activity === EActivity.student &&
       (!schoolId || !classInfo?.class.trim())
     ) {
-      throw new BadRequestException(
-        'Students require a school, class, and class date.',
-      );
+      throw new BadRequestException('Students require a school and class.');
     }
   }
 }

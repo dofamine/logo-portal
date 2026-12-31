@@ -1,7 +1,22 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { DATE_LIMITS } from '../../../shared/validation/calendar-date-range.js';
-import { IsDateWithinPastYears } from '../../../shared/validation/is-date-within-past-years.js';
+import {
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateBy,
+} from 'class-validator';
+
+function isSchoolYear(value: unknown): boolean {
+  if (
+    typeof value !== 'string' ||
+    value.length !== 9 ||
+    !/^\d{4}-\d{4}$/.test(value)
+  )
+    return false;
+  const [startYear, endYear] = value.split('-').map(Number);
+  return startYear > 0 && endYear === startYear + 1;
+}
 
 export class PatientClassDto {
   @IsString()
@@ -14,8 +29,15 @@ export class PatientClassDto {
   @MaxLength(200)
   section?: string | null;
 
-  @IsDateWithinPastYears(DATE_LIMITS.classDate)
-  date: string;
+  @ValidateBy({
+    name: 'isSchoolYear',
+    validator: {
+      validate: isSchoolYear,
+      defaultMessage: () =>
+        'School year must contain two consecutive years in YYYY-YYYY format.',
+    },
+  })
+  schoolYear: string;
 }
 
 export class UpdateClassDto extends PartialType(PatientClassDto, {

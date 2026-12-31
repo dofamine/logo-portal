@@ -4,7 +4,7 @@ import { EActivity, EPatientStatus } from '@prisma-shared/enums';
 export interface IPatientClass {
   class: string;
   section?: string | null;
-  date: string;
+  schoolYear: string | null;
 }
 
 export interface ICreatePatientPayload {

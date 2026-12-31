@@ -40,13 +40,15 @@
             />
           </div>
           <div class="patient-field">
-            <label [appRequiredLabel]="student.classDate"
-                   for="patient-classDate">{{ 'ui.classDate' | transloco }}</label>
-            <app-date-input #validation="appFieldError" [appShowFieldError]="!!student.classDate.value" [ariaDescribedBy]="validation.descriptionId"
-                            [invalid]="validation.invalid" appFieldError
-                            autocomplete="off"
-                            formControlName="classDate"
-                            inputId="patient-classDate"
+            <label [appRequiredLabel]="student.schoolYear"
+                   for="patient-school-year">{{ 'ui.schoolYear' | transloco }}</label>
+            <p-select [options]="schoolYearOptions()" [placeholder]="'ui.selectAnOption' | transloco"
+                      appFieldError
+                      appendTo="body"
+                      formControlName="schoolYear"
+                      inputId="patient-school-year"
+                      optionLabel="label"
+                      optionValue="value"
             />
           </div>
         </ng-container>

@@ -16,19 +16,13 @@ import { ActivatedRoute } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { EActivity } from '@prisma-shared/enums';
-import { DATE_LIMITS } from '@shared-validation/calendar-date-range';
 import {
   IPatientActivity,
   IPatientActivityInput,
   PatientActivityService,
 } from '../../../../services/patient-activity.service';
 import { UnsavedChangesService } from '../../../../../../core/services/unsaved-changes.service';
-import { DateInputComponent } from '../../../../../../shared/forms/date-input/date-input.component';
 import { createRequiredTextControl } from '../../../../../../shared/forms/required-text-control';
-import {
-  dateFormatValidator,
-  dateRangeValidator,
-} from '../../../../../../shared/forms/validators/dateFormatValidator';
 import { UnsavedChangesDirective } from '../../../../../../shared/directives/unsaved-changes.directive';
 import { ACTIVITY_OPTIONS } from '../../../../config';
 import { PatientSchoolComponent } from '../../components/patient-school/patient-school.component';
@@ -36,6 +30,14 @@ import { PatientFormService } from '../../patient-form.service';
 import { PatientTabSaveComponent } from '../../components/patient-tab-save/patient-tab-save.component';
 import { patientId } from '../../../../resolvers/patient-tab.resolvers';
 import { StandardFormDirective } from '../../../../../../shared/forms/standard-form.directive';
+
+interface ISchoolYearOption {
+  label: string;
+  value: string;
+}
+
+const SCHOOL_YEAR_START_MONTH = 8; // September, zero-based.
+const SCHOOL_YEAR_HISTORY = 50;
 
 @Component({
   selector: 'app-patient-activity',
@@ -49,7 +51,6 @@ import { StandardFormDirective } from '../../../../../../shared/forms/standard-f
     RequiredLabelDirective,
     InputTextModule,
     SelectModule,
-    DateInputComponent,
     PatientSchoolComponent,
     UnsavedChangesDirective,
     PatientTabSaveComponent,
@@ -61,6 +62,7 @@ export class PatientActivityComponent implements OnInit, IUnsavedChangesPage {
   // Activity form and options.
   readonly form: FormGroup<IPatientActivityForm>;
   readonly activityOptions = ACTIVITY_OPTIONS;
+  readonly schoolYearOptions = signal<ISchoolYearOption[]>([]);
   readonly EActivity = EActivity;
   // School creation in progress.
   readonly schoolBusy = signal(false);
@@ -126,24 +128,46 @@ export class PatientActivityComponent implements OnInit, IUnsavedChangesPage {
         ? {
             class: student.class.trim(),
             section: student.section.trim() || null,
-            date: student.classDate,
+            schoolYear: student.schoolYear,
           }
         : null,
     };
   }
 
   private resetForm(activity: IPatientActivity | null): void {
+    const schoolYear = activity?.classInfo?.schoolYear ?? '';
     this.savedActivity = activity;
+    this.schoolYearOptions.set(this.getSchoolYearOptions(schoolYear));
     this.form.reset({
       activity: activity?.activity ?? EActivity.none,
       profession: activity?.profession ?? '',
       student: {
         class: activity?.classInfo?.class ?? '',
         section: activity?.classInfo?.section ?? '',
-        classDate: activity?.classInfo?.date.slice(0, 10) ?? '',
+        schoolYear,
         schoolId: activity?.schoolId ?? null,
       },
     });
+  }
+
+  private getSchoolYearOptions(savedSchoolYear: string): ISchoolYearOption[] {
+    const today = new Date();
+    const currentYear =
+      today.getFullYear() - Number(today.getMonth() < SCHOOL_YEAR_START_MONTH);
+    const years = Array.from(
+      { length: SCHOOL_YEAR_HISTORY + 1 },
+      (_, index) => {
+        const startYear = currentYear - index;
+        return `${startYear}-${startYear + 1}`;
+      },
+    );
+
+    if (savedSchoolYear && !years.includes(savedSchoolYear)) {
+      years.push(savedSchoolYear);
+      years.sort().reverse();
+    }
+
+    return years.map((value) => ({ value, label: value.replace('-', ' - ') }));
   }
 
   private updateActivityFields(activity: EActivity): void {
@@ -168,14 +192,7 @@ export class PatientActivityComponent implements OnInit, IUnsavedChangesPage {
     return this.builder.group({
       class: createRequiredTextControl(200),
       section: ['', Validators.maxLength(200)],
-      classDate: [
-        '',
-        [
-          Validators.required,
-          dateFormatValidator,
-          dateRangeValidator(DATE_LIMITS.classDate),
-        ],
-      ],
+      schoolYear: ['', Validators.required],
       schoolId: new FormControl<string | null>(null, Validators.required),
     });
   }
@@ -190,6 +207,6 @@ interface IPatientActivityForm {
 interface IPatientStudentForm {
   class: FormControl<string>;
   section: FormControl<string>;
-  classDate: FormControl<string>;
+  schoolYear: FormControl<string>;
   schoolId: FormControl<string | null>;
 }

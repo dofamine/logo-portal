@@ -1,6 +1,5 @@
 export const DATE_LIMITS = {
   birthday: 120,
-  classDate: 50,
   diagnosisDate: 50,
 } as const;
 

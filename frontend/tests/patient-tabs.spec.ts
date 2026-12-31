@@ -333,11 +333,11 @@ describe('patient tab forms and API calls', () => {
       destroyRef,
       forms,
     );
-    const classInfo = { class: '2A', section: null, date: '2025-01-01' };
+    const classInfo = { class: '2A', section: null, schoolYear: '2024-2025' };
     component.ngOnInit();
     component.form.patchValue({
       activity: 'student',
-      student: { class: '2A', classDate: classInfo.date },
+      student: { class: '2A', schoolYear: classInfo.schoolYear },
     });
     component.form.controls.activity.markAsDirty();
     await component.save();

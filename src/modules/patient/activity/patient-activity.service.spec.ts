@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../../core/configs/prisma/prisma.service.js';
 import { PatientActivityService } from './patient-activity.service.js';
 
-const classInfo = { class: '2A', date: '2025-01-01' };
+const classInfo = { class: '2A', schoolYear: '2024-2025' };
 
 function setup() {
   const patientActivity = {
@@ -67,23 +67,27 @@ describe('PatientActivityService', () => {
           create: {
             class: '2A',
             section: null,
-            date: new Date(classInfo.date),
+            schoolYear: classInfo.schoolYear,
           },
         },
       },
     });
   });
 
-  it('patches just the supplied class fields when activity type is omitted', async () => {
+  it('patches just the supplied class fields, including records without a stored school year', async () => {
     const { service, patientActivity } = setup();
-    const current = { activity: 'student', schoolId: 's', classInfo };
+    const current = {
+      activity: 'student',
+      schoolId: 's',
+      classInfo: { ...classInfo, schoolYear: null },
+    };
     patientActivity.findUniqueOrThrow.mockResolvedValue(current);
     patientActivity.update.mockResolvedValue(current);
     await service.update('p', { classInfo: { section: ' B ' } });
     expect(
       patientActivity.update.mock.calls[0][0].data.classInfo,
     ).toStrictEqual({
-      update: { class: undefined, date: undefined, section: 'B' },
+      update: { class: undefined, schoolYear: undefined, section: 'B' },
     });
   });
 
